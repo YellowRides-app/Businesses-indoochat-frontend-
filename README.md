@@ -47,8 +47,9 @@ average reply time) show 0 or "—" until the backend sends them.
 - **Bubble style:** follow the theme, or one of 9 colours for your sent messages
 - **Font size:** small, medium or large message text
 
-**⋯ → Chat theme** inside a chat gives that one chat its own wallpaper, dimming and bubble style.
-**Use app default for this chat** removes it again.
+**⋯ → Chat theme** inside a chat shows the same page. There the theme collection, wallpaper, dimming
+and bubble style apply only to that chat; visual theme and font size still apply to the whole app.
+**Use app default for this chat** removes the chat's own look.
 
 These are device settings. They are saved on the phone (`appearance.json` in the app's
 documents folder) and are not sent to the backend. Colours come from `lib/core/theme/app_colors.dart`,

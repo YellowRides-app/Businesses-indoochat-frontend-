@@ -38,7 +38,7 @@ class WallpaperPreset {
 /// How one chat looks: wallpaper, dimming and sent-bubble colour.
 /// The app-wide look lives in [Appearance.global]; a chat can have its own (Chat theme in the chat menu).
 class ChatLook {
-  const ChatLook({this.wallpaper = 'default', this.image, this.dim = 0, this.bubble});
+  const ChatLook({this.wallpaper = 'default', this.image, this.dim = 0, this.bubble, this.collection});
 
   final String wallpaper;
   final String? image;
@@ -49,14 +49,19 @@ class ChatLook {
   /// Sent-bubble colour; null = the theme's colour.
   final Color? bubble;
 
-  ChatLook copyWith({String? wallpaper, String? image, bool clearImage = false, double? dim, Color? bubble, bool clearBubble = false}) => ChatLook(
-    wallpaper: wallpaper ?? this.wallpaper,
-    image: clearImage ? null : (image ?? this.image),
-    dim: dim ?? this.dim,
-    bubble: clearBubble ? null : (bubble ?? this.bubble),
-  );
+  /// One chat's own theme collection (index into [Appearance.collections]); null = the app's.
+  final int? collection;
 
-  Map<String, dynamic> toJson() => {'wallpaper': wallpaper, 'image': image, 'dim': dim, 'bubble': bubble?.toARGB32()};
+  ChatLook copyWith({String? wallpaper, String? image, bool clearImage = false, double? dim, Color? bubble, bool clearBubble = false, int? collection}) =>
+      ChatLook(
+        wallpaper: wallpaper ?? this.wallpaper,
+        image: clearImage ? null : (image ?? this.image),
+        dim: dim ?? this.dim,
+        bubble: clearBubble ? null : (bubble ?? this.bubble),
+        collection: collection ?? this.collection,
+      );
+
+  Map<String, dynamic> toJson() => {'wallpaper': wallpaper, 'image': image, 'dim': dim, 'bubble': bubble?.toARGB32(), 'collection': collection};
 
   static ChatLook fromJson(Map<String, dynamic> j) {
     var wallpaper = j['wallpaper'] as String? ?? 'default';
@@ -70,6 +75,10 @@ class ChatLook {
       image: wallpaper == 'image' ? image : null,
       dim: ((j['dim'] as num?)?.toDouble() ?? 0).clamp(0.0, 0.8),
       bubble: b == null ? null : Color(b),
+      collection: switch ((j['collection'] as num?)?.toInt()) {
+        final c? when c >= 0 && c < Appearance.collections.length => c,
+        _ => null,
+      },
     );
   }
 }
@@ -201,7 +210,17 @@ class Appearance extends ChangeNotifier {
   ChatLook lookFor(String? conversationId) => (conversationId == null ? null : _perChat[conversationId]) ?? global;
 
   /// Colour of your sent bubbles in a chat.
-  Color bubbleFor(String? conversationId) => lookFor(conversationId).bubble ?? AppColors.bubbleOut;
+  Color bubbleFor(String? conversationId) => bubbleOf(lookFor(conversationId));
+
+  /// The collection a look uses: its own, or the app's.
+  ThemeCollection collectionOf(ChatLook look) => look.collection == null ? currentCollection : collections[look.collection!];
+
+  /// Sent-bubble colour of a look: its bubble style, its own collection, or the app theme.
+  static Color bubbleOf(ChatLook look) =>
+      look.bubble ?? (look.collection == null ? AppColors.bubbleOut : collections[look.collection!].bubbleFor(AppColors.dark));
+
+  /// Plain chat background of a look (Default / Minimal wallpaper).
+  static Color canvasOf(ChatLook look) => look.collection == null ? AppColors.chatCanvas : collections[look.collection!].canvasFor(AppColors.dark);
 
   static String wallpaperName(ChatLook look) {
     if (look.wallpaper == 'image') return 'Photo';

@@ -47,7 +47,16 @@ class _ChatsSettingsScreenState extends State<ChatsSettingsScreen> {
     final look = a.lookFor(_id);
     final shown = _dimDraft == null ? look : look.copyWith(dim: _dimDraft);
     const side = EdgeInsets.symmetric(horizontal: 16);
-    Widget header(String t) => Padding(padding: const EdgeInsets.fromLTRB(20, 26, 16, 10), child: SmallCaps(t));
+    Widget header(String t, {bool wholeApp = false}) => Padding(
+      padding: const EdgeInsets.fromLTRB(20, 26, 16, 10),
+      child: Row(
+        children: [
+          Expanded(child: SmallCaps(t)),
+          if (wholeApp && _id != null) Text('Whole app', style: AppText.labelXs.copyWith(color: AppColors.ink3)),
+        ],
+      ),
+    );
+    final selectedCollection = _id == null ? a.collection : (look.collection ?? a.collection);
 
     return Scaffold(
       appBar: TopBar(title: _id == null ? 'Chats' : 'Chat theme', subtitle: _id == null ? null : widget.chatName),
@@ -63,15 +72,15 @@ class _ChatsSettingsScreenState extends State<ChatsSettingsScreen> {
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
               child: Text(
                 a.hasOwnLook(_id!)
-                    ? 'This chat has its own look. Theme and font size are in Settings → Chats.'
-                    : 'This chat uses your app look. Changes here apply only to this chat.',
+                    ? 'This chat has its own look. Theme collection, wallpaper, dimming and bubble style apply only to this chat.'
+                    : 'This chat uses your app look. Theme collection, wallpaper, dimming and bubble style you pick here apply only to this chat.',
                 style: AppText.labelXs,
               ),
             ),
 
           // ── Visual theme ──
-          if (_id == null) ...[
-            header('Visual theme'),
+          ...[
+            header('Visual theme', wholeApp: true),
             Padding(
               padding: side,
               child: SectionCard(
@@ -105,7 +114,11 @@ class _ChatsSettingsScreenState extends State<ChatsSettingsScreen> {
                 padding: side,
                 itemCount: Appearance.collections.length,
                 separatorBuilder: (_, _) => const SizedBox(width: 12),
-                itemBuilder: (_, i) => _CollectionCard(collection: Appearance.collections[i], selected: a.collection == i, onTap: () => a.setCollection(i)),
+                itemBuilder: (_, i) => _CollectionCard(
+                  collection: Appearance.collections[i],
+                  selected: selectedCollection == i,
+                  onTap: () => _id == null ? a.setCollection(i) : a.setLook(_id, look.copyWith(collection: i)),
+                ),
               ),
             ),
           ],
@@ -185,7 +198,7 @@ class _ChatsSettingsScreenState extends State<ChatsSettingsScreen> {
               padding: side,
               children: [
                 _BubbleTile(
-                  color: AppColors.bubbleOut,
+                  color: Appearance.bubbleOf(look.copyWith(clearBubble: true)),
                   label: 'Theme',
                   isTheme: true,
                   selected: look.bubble == null,
@@ -203,8 +216,8 @@ class _ChatsSettingsScreenState extends State<ChatsSettingsScreen> {
           ),
 
           // ── Font size ──
-          if (_id == null) ...[
-            header('Font size'),
+          ...[
+            header('Font size', wholeApp: true),
             Padding(
               padding: side,
               child: Row(
@@ -266,7 +279,7 @@ class ChatPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.watch<Appearance>();
-    final out = look.bubble ?? AppColors.bubbleOut;
+    final out = Appearance.bubbleOf(look);
     Widget bubble(String text, String time, bool mine) => Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
@@ -356,18 +369,20 @@ class WallpaperView extends StatelessWidget {
   }
 
   Widget _background() {
+    final canvas = Appearance.canvasOf(look);
+    final glow = look.collection == null ? AppColors.accentGlow : Appearance.collections[look.collection!].glow;
     final id = look.wallpaper;
-    if (id == 'none') return ColoredBox(color: AppColors.chatCanvas);
+    if (id == 'none') return ColoredBox(color: canvas);
     if (id == 'image') {
       final path = look.image;
       if (path != null) {
         return Image.file(
           File(path),
           fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => ColoredBox(color: AppColors.chatCanvas),
+          errorBuilder: (_, _, _) => ColoredBox(color: canvas),
         );
       }
-      return ColoredBox(color: AppColors.chatCanvas);
+      return ColoredBox(color: canvas);
     }
     if (id.startsWith('solid:')) {
       return ColoredBox(color: Color(int.tryParse(id.substring(6), radix: 16) ?? 0xFFEFF3F8));
@@ -399,11 +414,11 @@ class WallpaperView extends StatelessWidget {
     }
     // default: the theme's chat canvas with soft dots
     return ColoredBox(
-      color: AppColors.chatCanvas,
+      color: canvas,
       child: CustomPaint(
         painter: _PatternPainter(
           kind: 'dots',
-          color: (AppColors.dark ? AppColors.accentGlow : const Color(0xFF91A4BD)).withValues(alpha: AppColors.dark ? .06 : .10),
+          color: (AppColors.dark ? glow : const Color(0xFF91A4BD)).withValues(alpha: AppColors.dark ? .06 : .10),
           spacing: 18,
           size: 1.6,
         ),
