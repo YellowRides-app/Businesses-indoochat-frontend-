@@ -165,7 +165,7 @@ class _ModeCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: selected ? AppColors.soft(const Color(0xFFF0F5FF)) : AppColors.surface,
+        color: selected ? AppColors.primaryWash : AppColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: selected ? AppColors.primary : AppColors.border, width: selected ? 1.6 : 1),

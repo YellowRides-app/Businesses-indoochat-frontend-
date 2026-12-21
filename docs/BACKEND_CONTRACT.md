@@ -97,7 +97,7 @@ lost when the app restarts.
 
 ### Not sent to the backend
 
-Theme (system / light / dark), chat colour, chat wallpaper and font size are device settings.
+Theme, theme collection, chat wallpaper, dimming, bubble style, font size and per-chat looks are device settings.
 The app saves them on the phone (`lib/state/appearance.dart`); no endpoint is needed.
 
 ## Model → JSON

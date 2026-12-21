@@ -114,7 +114,7 @@ class _QuickRepliesScreenState extends State<QuickRepliesScreen> {
                         children: [
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(color: AppColors.soft(const Color(0xFFE6EEFF)), borderRadius: BorderRadius.circular(8)),
+                            decoration: BoxDecoration(color: AppColors.primaryTint, borderRadius: BorderRadius.circular(8)),
                             child: Text('/${r.shortcut}', style: AppText.mono),
                           ),
                           const Spacer(),

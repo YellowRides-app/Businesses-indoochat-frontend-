@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,164 +10,271 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
 import '../../state/appearance.dart';
 
-/// Settings → Chats: theme (system / light / dark), chat colour, wallpaper, font size.
-class ChatsSettingsScreen extends StatelessWidget {
-  const ChatsSettingsScreen({super.key});
+/// Settings → Chats (whole app) or ⋯ → Chat theme inside a chat ([conversationId] set).
+///
+/// Whole app: visual theme, theme collection, wallpaper, dimming, bubble style, font size.
+/// One chat: its own wallpaper, dimming and bubble style, or back to the app default.
+class ChatsSettingsScreen extends StatefulWidget {
+  const ChatsSettingsScreen({super.key, this.conversationId, this.chatName});
+  final String? conversationId;
+  final String? chatName;
+
+  @override
+  State<ChatsSettingsScreen> createState() => _ChatsSettingsScreenState();
+}
+
+class _ChatsSettingsScreenState extends State<ChatsSettingsScreen> {
+  /// Slider position while dragging; saved once on release.
+  double? _dimDraft;
+
+  String? get _id => widget.conversationId;
+
+  Future<void> _pickPhoto(Appearance a, ChatLook look) async {
+    try {
+      final x = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1800, imageQuality: 88);
+      if (x == null) return;
+      final path = await Appearance.keepPhoto(x.path);
+      a.setLook(_id, look.copyWith(wallpaper: 'image', image: path));
+      if (mounted) showToast(context, 'Wallpaper set', icon: Icons.wallpaper_rounded);
+    } catch (_) {
+      if (mounted) showToast(context, 'Could not open photos', icon: Icons.error_outline_rounded);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final a = context.watch<Appearance>();
+    final look = a.lookFor(_id);
+    final shown = _dimDraft == null ? look : look.copyWith(dim: _dimDraft);
+    const side = EdgeInsets.symmetric(horizontal: 16);
+    Widget header(String t) => Padding(padding: const EdgeInsets.fromLTRB(20, 26, 16, 10), child: SmallCaps(t));
+
     return Scaffold(
-      appBar: const TopBar(title: 'Chats'),
+      appBar: TopBar(title: _id == null ? 'Chats' : 'Chat theme', subtitle: _id == null ? null : widget.chatName),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+        padding: const EdgeInsets.only(top: 12, bottom: 40),
         children: [
-          const ChatPreview(),
-          const SizedBox(height: 18),
-          SmallCaps('Display'),
-          const SizedBox(height: 8),
-          SectionCard(
-            child: Column(
+          Padding(
+            padding: side,
+            child: ChatPreview(look: shown, conversationId: _id),
+          ),
+          if (_id != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+              child: Text(
+                a.hasOwnLook(_id!)
+                    ? 'This chat has its own look. Theme and font size are in Settings → Chats.'
+                    : 'This chat uses your app look. Changes here apply only to this chat.',
+                style: AppText.labelXs,
+              ),
+            ),
+
+          // ── Visual theme ──
+          if (_id == null) ...[
+            header('Visual theme'),
+            Padding(
+              padding: side,
+              child: SectionCard(
+                child: Column(
+                  children: [
+                    for (final t in Appearance.themes)
+                      _RadioRow(
+                        title: Appearance.themeLabels[t]!,
+                        subtitle: Appearance.themeHints[t]!,
+                        icon: switch (t) {
+                          'light' => Icons.light_mode_outlined,
+                          'dark' => Icons.dark_mode_outlined,
+                          'schedule' => Icons.schedule_rounded,
+                          _ => Icons.brightness_auto_outlined,
+                        },
+                        selected: a.theme == t,
+                        last: t == Appearance.themes.last,
+                        onTap: () => a.setTheme(t),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+
+            // ── Theme collections ──
+            header('Theme collections · ${Appearance.collections.length}'),
+            SizedBox(
+              height: 150,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: side,
+                itemCount: Appearance.collections.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 12),
+                itemBuilder: (_, i) => _CollectionCard(collection: Appearance.collections[i], selected: a.collection == i, onTap: () => a.setCollection(i)),
+              ),
+            ),
+          ],
+
+          // ── Wallpaper dimming ──
+          if (look.wallpaper != 'none') ...[
+            header('Wallpaper dimming'),
+            Padding(
+              padding: side,
+              child: SectionCard(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                child: Row(
+                  children: [
+                    Icon(Icons.wb_sunny_outlined, size: 18, color: AppColors.ink3),
+                    Expanded(
+                      child: Slider(
+                        value: (_dimDraft ?? look.dim).clamp(0.0, 0.8),
+                        max: 0.8,
+                        activeColor: AppColors.primary,
+                        inactiveColor: AppColors.border,
+                        onChanged: (v) => setState(() => _dimDraft = v),
+                        onChangeEnd: (v) {
+                          a.setLook(_id, look.copyWith(dim: v));
+                          setState(() => _dimDraft = null);
+                        },
+                      ),
+                    ),
+                    Icon(Icons.wb_sunny_rounded, size: 18, color: AppColors.ink3),
+                  ],
+                ),
+              ),
+            ),
+          ],
+
+          // ── Chat wallpaper ──
+          header('Chat wallpaper · ${Appearance.wallpapers.length}'),
+          Padding(
+            padding: side,
+            child: GridView(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 120,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 0.66,
+              ),
               children: [
-                NavRow(
-                  icon: a.isDark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
-                  iconBg: AppColors.primaryTint,
-                  iconColor: AppColors.primary,
-                  title: 'Theme',
-                  subtitle: Appearance.themeLabels[a.theme],
-                  onTap: () => _pickTheme(context),
+                _WallpaperTile(
+                  label: look.wallpaper == 'image' ? 'Change photo' : 'Gallery',
+                  selected: look.wallpaper == 'image',
+                  onTap: () => _pickPhoto(a, look),
+                  preview: look.wallpaper == 'image'
+                      ? WallpaperView(look: look.copyWith(dim: 0))
+                      : ColoredBox(
+                          color: AppColors.input,
+                          child: Center(child: Icon(Icons.add_photo_alternate_outlined, color: AppColors.primary, size: 28)),
+                        ),
                 ),
-                NavRow(
-                  icon: Icons.palette_outlined,
-                  iconBg: a.bubbleColor.withValues(alpha: 0.15),
-                  iconColor: AppColors.bubbleOut,
-                  title: 'Chat colour',
-                  subtitle: '${a.bubbleName} · your sent messages',
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ChatColourScreen())),
-                ),
-                NavRow(
-                  icon: Icons.wallpaper_rounded,
-                  title: 'Wallpaper',
-                  subtitle: a.wallpaperLabel,
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WallpaperScreen())),
-                ),
-                NavRow(
-                  icon: Icons.format_size_rounded,
-                  title: 'Font size',
-                  subtitle: '${Appearance.fontLabels[a.fontSize]} · messages in chats',
-                  showDivider: false,
-                  onTap: () => _pickFontSize(context),
-                ),
+                for (final w in Appearance.wallpapers)
+                  _WallpaperTile(
+                    label: w.name,
+                    selected: look.wallpaper == w.id,
+                    onTap: () => a.setLook(_id, look.copyWith(wallpaper: w.id, clearImage: true)),
+                    preview: WallpaperView(look: ChatLook(wallpaper: w.id)),
+                  ),
               ],
             ),
           ),
-          const SizedBox(height: 14),
-          Center(
-            child: TextButton.icon(
-              onPressed: () {
-                a.resetChatLook();
-                showToast(context, 'Chat colour, wallpaper and font size reset', icon: Icons.restart_alt_rounded);
-              },
-              icon: Icon(Icons.restart_alt_rounded, color: AppColors.ink2),
-              label: Text('Reset chat look', style: AppText.labelMd.copyWith(color: AppColors.ink2)),
+
+          // ── Bubble style ──
+          header('Bubble style'),
+          SizedBox(
+            height: 82,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: side,
+              children: [
+                _BubbleTile(
+                  color: AppColors.bubbleOut,
+                  label: 'Theme',
+                  isTheme: true,
+                  selected: look.bubble == null,
+                  onTap: () => a.setLook(_id, look.copyWith(clearBubble: true)),
+                ),
+                for (final b in Appearance.bubbleColors)
+                  _BubbleTile(
+                    color: b.$2,
+                    label: b.$1,
+                    selected: look.bubble == b.$2,
+                    onTap: () => a.setLook(_id, look.copyWith(bubble: b.$2)),
+                  ),
+              ],
             ),
           ),
-          const SizedBox(height: 4),
-          Text('Theme and chat look are saved on this phone only.', textAlign: TextAlign.center, style: AppText.labelXs),
-        ],
-      ),
-    );
-  }
 
-  static void _pickTheme(BuildContext context) {
-    final a = context.read<Appearance>();
-    _choiceSheet(
-      context,
-      title: 'Theme',
-      options: [
-        for (final t in Appearance.themes)
-          (
-            t,
-            Appearance.themeLabels[t]!,
-            switch (t) {
-              'light' => Icons.light_mode_outlined,
-              'dark' => Icons.dark_mode_outlined,
-              _ => Icons.brightness_auto_outlined,
-            },
-            t == 'system' ? 'Follows your phone’s light / dark setting' : null,
-          ),
-      ],
-      selected: a.theme,
-      onPick: a.setTheme,
-    );
-  }
-
-  static void _pickFontSize(BuildContext context) {
-    final a = context.read<Appearance>();
-    _choiceSheet(
-      context,
-      title: 'Font size',
-      options: [for (final f in Appearance.fontSizes) (f, Appearance.fontLabels[f]!, Icons.text_fields_rounded, null)],
-      selected: a.fontSize,
-      onPick: a.setFontSize,
-    );
-  }
-
-  static void _choiceSheet(
-    BuildContext context, {
-    required String title,
-    required List<(String, String, IconData, String?)> options,
-    required String selected,
-    required void Function(String) onPick,
-  }) {
-    showModalBottomSheet<void>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+          // ── Font size ──
+          if (_id == null) ...[
+            header('Font size'),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Text(title, style: AppText.titleLg),
-            ),
-            for (final o in options)
-              ListTile(
-                leading: Icon(o.$3, color: o.$1 == selected ? AppColors.primary : AppColors.ink2),
-                title: Text(o.$2, style: AppText.bodyLg.copyWith(fontWeight: o.$1 == selected ? FontWeight.w700 : FontWeight.w500)),
-                subtitle: o.$4 == null ? null : Text(o.$4!, style: AppText.labelXs),
-                trailing: o.$1 == selected ? Icon(Icons.check_circle_rounded, color: AppColors.primary) : null,
-                onTap: () {
-                  Navigator.pop(ctx);
-                  onPick(o.$1);
-                },
+              padding: side,
+              child: Row(
+                children: [
+                  for (final f in Appearance.fontSizes) ...[
+                    Expanded(
+                      child: _Pill(
+                        label: Appearance.fontLabels[f]!,
+                        sample: 15.0 * (f == 'small' ? 0.9 : (f == 'large' ? 1.15 : 1.0)),
+                        selected: a.fontSize == f,
+                        onTap: () => a.setFontSize(f),
+                      ),
+                    ),
+                    if (f != Appearance.fontSizes.last) const SizedBox(width: 10),
+                  ],
+                ],
               ),
-            const SizedBox(height: 8),
+            ),
           ],
-        ),
+
+          const SizedBox(height: 26),
+          Center(
+            child: _id == null
+                ? TextButton.icon(
+                    onPressed: () {
+                      a.resetChatLook();
+                      showToast(context, 'Wallpaper, bubble style and font size reset', icon: Icons.restart_alt_rounded);
+                    },
+                    icon: Icon(Icons.restart_alt_rounded, color: AppColors.ink2),
+                    label: Text('Reset chat look', style: AppText.labelMd.copyWith(color: AppColors.ink2)),
+                  )
+                : OutlinedButton.icon(
+                    onPressed: a.hasOwnLook(_id!)
+                        ? () {
+                            a.useAppDefault(_id!);
+                            showToast(context, 'This chat now uses your app look', icon: Icons.restart_alt_rounded);
+                          }
+                        : null,
+                    icon: const Icon(Icons.restart_alt_rounded),
+                    label: const Text('Use app default for this chat'),
+                  ),
+          ),
+          const SizedBox(height: 6),
+          Text('Saved on this phone only.', textAlign: TextAlign.center, style: AppText.labelXs),
+        ],
       ),
     );
   }
 }
 
-/// Small chat mock-up that shows the current theme, chat colour, wallpaper and font size.
-class ChatPreview extends StatelessWidget {
-  const ChatPreview({super.key, this.minHeight = 190});
+// ───────────────────────────── preview + wallpaper ─────────────────────────────
 
-  /// The preview grows past this when a large font size needs more room.
-  final double minHeight;
+/// Small chat mock-up showing a look (wallpaper, dimming, bubble) with the current theme and font size.
+class ChatPreview extends StatelessWidget {
+  const ChatPreview({super.key, required this.look, this.conversationId});
+  final ChatLook look;
+  final String? conversationId;
 
   @override
   Widget build(BuildContext context) {
     final a = context.watch<Appearance>();
+    final out = look.bubble ?? AppColors.bubbleOut;
     Widget bubble(String text, String time, bool mine) => Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.fromLTRB(12, 8, 10, 6),
-        constraints: const BoxConstraints(maxWidth: 230),
+        constraints: const BoxConstraints(maxWidth: 240),
         decoration: BoxDecoration(
-          color: mine ? AppColors.bubbleOut : AppColors.bubbleIn,
+          color: mine ? out : AppColors.bubbleIn,
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(16),
             topRight: const Radius.circular(16),
@@ -183,18 +291,25 @@ class ChatPreview extends StatelessWidget {
               style: AppText.bodyLg.copyWith(color: mine ? Colors.white : AppColors.ink, fontSize: 15.5 * a.fontScale, height: 1.3),
             ),
             const SizedBox(height: 2),
-            Text(time, style: AppText.labelXs.copyWith(color: mine ? Colors.white70 : AppColors.ink3, fontSize: 10.5)),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(time, style: AppText.labelXs.copyWith(color: mine ? Colors.white70 : AppColors.ink3, fontSize: 10.5)),
+                if (mine) ...[const SizedBox(width: 3), const Icon(Icons.done_all_rounded, size: 14, color: Color(0xFFA9F0FF))],
+              ],
+            ),
           ],
         ),
       ),
     );
     return ClipRRect(
-      borderRadius: BorderRadius.circular(18),
-      child: ChatWallpaper(
+      borderRadius: BorderRadius.circular(20),
+      child: WallpaperView(
+        look: look,
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: minHeight),
+          constraints: const BoxConstraints(minHeight: 210),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 16, 14, 6),
+            padding: const EdgeInsets.fromLTRB(14, 18, 14, 8),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.end,
@@ -207,71 +322,368 @@ class ChatPreview extends StatelessWidget {
   }
 }
 
-/// Chat background: the chosen colour, or the chosen photo (dimmed so messages stay readable).
+/// Chat background for a conversation: its own look, or the app-wide one.
 class ChatWallpaper extends StatelessWidget {
-  const ChatWallpaper({super.key, required this.child});
+  const ChatWallpaper({super.key, this.conversationId, required this.child});
+  final String? conversationId;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final a = context.watch<Appearance>();
-    final path = a.wallpaper == 'image' ? a.wallpaperImage : null;
-    final dim = (a.wallpaperDim + (AppColors.dark ? 0.25 : 0)).clamp(0.0, 0.85);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: a.wallpaperColor,
-        image: path == null
-            ? null
-            : DecorationImage(
-                image: FileImage(File(path)),
-                fit: BoxFit.cover,
-                colorFilter: ColorFilter.mode(Colors.black.withValues(alpha: dim), BlendMode.darken),
-              ),
-      ),
-      child: child,
-    );
+    return WallpaperView(look: a.lookFor(conversationId), child: child);
   }
 }
 
-/// Settings → Chats → Chat colour.
-class ChatColourScreen extends StatelessWidget {
-  const ChatColourScreen({super.key});
+/// Draws a [ChatLook]'s wallpaper and dimming behind [child] (the child sets the size).
+class WallpaperView extends StatelessWidget {
+  const WallpaperView({super.key, required this.look, this.child});
+  final ChatLook look;
+  final Widget? child;
 
   @override
   Widget build(BuildContext context) {
-    final a = context.watch<Appearance>();
-    return Scaffold(
-      appBar: const TopBar(title: 'Chat colour'),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-        children: [
-          const ChatPreview(),
-          const SizedBox(height: 18),
-          SmallCaps('Colour of your sent messages'),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 14,
-            runSpacing: 16,
-            children: [
-              for (var i = 0; i < Appearance.bubbleColors.length; i++)
-                _Swatch(
-                  color: i == 0 && AppColors.dark ? AppColors.primary : Appearance.bubbleColors[i].$2,
-                  label: Appearance.bubbleColors[i].$1,
-                  selected: a.bubble == i,
-                  onTap: () => a.setBubble(i),
-                ),
-            ],
+    return Stack(
+      children: [
+        Positioned.fill(child: _background()),
+        if (look.dim > 0)
+          Positioned.fill(
+            child: ColoredBox(color: Colors.black.withValues(alpha: look.dim)),
           ),
-        ],
+        child ?? const SizedBox.expand(),
+      ],
+    );
+  }
+
+  Widget _background() {
+    final id = look.wallpaper;
+    if (id == 'none') return ColoredBox(color: AppColors.chatCanvas);
+    if (id == 'image') {
+      final path = look.image;
+      if (path != null) {
+        return Image.file(
+          File(path),
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => ColoredBox(color: AppColors.chatCanvas),
+        );
+      }
+      return ColoredBox(color: AppColors.chatCanvas);
+    }
+    if (id.startsWith('solid:')) {
+      return ColoredBox(color: Color(int.tryParse(id.substring(6), radix: 16) ?? 0xFFEFF3F8));
+    }
+    if (id.startsWith('gradient:')) {
+      final colors = (Appearance.gradients[id.substring(9)] ?? const [0xFFEFF3F8, 0xFFEFF3F8]).map(Color.new).toList();
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors),
+        ),
+      );
+    }
+    if (id.startsWith('pattern:')) {
+      final parts = id.split(':');
+      final kind = parts.length > 1 ? parts[1] : 'dots';
+      final night = parts.length > 2 && parts[2] == 'dark';
+      final waves = kind == 'waves';
+      return ColoredBox(
+        color: night ? const Color(0xFF111C2D) : const Color(0xFFF0F4F9),
+        child: CustomPaint(
+          painter: _PatternPainter(
+            kind: kind,
+            color: (night ? const Color(0xFF93B4DD) : const Color(0xFF526C90)).withValues(alpha: night ? .14 : .10),
+            spacing: waves ? 28 : 22,
+            size: waves ? 5 : 2,
+          ),
+        ),
+      );
+    }
+    // default: the theme's chat canvas with soft dots
+    return ColoredBox(
+      color: AppColors.chatCanvas,
+      child: CustomPaint(
+        painter: _PatternPainter(
+          kind: 'dots',
+          color: (AppColors.dark ? AppColors.accentGlow : const Color(0xFF91A4BD)).withValues(alpha: AppColors.dark ? .06 : .10),
+          spacing: 18,
+          size: 1.6,
+        ),
       ),
     );
   }
 }
 
-class _Swatch extends StatelessWidget {
-  const _Swatch({required this.color, required this.label, required this.selected, required this.onTap});
+/// Dots, grid or waves drawn in code (no image to load).
+class _PatternPainter extends CustomPainter {
+  const _PatternPainter({required this.kind, required this.color, required this.spacing, required this.size});
+  final String kind;
+  final Color color;
+  final double spacing;
+  final double size;
+
+  @override
+  void paint(Canvas canvas, Size area) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 0.6;
+    final step = math.max(12.0, spacing);
+    switch (kind) {
+      case 'grid':
+        for (double x = 0; x < area.width; x += step) {
+          canvas.drawLine(Offset(x, 0), Offset(x, area.height), paint);
+        }
+        for (double y = 0; y < area.height; y += step) {
+          canvas.drawLine(Offset(0, y), Offset(area.width, y), paint);
+        }
+      case 'waves':
+        paint.style = PaintingStyle.stroke;
+        for (double y = -step; y < area.height + step; y += step) {
+          final path = Path()..moveTo(0, y);
+          for (double x = 0; x <= area.width; x += 4) {
+            path.lineTo(x, y + math.sin(x / step) * size);
+          }
+          canvas.drawPath(path, paint);
+        }
+      default:
+        for (double y = step / 2; y < area.height; y += step) {
+          for (double x = step / 2; x < area.width; x += step) {
+            canvas.drawCircle(Offset(x, y), size / 2, paint);
+          }
+        }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PatternPainter old) => old.kind != kind || old.color != color || old.spacing != spacing || old.size != size;
+}
+
+// ───────────────────────────── pieces ─────────────────────────────
+
+class _RadioRow extends StatelessWidget {
+  const _RadioRow({required this.title, required this.subtitle, required this.icon, required this.selected, required this.last, required this.onTap});
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final bool selected;
+  final bool last;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          decoration: BoxDecoration(
+            border: last ? null : Border(bottom: BorderSide(color: AppColors.border)),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, color: selected ? AppColors.primary : AppColors.ink2, size: 22),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: AppText.bodyLg.copyWith(
+                        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                        color: selected ? AppColors.primary : AppColors.ink,
+                      ),
+                    ),
+                    Text(subtitle, style: AppText.labelXs),
+                  ],
+                ),
+              ),
+              Icon(
+                selected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                color: selected ? AppColors.primary : AppColors.border,
+                size: 22,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CollectionCard extends StatelessWidget {
+  const _CollectionCard({required this.collection, required this.selected, required this.onTap});
+  final ThemeCollection collection;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = AppColors.dark;
+    final accent = collection.accentFor(dark);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '${collection.name} theme',
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          width: 124,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: collection.canvasFor(dark),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: selected ? accent : AppColors.border, width: selected ? 2.5 : 1),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(selected ? Icons.check_circle_rounded : Icons.palette_outlined, color: accent, size: 22),
+              const Spacer(),
+              Container(
+                width: 58,
+                height: 15,
+                decoration: BoxDecoration(color: dark ? const Color(0xFF1A2433) : Colors.white, borderRadius: BorderRadius.circular(8)),
+              ),
+              const SizedBox(height: 6),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Container(
+                  width: 62,
+                  height: 15,
+                  decoration: BoxDecoration(color: collection.bubbleFor(dark), borderRadius: BorderRadius.circular(8)),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                collection.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.labelMd.copyWith(color: dark ? const Color(0xFFE8EDF5) : const Color(0xFF17243B), fontWeight: FontWeight.w700, fontSize: 12.5),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _WallpaperTile extends StatelessWidget {
+  const _WallpaperTile({required this.label, required this.selected, required this.onTap, required this.preview});
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final Widget preview;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '$label wallpaper',
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Column(
+          children: [
+            Expanded(
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 2.5 : 1),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    preview,
+                    if (selected)
+                      Align(
+                        alignment: Alignment.topRight,
+                        child: Padding(
+                          padding: const EdgeInsets.all(6),
+                          child: Container(
+                            padding: const EdgeInsets.all(3),
+                            decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                            child: const Icon(Icons.check_rounded, color: Colors.white, size: 13),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.labelXs.copyWith(color: selected ? AppColors.primary : AppColors.ink2, fontWeight: selected ? FontWeight.w800 : FontWeight.w500),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BubbleTile extends StatelessWidget {
+  const _BubbleTile({required this.color, required this.label, required this.selected, required this.onTap, this.isTheme = false});
   final Color color;
   final String label;
+  final bool selected;
+  final bool isTheme;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '$label bubble colour',
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: SizedBox(
+          width: 64,
+          child: Column(
+            children: [
+              Container(
+                width: 54,
+                height: 54,
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: selected ? color.withValues(alpha: 0.5) : Colors.transparent, width: 2.5),
+                ),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: BoxShape.circle,
+                    boxShadow: [if (selected) BoxShadow(color: color.withValues(alpha: 0.4), blurRadius: 10, spreadRadius: 1)],
+                  ),
+                  child: selected
+                      ? const Icon(Icons.check_rounded, color: Colors.white, size: 22)
+                      : (isTheme ? const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 16) : null),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(label, style: AppText.labelXs.copyWith(fontSize: 11, color: selected ? AppColors.ink : AppColors.ink3)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({required this.label, required this.sample, required this.selected, required this.onTap});
+  final String label;
+  final double sample;
   final bool selected;
   final VoidCallback onTap;
 
@@ -280,161 +692,28 @@ class _Swatch extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: '$label colour',
+      label: '$label font size',
       excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,
-        child: SizedBox(
-          width: 68,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.primaryTint : AppColors.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 2 : 1),
+          ),
           child: Column(
             children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 160),
-                width: 56,
-                height: 56,
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: selected ? color : Colors.transparent, width: 2.5),
-                ),
-                child: Container(
-                  decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-                  child: selected ? const Icon(Icons.check_rounded, color: Colors.white) : null,
-                ),
+              Text(
+                'Aa',
+                style: AppText.titleLg.copyWith(fontSize: sample + 3, color: selected ? AppColors.primary : AppColors.ink),
               ),
-              const SizedBox(height: 4),
-              Text(label, style: AppText.labelXs.copyWith(color: selected ? AppColors.ink : AppColors.ink2)),
+              Text(label, style: AppText.labelXs.copyWith(color: selected ? AppColors.primary : AppColors.ink2)),
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Settings → Chats → Wallpaper.
-class WallpaperScreen extends StatelessWidget {
-  const WallpaperScreen({super.key});
-
-  Future<void> _fromGallery(BuildContext context) async {
-    final a = context.read<Appearance>();
-    try {
-      final x = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1600, imageQuality: 85);
-      if (x == null) return;
-      await a.setWallpaperImage(x.path);
-      if (context.mounted) showToast(context, 'Wallpaper set', icon: Icons.wallpaper_rounded);
-    } catch (_) {
-      if (context.mounted) showToast(context, 'Could not open photos', icon: Icons.error_outline_rounded);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final a = context.watch<Appearance>();
-    Widget tile({required String id, required String label, required Widget swatch, VoidCallback? onTap}) {
-      final selected = a.wallpaper == id;
-      return Semantics(
-        button: true,
-        selected: selected,
-        label: '$label wallpaper',
-        excludeSemantics: true,
-        child: GestureDetector(
-          onTap: onTap ?? () => a.setWallpaper(id),
-          child: Column(
-            children: [
-              Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 2.5 : 1),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      swatch,
-                      if (selected)
-                        Align(
-                          alignment: Alignment.topRight,
-                          child: Padding(
-                            padding: const EdgeInsets.all(6),
-                            child: Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 22),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(label, style: AppText.labelXs.copyWith(color: selected ? AppColors.ink : AppColors.ink2)),
-            ],
-          ),
-        ),
-      );
-    }
-
-    final hasPhoto = a.wallpaper == 'image' && a.wallpaperImage != null;
-    return Scaffold(
-      appBar: const TopBar(title: 'Wallpaper'),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-        children: [
-          const ChatPreview(minHeight: 170),
-          const SizedBox(height: 18),
-          SectionCard(
-            child: NavRow(
-              icon: Icons.photo_library_outlined,
-              iconBg: AppColors.primaryTint,
-              iconColor: AppColors.primary,
-              title: hasPhoto ? 'Change photo' : 'Choose a photo',
-              subtitle: 'Use a picture from your gallery',
-              showDivider: false,
-              onTap: () => _fromGallery(context),
-            ),
-          ),
-          if (hasPhoto) ...[
-            const SizedBox(height: 12),
-            SectionCard(
-              padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Photo dimming', style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
-                  Slider(value: a.wallpaperDim, min: 0, max: 0.6, divisions: 6, onChanged: a.setWallpaperDim),
-                ],
-              ),
-            ),
-          ],
-          const SizedBox(height: 18),
-          SmallCaps('Colours'),
-          const SizedBox(height: 10),
-          GridView.count(
-            crossAxisCount: 3,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 14,
-            crossAxisSpacing: 12,
-            childAspectRatio: 0.72,
-            children: [
-              tile(
-                id: 'default',
-                label: 'Default',
-                swatch: ColoredBox(color: AppColors.chatCanvas),
-              ),
-              tile(
-                id: 'none',
-                label: 'No wallpaper',
-                swatch: ColoredBox(color: AppColors.surface),
-              ),
-              for (var i = 0; i < Appearance.wallpaperColors.length; i++)
-                tile(
-                  id: 'color:$i',
-                  label: Appearance.wallpaperColors[i].$1,
-                  swatch: ColoredBox(color: AppColors.dark ? Appearance.wallpaperColors[i].$3 : Appearance.wallpaperColors[i].$2),
-                ),
-            ],
-          ),
-        ],
       ),
     );
   }

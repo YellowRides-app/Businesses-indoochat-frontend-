@@ -125,7 +125,7 @@ class _HowLabelsWork extends StatelessWidget {
       (Icons.filter_list_rounded, 'Find chats fast', 'Open a label any time to see only the chats in it.'),
     ];
     return SectionCard(
-      color: AppColors.soft(const Color(0xFFF5F8FF)),
+      color: AppColors.primaryWash,
       padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

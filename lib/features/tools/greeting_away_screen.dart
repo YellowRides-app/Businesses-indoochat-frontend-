@@ -208,7 +208,7 @@ class _GreetingAwayScreenState extends State<GreetingAwayScreen> {
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: AppColors.soft(const Color(0xFFF0F5FF)), borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: AppColors.primaryWash, borderRadius: BorderRadius.circular(14)),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

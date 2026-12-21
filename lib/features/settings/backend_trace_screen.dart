@@ -67,7 +67,7 @@ class _StoreChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (fg, bg) = switch (store) {
-      BackendStore.postgres => (AppColors.primary, AppColors.soft(const Color(0xFFE6EEFF))),
+      BackendStore.postgres => (AppColors.primary, AppColors.primaryTint),
       BackendStore.scylla => (AppColors.vivid(const Color(0xFF006975)), AppColors.soft(const Color(0xFFE0F7FA))),
       BackendStore.redis => (AppColors.vivid(const Color(0xFFC62828)), AppColors.soft(const Color(0xFFFFEBEE))),
     };

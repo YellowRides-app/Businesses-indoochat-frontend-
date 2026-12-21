@@ -236,7 +236,7 @@ class _ConversationTile extends StatelessWidget {
     final s = context.read<AppState>();
     final hasUnread = c.unread > 0;
     return Material(
-      color: c.pinned ? AppColors.soft(const Color(0xFFF7F9FD)) : AppColors.surface,
+      color: c.pinned ? AppColors.primaryWash : AppColors.surface,
       child: InkWell(
         onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ChatScreen(conversationId: c.id))),
         onLongPress: () {
@@ -318,9 +318,7 @@ class _ConversationTile extends StatelessWidget {
                           child: Wrap(
                             spacing: 6,
                             runSpacing: 4,
-                            children: [
-                              if (c.orderRef != null) LabelChip(text: c.orderRef!, fg: AppColors.primaryDeep, bg: AppColors.soft(const Color(0xFFE6EEFF))),
-                            ],
+                            children: [if (c.orderRef != null) LabelChip(text: c.orderRef!, fg: AppColors.primaryDeep, bg: AppColors.primaryTint)],
                           ),
                         ),
                         if (hasUnread)

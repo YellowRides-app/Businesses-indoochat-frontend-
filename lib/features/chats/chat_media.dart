@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../state/appearance.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
@@ -35,7 +36,7 @@ class MediaBubble extends StatelessWidget {
           width: message.kind == MessageKind.voice ? 250 : 240,
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
-            color: mine ? AppColors.bubbleOut : AppColors.bubbleIn,
+            color: mine ? Appearance.instance.bubbleFor(message.conversationId) : AppColors.bubbleIn,
             borderRadius: BorderRadius.only(
               topLeft: const Radius.circular(18),
               topRight: const Radius.circular(18),

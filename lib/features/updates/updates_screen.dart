@@ -28,7 +28,7 @@ class UpdatesScreen extends StatelessWidget {
     final groups = s.conversations.where((c) => c.isGroup).toList();
     final businessName = (s.profile?.name ?? '').isEmpty ? 'Your Business' : s.profile!.name;
     final tints = [
-      (Color(0xFFDCE7FF), AppColors.primary),
+      (AppColors.primaryTint, AppColors.primary),
       (Color(0xFFFFE5D9), AppColors.vivid(const Color(0xFFB83E00))),
       (Color(0xFFE0F7FA), AppColors.shipped),
       (Color(0xFFE8F5E9), AppColors.paid),

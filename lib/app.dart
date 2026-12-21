@@ -59,6 +59,11 @@ class _IndooChatBusinessAppState extends State<IndooChatBusinessApp> with Widget
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _appearance.tick(); // Smart schedule may have passed 8 PM / 7 AM
+  }
+
+  @override
   void didChangePlatformBrightness() {
     _appearance.setPlatformBrightness(WidgetsBinding.instance.platformDispatcher.platformBrightness);
   }

@@ -36,16 +36,24 @@ average reply time) show 0 or "—" until the backend sends them.
 
 ## Theme and chat look
 
-**Settings → Chats** (also **⋯ → Chat theme** inside any chat):
+**Settings → Chats** sets the look for the whole app:
 
-- **Theme:** System default (follows the phone), Light or Dark
-- **Chat colour:** colour of your sent messages (8 choices)
-- **Wallpaper:** default, none, 8 colours (each with a dark version) or a photo from the gallery, with dimming
+- **Visual theme:** Follow system, Vibrant light, Onyx dark, or Smart schedule (dark from 8 PM to 7 AM)
+- **Theme collections (12):** Signature Blue, Emerald, Violet, Rose, Lagoon and more. Each sets the app's
+  accent colour, the sent-message colour and the chat background, in light and dark
+- **Chat wallpaper (32):** Default, Minimal, 12 solid colours, 12 gradients, 6 patterns (dots, grid, waves),
+  or a photo from the gallery
+- **Wallpaper dimming:** darkens any wallpaper (0–80%)
+- **Bubble style:** follow the theme, or one of 9 colours for your sent messages
 - **Font size:** small, medium or large message text
+
+**⋯ → Chat theme** inside a chat gives that one chat its own wallpaper, dimming and bubble style.
+**Use app default for this chat** removes it again.
 
 These are device settings. They are saved on the phone (`appearance.json` in the app's
 documents folder) and are not sent to the backend. Colours come from `lib/core/theme/app_colors.dart`,
-where every token has a light and a dark value.
+where every token has a light and a dark value; the collections, wallpapers and bubble colours are
+listed in `lib/state/appearance.dart`.
 
 ## Structure
 
@@ -59,7 +67,7 @@ lib/
   data/mock/                     empty in-memory store used until the backend exists
   data/backend_trace.dart        logs which store each call would hit
   state/app_state.dart           app state (ChangeNotifier + provider)
-  state/appearance.dart          theme, chat colour, wallpaper, font size (saved on the phone)
+  state/appearance.dart          theme, collections, wallpapers, bubble style, font size, per-chat looks (saved on the phone)
   features/
     onboarding/                  phone login, OTP, language, profile setup
     home/                        5-tab shell

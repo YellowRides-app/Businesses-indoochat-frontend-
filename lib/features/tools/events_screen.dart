@@ -205,7 +205,7 @@ class _EventCard extends StatelessWidget {
                 LabelChip(
                   text: invited == 0 ? 'No invites yet' : '$invited customer${invited == 1 ? '' : 's'} invited',
                   fg: AppColors.primaryDeep,
-                  bg: AppColors.soft(const Color(0xFFE6EEFF)),
+                  bg: AppColors.primaryTint,
                 ),
               ],
             ),

@@ -460,10 +460,15 @@ class _ChatScreenState extends State<ChatScreen> {
             ListTile(
               leading: const Icon(Icons.wallpaper_rounded),
               title: const Text('Chat theme'),
-              subtitle: Text('Wallpaper, chat colour, font size', style: AppText.labelXs),
+              subtitle: Text('Wallpaper, bubble style, dimming', style: AppText.labelXs),
               onTap: () {
                 Navigator.pop(ctx);
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const ChatsSettingsScreen()));
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ChatsSettingsScreen(conversationId: c.id, chatName: c.customer.name),
+                  ),
+                );
               },
             ),
           ],
@@ -507,6 +512,7 @@ class _ChatScreenState extends State<ChatScreen> {
           const Divider(),
           Expanded(
             child: ChatWallpaper(
+              conversationId: c.id,
               // Settings → Chats → Font size scales the message text only.
               child: MediaQuery(
                 data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(MediaQuery.textScalerOf(context).scale(1) * fontScale)),
@@ -631,7 +637,7 @@ class _TextBubble extends StatelessWidget {
               constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.78),
               padding: const EdgeInsets.fromLTRB(14, 10, 12, 8),
               decoration: BoxDecoration(
-                color: mine ? AppColors.bubbleOut : AppColors.bubbleIn,
+                color: mine ? Appearance.instance.bubbleFor(message.conversationId) : AppColors.bubbleIn,
                 borderRadius: BorderRadius.only(
                   topLeft: const Radius.circular(18),
                   topRight: const Radius.circular(18),

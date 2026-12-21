@@ -102,7 +102,7 @@ class SettingsScreen extends StatelessWidget {
                 NavRow(
                   icon: Icons.chat_outlined,
                   title: 'Chats',
-                  subtitle: 'Theme, wallpaper, chat colour, font size',
+                  subtitle: 'Theme, wallpaper, bubble style, font size',
                   onTap: () => push(const ChatsSettingsScreen()),
                 ),
                 NavRow(
@@ -260,7 +260,7 @@ class _SettingsSearchScreenState extends State<SettingsSearchScreen> {
     (
       Icons.chat_outlined,
       'Chats',
-      'theme dark mode light night wallpaper background chat colour color bubble font size text',
+      'theme dark mode light night schedule collection accent colour color wallpaper background dimming bubble style font size text',
       () => const ChatsSettingsScreen(),
     ),
     (Icons.language_rounded, 'Auto-Translation', 'translate language mode', () => const TranslationModesScreen()),

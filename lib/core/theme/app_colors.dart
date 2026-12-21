@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 /// Light is the "Serene Blue Light" palette from
 /// stitch_indoochat_business_profile_setup/indoochat_business_design_system.md.
 /// Dark is its night version (same blue brand, dark slate surfaces).
-/// [dark] is switched by the Chats → Theme setting (see AppState.themeChoice);
-/// every getter then returns the colour for the active palette.
+/// [dark] and the accent (Settings → Chats → Theme collections) are set by
+/// state/appearance.dart; every getter then returns the colour for the active palette.
 class AppColors {
   AppColors._();
 
@@ -15,24 +15,49 @@ class AppColors {
 
   static Color _p(int light, int night) => Color(dark ? night : light);
 
-  // Brand
-  static Color get primary => _p(0xFF245EDB, 0xFF4F82EC);
-  static Color get primaryDeep => _p(0xFF1949B8, 0xFF9DBBFF); // text on tinted chips; light in dark mode
-  static Color get primaryTint => _p(0xFFD3E2FF, 0xFF1C2D4F);
+  // Brand accent. Signature Blue is the design's own palette; the other theme
+  // collections give a deep "ink" (light mode), a bright "glow" (dark mode) and a chat canvas.
+  static Color accentInk = const Color(0xFF245EDB);
+  static Color accentGlow = const Color(0xFF4F82EC);
+  static Color accentCanvas = const Color(0xFFEFF3F8);
+  static bool get _signature => accentInk == const Color(0xFF245EDB);
+  static const _night = Color(0xFF080F18);
+
+  static Color get primary => dark ? accentGlow : accentInk;
+
+  /// Text on tinted chips (light in dark mode).
+  static Color get primaryDeep => _signature
+      ? _p(0xFF1949B8, 0xFF9DBBFF)
+      : dark
+      ? Color.lerp(accentGlow, Colors.white, .35)!
+      : Color.lerp(accentInk, Colors.black, .2)!;
+  static Color get primaryTint => _signature
+      ? _p(0xFFD3E2FF, 0xFF1C2D4F)
+      : dark
+      ? Color.lerp(accentInk, const Color(0xFF0F1724), .72)!
+      : Color.lerp(accentInk, Colors.white, .84)!;
 
   // Surfaces
   static Color get surface => _p(0xFFFFFFFF, 0xFF0F1724);
   static Color get input => _p(0xFFF2F5FA, 0xFF1A2433);
   static Color get border => _p(0xFFE4EAF2, 0xFF263244);
-  static Color get chatCanvas => _p(0xFFEFF3F8, 0xFF0A111B);
+
+  /// Very light accent wash (selected rows, pinned chats, info boxes).
+  static Color get primaryWash => dark ? Color.lerp(accentInk, const Color(0xFF0F1724), .84)! : Color.lerp(accentInk, Colors.white, .93)!;
+
+  static Color get chatCanvas => _signature
+      ? _p(0xFFEFF3F8, 0xFF0A111B)
+      : dark
+      ? Color.lerp(accentInk, _night, .93)!
+      : accentCanvas;
   static Color get bubbleBorder => _p(0xFFE1E7EF, 0xFF263244);
 
   /// Incoming chat bubble.
   static Color get bubbleIn => _p(0xFFFFFFFF, 0xFF1A2433);
 
-  /// Your own (sent) chat bubble: the colour picked in Settings → Chats → Chat colour.
-  static Color bubbleOutColor = const Color(0xFF245EDB);
-  static Color get bubbleOut => bubbleOutColor == const Color(0xFF245EDB) ? primary : bubbleOutColor;
+  /// Your own (sent) chat bubble in the theme's colour. A bubble style picked in
+  /// Settings → Chats replaces it (see Appearance.bubbleFor).
+  static Color get bubbleOut => dark ? Color.lerp(accentInk, Colors.black, .22)! : accentInk;
 
   // Ink
   static Color get ink => _p(0xFF17243B, 0xFFE8EDF5);
@@ -71,7 +96,8 @@ class AppColors {
   static const callTimer = Color(0xFF00D4AA);
   static const callBorder = Color(0xFF263648);
 
-  static LinearGradient get ctaGradient => LinearGradient(colors: [primary, _p(0xFF1949B8, 0xFF245EDB)], begin: Alignment.topLeft, end: Alignment.bottomRight);
+  static LinearGradient get ctaGradient =>
+      LinearGradient(colors: [primary, Color.lerp(primary, Colors.black, dark ? .3 : .2)!], begin: Alignment.topLeft, end: Alignment.bottomRight);
 
   static List<BoxShadow> get ctaShadow => [
     BoxShadow(
