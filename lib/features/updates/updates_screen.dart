@@ -27,9 +27,9 @@ class UpdatesScreen extends StatelessWidget {
     final collections = s.collections;
     final groups = s.conversations.where((c) => c.isGroup).toList();
     final businessName = (s.profile?.name ?? '').isEmpty ? 'Your Business' : s.profile!.name;
-    const tints = [
+    final tints = [
       (Color(0xFFDCE7FF), AppColors.primary),
-      (Color(0xFFFFE5D9), Color(0xFFB83E00)),
+      (Color(0xFFFFE5D9), AppColors.vivid(const Color(0xFFB83E00))),
       (Color(0xFFE0F7FA), AppColors.shipped),
       (Color(0xFFE8F5E9), AppColors.paid),
     ];
@@ -65,7 +65,7 @@ class UpdatesScreen extends StatelessWidget {
                               shape: BoxShape.circle,
                               border: Border.all(color: AppColors.primary, width: 2),
                             ),
-                            child: const Icon(Icons.storefront_rounded, color: AppColors.primary),
+                            child: Icon(Icons.storefront_rounded, color: AppColors.primary),
                           ),
                           Positioned(
                             right: -2,
@@ -74,7 +74,7 @@ class UpdatesScreen extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: AppColors.primary,
                                 shape: BoxShape.circle,
-                                border: Border.all(color: Colors.white, width: 2),
+                                border: Border.all(color: AppColors.surface, width: 2),
                               ),
                               child: const Icon(Icons.add_rounded, color: Colors.white, size: 16),
                             ),
@@ -164,7 +164,7 @@ class UpdatesScreen extends StatelessWidget {
                         Container(
                           width: 46,
                           height: 46,
-                          decoration: const BoxDecoration(gradient: AppColors.ctaGradient, shape: BoxShape.circle),
+                          decoration: BoxDecoration(gradient: AppColors.ctaGradient, shape: BoxShape.circle),
                           child: const Icon(Icons.campaign_rounded, color: Colors.white),
                         ),
                         const SizedBox(width: 12),
@@ -179,7 +179,7 @@ class UpdatesScreen extends StatelessWidget {
                                   ),
                                   if (s.profile?.verified ?? false) ...[
                                     const SizedBox(width: 4),
-                                    const Icon(Icons.verified_rounded, color: AppColors.primary, size: 17),
+                                    Icon(Icons.verified_rounded, color: AppColors.primary, size: 17),
                                   ],
                                 ],
                               ),
@@ -252,9 +252,9 @@ class _HighlightCard extends StatelessWidget {
         children: [
           Container(
             height: 92,
-            color: bg,
+            color: AppColors.soft(bg),
             alignment: Alignment.center,
-            child: Icon(icon, size: 42, color: fg),
+            child: Icon(icon, size: 42, color: AppColors.vivid(fg)),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
@@ -333,7 +333,7 @@ class _StatusCard extends StatelessWidget {
                 : Container(
                     height: 140,
                     width: double.infinity,
-                    decoration: const BoxDecoration(gradient: AppColors.ctaGradient),
+                    decoration: BoxDecoration(gradient: AppColors.ctaGradient),
                     child: Icon(post.icon ?? Icons.storefront_rounded, color: Colors.white, size: 54),
                   ),
           ),
@@ -353,7 +353,7 @@ class _StatusCard extends StatelessWidget {
                 ),
                 IconButton(
                   tooltip: 'Delete status',
-                  icon: const Icon(Icons.delete_outline_rounded, color: AppColors.ink3),
+                  icon: Icon(Icons.delete_outline_rounded, color: AppColors.ink3),
                   onPressed: () {
                     context.read<AppState>().deleteStatus(post.id);
                     showToast(context, 'Status deleted', icon: Icons.delete_outline_rounded);
@@ -413,14 +413,14 @@ class _UpdatesSearchScreenState extends State<UpdatesSearchScreen> {
                         ),
                       for (final x in statuses)
                         ListTile(
-                          leading: const Icon(Icons.amp_stories_outlined, color: AppColors.primary),
+                          leading: Icon(Icons.amp_stories_outlined, color: AppColors.primary),
                           title: Text(x.caption),
                           subtitle: Text('Your status · ${x.time}'),
                           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MyStatusScreen())),
                         ),
                       if (channel)
                         ListTile(
-                          leading: const Icon(Icons.campaign_rounded, color: AppColors.primary),
+                          leading: Icon(Icons.campaign_rounded, color: AppColors.primary),
                           title: Text(channelName),
                           subtitle: const Text('Channel'),
                           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BroadcastScreen())),

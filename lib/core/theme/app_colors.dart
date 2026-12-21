@@ -1,60 +1,98 @@
 import 'package:material_ui/material_ui.dart';
 
-/// IndooChat Business — "Serene Blue Light" design tokens.
-/// Source: stitch_indoochat_business_profile_setup/indoochat_business_design_system.md
+/// IndooChat Business design tokens.
+///
+/// Light is the "Serene Blue Light" palette from
+/// stitch_indoochat_business_profile_setup/indoochat_business_design_system.md.
+/// Dark is its night version (same blue brand, dark slate surfaces).
+/// [dark] is switched by the Chats → Theme setting (see AppState.themeChoice);
+/// every getter then returns the colour for the active palette.
 class AppColors {
   AppColors._();
 
+  /// True while the dark palette is active.
+  static bool dark = false;
+
+  static Color _p(int light, int night) => Color(dark ? night : light);
+
   // Brand
-  static const primary = Color(0xFF245EDB);
-  static const primaryDeep = Color(0xFF1949B8);
-  static const primaryTint = Color(0xFFD3E2FF);
+  static Color get primary => _p(0xFF245EDB, 0xFF4F82EC);
+  static Color get primaryDeep => _p(0xFF1949B8, 0xFF9DBBFF); // text on tinted chips; light in dark mode
+  static Color get primaryTint => _p(0xFFD3E2FF, 0xFF1C2D4F);
 
   // Surfaces
-  static const surface = Color(0xFFFFFFFF);
-  static const input = Color(0xFFF2F5FA);
-  static const border = Color(0xFFE4EAF2);
-  static const chatCanvas = Color(0xFFEFF3F8);
-  static const bubbleBorder = Color(0xFFE1E7EF);
+  static Color get surface => _p(0xFFFFFFFF, 0xFF0F1724);
+  static Color get input => _p(0xFFF2F5FA, 0xFF1A2433);
+  static Color get border => _p(0xFFE4EAF2, 0xFF263244);
+  static Color get chatCanvas => _p(0xFFEFF3F8, 0xFF0A111B);
+  static Color get bubbleBorder => _p(0xFFE1E7EF, 0xFF263244);
+
+  /// Incoming chat bubble.
+  static Color get bubbleIn => _p(0xFFFFFFFF, 0xFF1A2433);
+
+  /// Your own (sent) chat bubble: the colour picked in Settings → Chats → Chat colour.
+  static Color bubbleOutColor = const Color(0xFF245EDB);
+  static Color get bubbleOut => bubbleOutColor == const Color(0xFF245EDB) ? primary : bubbleOutColor;
 
   // Ink
-  static const ink = Color(0xFF17243B);
-  static const ink2 = Color(0xFF526176);
-  static const ink3 = Color(0xFF596A80);
+  static Color get ink => _p(0xFF17243B, 0xFFE8EDF5);
+  static Color get ink2 => _p(0xFF526176, 0xFFA9B4C4);
+  static Color get ink3 => _p(0xFF596A80, 0xFF8C98AA);
 
   // Status
-  static const error = Color(0xFFBA1A1A);
-  static const badge = Color(0xFFD92D20);
-  static const online = Color(0xFF4CAF50);
-  static const onlineText = Color(0xFF2E7D32);
-  static const pending = Color(0xFFE65100);
-  static const pendingText = Color(0xFFB83E00);
-  static const pendingBg = Color(0xFFFFF3E0);
-  static const paid = Color(0xFF2E7D32);
-  static const paidBg = Color(0xFFE8F5E9);
-  static const shipped = Color(0xFF006975);
-  static const shippedBg = Color(0xFFE0F7FA);
-  static const vip = Color(0xFF6A1B9A);
-  static const vipBg = Color(0xFFF3E5F5);
-  static const oos = Color(0xFFC62828);
-  static const oosBg = Color(0xFFFFEBEE);
-  static const destructive = Color(0xFFE5484D);
-  static const toggleOn = Color(0xFF34C759);
-  static const thumbPeach = Color(0xFFFFE5D9);
+  static Color get error => _p(0xFFBA1A1A, 0xFFFF8A80);
+  static Color get badge => _p(0xFFD92D20, 0xFFF04438);
+  static Color get online => _p(0xFF4CAF50, 0xFF4CAF50);
+  static Color get onlineText => _p(0xFF2E7D32, 0xFF6CCB73);
+  static Color get pending => _p(0xFFE65100, 0xFFFF8A3D);
+  static Color get pendingText => _p(0xFFB83E00, 0xFFFFB37A);
+  static Color get pendingBg => _p(0xFFFFF3E0, 0xFF3A2412);
+  static Color get paid => _p(0xFF2E7D32, 0xFF5BC26A);
+  static Color get paidBg => _p(0xFFE8F5E9, 0xFF15301B);
+  static Color get shipped => _p(0xFF006975, 0xFF4FC3D1);
+  static Color get shippedBg => _p(0xFFE0F7FA, 0xFF0E2D33);
+  static Color get vip => _p(0xFF6A1B9A, 0xFFCE93D8);
+  static Color get vipBg => _p(0xFFF3E5F5, 0xFF2E1A36);
+  static Color get oos => _p(0xFFC62828, 0xFFEF5350);
+  static Color get oosBg => _p(0xFFFFEBEE, 0xFF3A1717);
+  static Color get destructive => _p(0xFFE5484D, 0xFFF0666A);
+  static Color get toggleOn => _p(0xFF34C759, 0xFF30D158);
+  static Color get thumbPeach => _p(0xFFFFE5D9, 0xFF3A2A22);
 
   // Translation
-  static const translationBg = Color(0xFFE0F2F1);
-  static const translationText = Color(0xFF00695C);
-  static const translationBorder = Color(0xFFB2DFDB);
+  static Color get translationBg => _p(0xFFE0F2F1, 0xFF10302D);
+  static Color get translationText => _p(0xFF00695C, 0xFF7EDDD0);
+  static Color get translationBorder => _p(0xFFB2DFDB, 0xFF1F4D48);
 
-  // Calls (dark)
+  // Calls (always dark)
   static const callBg = Color(0xFF101923);
   static const callBgDeep = Color(0xFF070B10);
   static const callDock = Color(0xFF1A2735);
   static const callTimer = Color(0xFF00D4AA);
   static const callBorder = Color(0xFF263648);
 
-  static const ctaGradient = LinearGradient(colors: [primary, primaryDeep], begin: Alignment.topLeft, end: Alignment.bottomRight);
+  static LinearGradient get ctaGradient => LinearGradient(colors: [primary, _p(0xFF1949B8, 0xFF245EDB)], begin: Alignment.topLeft, end: Alignment.bottomRight);
 
-  static List<BoxShadow> ctaShadow = [BoxShadow(color: primary.withValues(alpha: 0.32), blurRadius: 20, offset: const Offset(0, 8), spreadRadius: -4)];
+  static List<BoxShadow> get ctaShadow => [
+    BoxShadow(
+      color: primary.withValues(alpha: dark ? 0.2 : 0.32),
+      blurRadius: 20,
+      offset: const Offset(0, 8),
+      spreadRadius: -4,
+    ),
+  ];
+
+  /// A pastel background colour from the light designs, as a matching deep tint in dark mode.
+  static Color soft(Color pastel) {
+    if (!dark) return pastel;
+    final hsl = HSLColor.fromColor(pastel);
+    return hsl.withSaturation((hsl.saturation * 0.55).clamp(0.0, 0.6)).withLightness(0.17).toColor();
+  }
+
+  /// A deep foreground colour from the light designs, lifted so it reads on dark surfaces.
+  static Color vivid(Color deep) {
+    if (!dark) return deep;
+    final hsl = HSLColor.fromColor(deep);
+    return hsl.lightness >= 0.62 ? deep : hsl.withLightness(0.68).toColor();
+  }
 }

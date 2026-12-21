@@ -48,7 +48,7 @@ class BusinessProfileHubScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: AppColors.primary,
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2),
+                        border: Border.all(color: AppColors.surface, width: 2),
                       ),
                       child: const Icon(Icons.photo_camera_rounded, color: Colors.white, size: 15),
                     ),
@@ -64,7 +64,7 @@ class BusinessProfileHubScreen extends StatelessWidget {
               Flexible(
                 child: Text(p?.name ?? '', style: AppText.titleXl, textAlign: TextAlign.center),
               ),
-              if (p?.verified ?? false) ...[const SizedBox(width: 6), const Icon(Icons.verified_rounded, color: AppColors.primary)],
+              if (p?.verified ?? false) ...[const SizedBox(width: 6), Icon(Icons.verified_rounded, color: AppColors.primary)],
             ],
           ),
           const SizedBox(height: 4),
@@ -144,7 +144,7 @@ class _Stat extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Expanded(
     child: SectionCard(
-      color: const Color(0xFFF4F7FC),
+      color: AppColors.soft(const Color(0xFFF4F7FC)),
       padding: const EdgeInsets.symmetric(vertical: 14),
       child: Column(
         children: [

@@ -65,7 +65,7 @@ class _TranslationSheet extends StatelessWidget {
                     },
                   ),
                 ),
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(horizontal: 8),
                   child: Icon(Icons.swap_horiz_rounded, color: AppColors.ink3),
                 ),
@@ -189,7 +189,7 @@ class _TargetPickerState extends State<_TargetPicker> {
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 4),
                 title: Text(l.$1, style: AppText.bodyLg.copyWith(fontWeight: l.$2 == _sel ? FontWeight.w700 : FontWeight.w500)),
-                trailing: l.$2 == _sel ? const Icon(Icons.check_rounded, color: AppColors.primary) : null,
+                trailing: l.$2 == _sel ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
                 onTap: () => setState(() => _sel = l.$2),
               ),
             const SizedBox(height: 8),

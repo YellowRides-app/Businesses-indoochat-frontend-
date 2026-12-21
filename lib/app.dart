@@ -1,45 +1,93 @@
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'data/mock/mock_backend.dart';
 import 'features/calls/call_plan.dart';
 import 'features/onboarding/phone_login_screen.dart';
 import 'state/app_state.dart';
+import 'state/appearance.dart';
 
 /// Lets app-wide overlays (the call reminder banner) open screens.
 final appNavigatorKey = GlobalKey<NavigatorState>();
 
-class IndooChatBusinessApp extends StatelessWidget {
+class IndooChatBusinessApp extends StatefulWidget {
   const IndooChatBusinessApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    // ── Backend wiring ────────────────────────────────────────────────
-    // Today: one in-memory MockBackend implements every repository.
-    // Later: replace each argument with the real Api*Repository
-    // (PostgreSQL / ScyllaDB / Redis behind the IndooChat Business API).
-    final backend = MockBackend();
+  State<IndooChatBusinessApp> createState() => _IndooChatBusinessAppState();
+}
 
-    return ChangeNotifierProvider(
-      create: (_) => AppState(
-        auth: backend,
-        business: backend,
-        catalog: backend,
-        labelsRepo: backend,
-        quickRepliesRepo: backend,
-        automation: backend,
-        messagesRepo: backend,
-        callsRepo: backend,
-        eventsRepo: backend,
-        broadcasts: backend,
-      ),
+class _IndooChatBusinessAppState extends State<IndooChatBusinessApp> with WidgetsBindingObserver {
+  // ── Backend wiring ────────────────────────────────────────────────
+  // Today: one in-memory MockBackend implements every repository.
+  // Later: replace each argument with the real Api*Repository
+  // (PostgreSQL / ScyllaDB / Redis behind the IndooChat Business API).
+  static final _backend = MockBackend();
+  final _state = AppState(
+    auth: _backend,
+    business: _backend,
+    catalog: _backend,
+    labelsRepo: _backend,
+    quickRepliesRepo: _backend,
+    automation: _backend,
+    messagesRepo: _backend,
+    callsRepo: _backend,
+    eventsRepo: _backend,
+    broadcasts: _backend,
+  );
+
+  final _appearance = Appearance.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _appearance.addListener(_onAppearance);
+    applySystemBars();
+  }
+
+  @override
+  void dispose() {
+    _appearance.removeListener(_onAppearance);
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangePlatformBrightness() {
+    _appearance.setPlatformBrightness(WidgetsBinding.instance.platformDispatcher.platformBrightness);
+  }
+
+  /// Theme, chat colour, wallpaper or font size changed: switch the palette and
+  /// rebuild every open screen so each one picks up the new colours at once.
+  void _onAppearance() {
+    _appearance.apply();
+    applySystemBars();
+    setState(() {});
+    void rebuild(Element e) {
+      e.markNeedsBuild();
+      e.visitChildren(rebuild);
+    }
+
+    (context as Element).visitChildren(rebuild);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: _state),
+        ChangeNotifierProvider.value(value: _appearance),
+      ],
       child: MaterialApp(
         title: 'IndooChat Business',
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
+        theme: AppTheme.current(),
         scrollBehavior: const _AnyPointerScrollBehavior(),
         navigatorKey: appNavigatorKey,
         builder: (context, child) => _KeyboardDismisser(
@@ -85,4 +133,18 @@ class _KeyboardDismisser extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Status bar and navigation bar colours for the active light/dark palette.
+void applySystemBars() {
+  final dark = AppColors.dark;
+  SystemChrome.setSystemUIOverlayStyle(
+    SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+      statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+      systemNavigationBarColor: AppColors.surface,
+      systemNavigationBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+    ),
+  );
 }

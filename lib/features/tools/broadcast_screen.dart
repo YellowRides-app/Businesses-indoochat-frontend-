@@ -115,7 +115,7 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
                         style: AppText.labelLg.copyWith(fontSize: 14),
                       ),
                     ),
-                    const Icon(Icons.swap_horiz_rounded, color: AppColors.ink3),
+                    Icon(Icons.swap_horiz_rounded, color: AppColors.ink3),
                   ],
                 ),
               ),

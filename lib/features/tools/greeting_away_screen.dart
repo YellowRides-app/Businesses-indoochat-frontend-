@@ -112,7 +112,7 @@ class _GreetingAwayScreenState extends State<GreetingAwayScreen> {
                                     for (final d in [1, 3, 7, 14, 30])
                                       ListTile(
                                         title: Text('$d days'),
-                                        trailing: d == _cooldown ? const Icon(Icons.check_rounded, color: AppColors.primary) : null,
+                                        trailing: d == _cooldown ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
                                         onTap: () {
                                           setState(() => _cooldown = d);
                                           Navigator.pop(ctx);
@@ -125,7 +125,7 @@ class _GreetingAwayScreenState extends State<GreetingAwayScreen> {
                             child: Row(
                               children: [
                                 Text('Edit', style: AppText.labelMd.copyWith(color: AppColors.primary)),
-                                const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.primary),
+                                Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.primary),
                               ],
                             ),
                           ),
@@ -173,7 +173,7 @@ class _GreetingAwayScreenState extends State<GreetingAwayScreen> {
                                   for (final sc in _schedules)
                                     ListTile(
                                       title: Text(sc),
-                                      trailing: sc == _schedule ? const Icon(Icons.check_rounded, color: AppColors.primary) : null,
+                                      trailing: sc == _schedule ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
                                       onTap: () {
                                         setState(() => _schedule = sc);
                                         Navigator.pop(ctx);
@@ -188,7 +188,7 @@ class _GreetingAwayScreenState extends State<GreetingAwayScreen> {
                             child: Row(
                               children: [
                                 Expanded(child: Text(_schedule, style: AppText.bodyMd)),
-                                const Icon(Icons.expand_more_rounded, color: AppColors.ink3),
+                                Icon(Icons.expand_more_rounded, color: AppColors.ink3),
                               ],
                             ),
                           ),
@@ -208,11 +208,11 @@ class _GreetingAwayScreenState extends State<GreetingAwayScreen> {
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: const Color(0xFFF0F5FF), borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: AppColors.soft(const Color(0xFFF0F5FF)), borderRadius: BorderRadius.circular(14)),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.bolt_rounded, color: AppColors.primary),
+                Icon(Icons.bolt_rounded, color: AppColors.primary),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -245,7 +245,7 @@ class _Header extends StatelessWidget {
       Container(
         width: 40,
         height: 40,
-        decoration: const BoxDecoration(color: AppColors.primaryTint, shape: BoxShape.circle),
+        decoration: BoxDecoration(color: AppColors.primaryTint, shape: BoxShape.circle),
         child: Icon(icon, color: AppColors.primary, size: 21),
       ),
       const SizedBox(width: 12),

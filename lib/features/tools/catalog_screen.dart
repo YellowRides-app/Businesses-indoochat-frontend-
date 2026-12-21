@@ -140,8 +140,8 @@ class _ProductRow extends StatelessWidget {
                         children: [
                           p.inStock
                               ? LabelChip(text: 'In Stock (${p.stock})', fg: AppColors.paid, bg: AppColors.paidBg)
-                              : const LabelChip(text: 'Out of Stock', fg: AppColors.oos, bg: AppColors.oosBg),
-                          if (!p.visible) ...[const SizedBox(width: 6), const LabelChip(text: 'Hidden', fg: AppColors.ink2, bg: AppColors.input)],
+                              : LabelChip(text: 'Out of Stock', fg: AppColors.oos, bg: AppColors.oosBg),
+                          if (!p.visible) ...[const SizedBox(width: 6), LabelChip(text: 'Hidden', fg: AppColors.ink2, bg: AppColors.input)],
                           const Spacer(),
                           if (onSend != null)
                             GestureDetector(

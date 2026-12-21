@@ -263,7 +263,7 @@ class _PickerRow extends StatelessWidget {
             style: AppText.labelMd.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
           ),
           const SizedBox(width: 4),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.ink3),
+          Icon(Icons.chevron_right_rounded, color: AppColors.ink3),
         ],
       ),
     ),

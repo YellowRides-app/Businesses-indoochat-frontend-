@@ -11,6 +11,7 @@ import '../home/home_shell.dart';
 import '../onboarding/phone_login_screen.dart';
 import 'backend_trace_screen.dart';
 import 'business_profile_hub_screen.dart';
+import 'chats_settings_screen.dart';
 import 'linked_devices_screen.dart';
 import 'translation_modes_screen.dart';
 import 'settings_pages.dart';
@@ -55,7 +56,7 @@ class SettingsScreen extends StatelessWidget {
                               Flexible(
                                 child: Text(p?.name ?? '', style: AppText.labelLg.copyWith(fontSize: 16.5), overflow: TextOverflow.ellipsis),
                               ),
-                              if (p?.verified ?? false) ...[const SizedBox(width: 4), const Icon(Icons.verified_rounded, color: AppColors.primary, size: 18)],
+                              if (p?.verified ?? false) ...[const SizedBox(width: 4), Icon(Icons.verified_rounded, color: AppColors.primary, size: 18)],
                             ],
                           ),
                           const SizedBox(height: 2),
@@ -97,6 +98,12 @@ class SettingsScreen extends StatelessWidget {
                   title: 'Privacy & E2EE',
                   subtitle: 'Blocked Contacts, App Lock (Face ID)',
                   onTap: () => push(const PrivacyScreen()),
+                ),
+                NavRow(
+                  icon: Icons.chat_outlined,
+                  title: 'Chats',
+                  subtitle: 'Theme, wallpaper, chat colour, font size',
+                  onTap: () => push(const ChatsSettingsScreen()),
                 ),
                 NavRow(
                   icon: Icons.language_rounded,
@@ -142,7 +149,7 @@ class SettingsScreen extends StatelessWidget {
               children: [
                 NavRow(
                   icon: Icons.storage_rounded,
-                  iconBg: const Color(0xFFFFF3E0),
+                  iconBg: AppColors.soft(const Color(0xFFFFF3E0)),
                   iconColor: AppColors.pending,
                   title: 'Backend Trace (Dev)',
                   subtitle: 'See PostgreSQL / ScyllaDB / Redis calls',
@@ -227,8 +234,8 @@ class _BusinessQr extends StatelessWidget {
     data: data,
     size: size,
     padding: EdgeInsets.zero,
-    eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: AppColors.ink),
-    dataModuleStyle: const QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: AppColors.ink),
+    eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: AppColors.ink),
+    dataModuleStyle: QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: AppColors.ink),
   );
 }
 
@@ -249,6 +256,12 @@ class _SettingsSearchScreenState extends State<SettingsSearchScreen> {
       'Privacy & E2EE',
       'last seen online read receipts blocked block app lock face id timer encryption',
       () => const PrivacyScreen(),
+    ),
+    (
+      Icons.chat_outlined,
+      'Chats',
+      'theme dark mode light night wallpaper background chat colour color bubble font size text',
+      () => const ChatsSettingsScreen(),
     ),
     (Icons.language_rounded, 'Auto-Translation', 'translate language mode', () => const TranslationModesScreen()),
     (Icons.download_for_offline_outlined, 'Offline language packs', 'download translate offline', () => const OfflinePacksScreen()),
@@ -280,7 +293,7 @@ class _SettingsSearchScreenState extends State<SettingsSearchScreen> {
                         ListTile(
                           leading: Icon(e.$1, color: AppColors.primary),
                           title: Text(e.$2, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
-                          trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.ink3),
+                          trailing: Icon(Icons.chevron_right_rounded, color: AppColors.ink3),
                           onTap: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => e.$4())),
                         ),
                     ],

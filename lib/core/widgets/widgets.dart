@@ -5,27 +5,20 @@ import '../theme/app_theme.dart';
 
 /// 38px circular icon button used in app bars (back, call, more…).
 class CircleIconBtn extends StatelessWidget {
-  const CircleIconBtn({
-    super.key,
-    required this.icon,
-    this.onTap,
-    this.size = 40,
-    this.bg = AppColors.input,
-    this.fg = AppColors.ink,
-    this.tooltip,
-    this.badge,
-  });
+  const CircleIconBtn({super.key, required this.icon, this.onTap, this.size = 40, this.bg, this.fg, this.tooltip, this.badge});
 
   final IconData icon;
   final VoidCallback? onTap;
   final double size;
-  final Color bg;
-  final Color fg;
+  final Color? bg;
+  final Color? fg;
   final String? tooltip;
   final Widget? badge;
 
   @override
   Widget build(BuildContext context) {
+    final bg = this.bg ?? AppColors.input;
+    final fg = this.fg ?? AppColors.ink;
     final btn = Material(
       color: bg,
       shape: const CircleBorder(),
@@ -77,7 +70,7 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
         border: Border(bottom: BorderSide(color: AppColors.border, width: 1)),
       ),
@@ -158,7 +151,7 @@ class PrimaryButton extends StatelessWidget {
       child: Container(
         height: 52,
         decoration: BoxDecoration(
-          gradient: destructive ? const LinearGradient(colors: [AppColors.destructive, Color(0xFFC62828)]) : AppColors.ctaGradient,
+          gradient: destructive ? LinearGradient(colors: [AppColors.destructive, Color(0xFFC62828)]) : AppColors.ctaGradient,
           borderRadius: BorderRadius.circular(24),
           boxShadow: enabled ? AppColors.ctaShadow : null,
         ),
@@ -198,7 +191,7 @@ class BottomCta extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.border)),
       ),
@@ -209,18 +202,19 @@ class BottomCta extends StatelessWidget {
 }
 
 class OutlineBtn extends StatelessWidget {
-  const OutlineBtn({super.key, required this.label, required this.onTap, this.icon, this.color = AppColors.primary});
+  const OutlineBtn({super.key, required this.label, required this.onTap, this.icon, this.color});
   final String label;
   final VoidCallback onTap;
   final IconData? icon;
-  final Color color;
+  final Color? color;
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? AppColors.primary;
     return Material(
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: AppColors.border),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(24),
@@ -282,7 +276,7 @@ class Avatar extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.online,
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 2),
+                  border: Border.all(color: AppColors.surface, width: 2),
                 ),
               ),
             ),
@@ -391,19 +385,19 @@ class SearchField extends StatelessWidget {
       style: AppText.bodyMd.copyWith(fontSize: 15),
       decoration: InputDecoration(
         hintText: hint,
-        prefixIcon: const Icon(Icons.search_rounded, color: AppColors.ink3),
+        prefixIcon: Icon(Icons.search_rounded, color: AppColors.ink3),
         contentPadding: const EdgeInsets.symmetric(vertical: 12),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(28),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(28),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(28),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+          borderSide: BorderSide(color: AppColors.primary, width: 1.5),
         ),
       ),
     );
@@ -428,7 +422,7 @@ class Toggle extends StatelessWidget {
           width: 50,
           height: 30,
           padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(color: value ? AppColors.toggleOn : const Color(0xFFD5DCE6), borderRadius: BorderRadius.circular(20)),
+          decoration: BoxDecoration(color: value ? AppColors.toggleOn : AppColors.soft(const Color(0xFFD5DCE6)), borderRadius: BorderRadius.circular(20)),
           child: AnimatedAlign(
             duration: const Duration(milliseconds: 160),
             curve: Curves.easeOut,
@@ -451,12 +445,13 @@ class Toggle extends StatelessWidget {
 
 /// Rounded bordered card container.
 class SectionCard extends StatelessWidget {
-  const SectionCard({super.key, required this.child, this.padding = EdgeInsets.zero, this.color = AppColors.surface});
+  const SectionCard({super.key, required this.child, this.padding = EdgeInsets.zero, this.color});
   final Widget child;
   final EdgeInsetsGeometry padding;
-  final Color color;
+  final Color? color;
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? AppColors.surface;
     return Container(
       decoration: BoxDecoration(
         color: color,
@@ -479,8 +474,8 @@ class NavRow extends StatelessWidget {
     this.subtitle,
     this.onTap,
     this.trailing,
-    this.iconBg = AppColors.input,
-    this.iconColor = AppColors.ink2,
+    this.iconBg,
+    this.iconColor,
     this.showDivider = true,
   });
   final IconData icon;
@@ -488,18 +483,20 @@ class NavRow extends StatelessWidget {
   final String? subtitle;
   final VoidCallback? onTap;
   final Widget? trailing;
-  final Color iconBg;
-  final Color iconColor;
+  final Color? iconBg;
+  final Color? iconColor;
   final bool showDivider;
 
   @override
   Widget build(BuildContext context) {
+    final iconBg = this.iconBg ?? AppColors.input;
+    final iconColor = this.iconColor ?? AppColors.ink2;
     return InkWell(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          border: showDivider ? const Border(bottom: BorderSide(color: AppColors.border)) : null,
+          border: showDivider ? Border(bottom: BorderSide(color: AppColors.border)) : null,
         ),
         child: Row(
           children: [
@@ -519,7 +516,7 @@ class NavRow extends StatelessWidget {
                 ],
               ),
             ),
-            trailing ?? const Icon(Icons.chevron_right_rounded, color: AppColors.ink3),
+            trailing ?? Icon(Icons.chevron_right_rounded, color: AppColors.ink3),
           ],
         ),
       ),
@@ -542,11 +539,14 @@ class FieldLabel extends StatelessWidget {
 }
 
 class SmallCaps extends StatelessWidget {
-  const SmallCaps(this.text, {super.key, this.color = AppColors.ink3});
+  const SmallCaps(this.text, {super.key, this.color});
   final String text;
-  final Color color;
+  final Color? color;
   @override
-  Widget build(BuildContext context) => Text(text.toUpperCase(), style: AppText.labelSm.copyWith(color: color, letterSpacing: 0.8, fontSize: 11.5));
+  Widget build(BuildContext context) {
+    final color = this.color ?? AppColors.ink3;
+    return Text(text.toUpperCase(), style: AppText.labelSm.copyWith(color: color, letterSpacing: 0.8, fontSize: 11.5));
+  }
 }
 
 String formatInr(double v) {

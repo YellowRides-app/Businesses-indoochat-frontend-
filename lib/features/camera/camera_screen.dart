@@ -255,7 +255,7 @@ class _CapturedScreenState extends State<CapturedScreen> {
                             ? PhotoOrIcon(path: c.photoPath, icon: Icons.groups_rounded, size: 40)
                             : Avatar(initials: c.customer.initials, size: 40),
                         title: Text(c.customer.name),
-                        trailing: const Icon(Icons.send_rounded, color: AppColors.primary),
+                        trailing: Icon(Icons.send_rounded, color: AppColors.primary),
                         onTap: () => Navigator.pop(ctx, c.id),
                       ),
                   ],

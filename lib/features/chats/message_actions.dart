@@ -67,7 +67,7 @@ class _ActionsOverlay extends StatelessWidget {
               GestureDetector(
                 onTap: () {}, // keep taps inside the bar from closing the menu
                 child: Material(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   elevation: 6,
                   shadowColor: Colors.black26,
                   borderRadius: BorderRadius.circular(32),
@@ -90,8 +90,8 @@ class _ActionsOverlay extends StatelessWidget {
                               width: 38,
                               height: 38,
                               margin: const EdgeInsets.only(left: 2),
-                              decoration: const BoxDecoration(color: AppColors.input, shape: BoxShape.circle),
-                              child: const Icon(Icons.add_rounded, color: AppColors.ink2, size: 22),
+                              decoration: BoxDecoration(color: AppColors.input, shape: BoxShape.circle),
+                              child: Icon(Icons.add_rounded, color: AppColors.ink2, size: 22),
                             ),
                           ),
                         ),
@@ -112,7 +112,7 @@ class _ActionsOverlay extends StatelessWidget {
               const SizedBox(height: 4),
               // action list
               Material(
-                color: Colors.white,
+                color: AppColors.surface,
                 elevation: 6,
                 shadowColor: Colors.black26,
                 borderRadius: BorderRadius.circular(18),
@@ -177,37 +177,40 @@ class _EmojiBtn extends StatelessWidget {
 }
 
 class _ActionRow extends StatelessWidget {
-  const _ActionRow({required this.icon, required this.label, required this.onTap, this.color = AppColors.ink, this.last = false});
+  const _ActionRow({required this.icon, required this.label, required this.onTap, this.color, this.last = false});
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-  final Color color;
+  final Color? color;
   final bool last;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-      decoration: BoxDecoration(
-        border: last ? null : const Border(bottom: BorderSide(color: AppColors.border)),
+  Widget build(BuildContext context) {
+    final color = this.color ?? AppColors.ink;
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+        decoration: BoxDecoration(
+          border: last ? null : Border(bottom: BorderSide(color: AppColors.border)),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(label, style: AppText.bodyMd.copyWith(color: color, fontSize: 15)),
+            ),
+            Icon(icon, size: 20, color: color),
+          ],
+        ),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(label, style: AppText.bodyMd.copyWith(color: color, fontSize: 15)),
-          ),
-          Icon(icon, size: 20, color: color),
-        ],
-      ),
-    ),
-  );
+    );
+  }
 }
 
 Future<String?> _pickMoreEmoji(BuildContext context, String? current) {
   return showModalBottomSheet<String>(
     context: context,
-    backgroundColor: Colors.white,
+    backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
     builder: (ctx) => SafeArea(
       child: Padding(
@@ -266,7 +269,7 @@ class Reactable extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: AppColors.bubbleBorder),
                   boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 4, offset: Offset(0, 1))],
@@ -296,7 +299,7 @@ void _showWhoReacted(BuildContext context, Message m) {
   final customer = s.conversationById(m.conversationId)?.customer.name ?? 'Customer';
   showModalBottomSheet<void>(
     context: context,
-    backgroundColor: Colors.white,
+    backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
     builder: (ctx) => SafeArea(
       child: Padding(
@@ -312,7 +315,7 @@ void _showWhoReacted(BuildContext context, Message m) {
             const SizedBox(height: 6),
             if (m.myReaction != null)
               ListTile(
-                leading: const CircleAvatar(
+                leading: CircleAvatar(
                   backgroundColor: AppColors.primaryTint,
                   child: Icon(Icons.storefront_rounded, color: AppColors.primary),
                 ),
@@ -327,7 +330,7 @@ void _showWhoReacted(BuildContext context, Message m) {
               ),
             if (m.customerReaction != null)
               ListTile(
-                leading: const CircleAvatar(
+                leading: CircleAvatar(
                   backgroundColor: AppColors.input,
                   child: Icon(Icons.person_rounded, color: AppColors.ink2),
                 ),
@@ -389,7 +392,7 @@ class ReplyBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.input,
         borderRadius: BorderRadius.circular(12),
-        border: const Border(left: BorderSide(color: AppColors.primary, width: 3)),
+        border: Border(left: BorderSide(color: AppColors.primary, width: 3)),
       ),
       child: Row(
         children: [
@@ -405,7 +408,7 @@ class ReplyBar extends StatelessWidget {
           ),
           IconButton(
             tooltip: 'Cancel reply',
-            icon: const Icon(Icons.close_rounded, size: 20, color: AppColors.ink3),
+            icon: Icon(Icons.close_rounded, size: 20, color: AppColors.ink3),
             onPressed: onClose,
           ),
         ],
@@ -421,7 +424,7 @@ Future<String?> pickForwardTarget(BuildContext context, String fromConvId) {
   return showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Colors.white,
+    backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
     builder: (ctx) => SafeArea(
       child: ConstrainedBox(
@@ -441,14 +444,14 @@ Future<String?> pickForwardTarget(BuildContext context, String fromConvId) {
                   for (final c in chats)
                     ListTile(
                       leading: c.isGroup
-                          ? const CircleAvatar(
+                          ? CircleAvatar(
                               backgroundColor: AppColors.primaryTint,
                               child: Icon(Icons.groups_rounded, color: AppColors.primary),
                             )
                           : Avatar(initials: c.customer.initials, size: 40),
                       title: Text(c.customer.name),
                       subtitle: Text(c.isGroup ? '${c.memberCount} members' : c.customer.phone, style: AppText.sub),
-                      trailing: const Icon(Icons.send_rounded, color: AppColors.primary, size: 20),
+                      trailing: Icon(Icons.send_rounded, color: AppColors.primary, size: 20),
                       onTap: () => Navigator.pop(ctx, c.id),
                     ),
                 ],

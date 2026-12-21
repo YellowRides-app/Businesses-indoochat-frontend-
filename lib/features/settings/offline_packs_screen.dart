@@ -42,7 +42,7 @@ class _OfflinePacksScreenState extends State<OfflinePacksScreen> {
             padding: const EdgeInsets.all(14),
             child: Row(
               children: [
-                const Icon(Icons.translate_rounded, color: AppColors.translationText),
+                Icon(Icons.translate_rounded, color: AppColors.translationText),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -82,10 +82,10 @@ class _OfflinePacksScreenState extends State<OfflinePacksScreen> {
                     title: Text(p.name, style: AppText.labelLg.copyWith(fontSize: 15)),
                     subtitle: Text(p.isDefault ? 'Default' : 'Downloaded', style: AppText.labelXs),
                     trailing: p.isDefault
-                        ? const Icon(Icons.check_circle_rounded, color: AppColors.paid)
+                        ? Icon(Icons.check_circle_rounded, color: AppColors.paid)
                         : IconButton(
                             tooltip: 'Remove ${p.name} pack',
-                            icon: const Icon(Icons.delete_outline_rounded, color: AppColors.destructive),
+                            icon: Icon(Icons.delete_outline_rounded, color: AppColors.destructive),
                             onPressed: () => s.removePack(p),
                           ),
                   ),
@@ -106,7 +106,7 @@ class _OfflinePacksScreenState extends State<OfflinePacksScreen> {
                         ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.4))
                         : IconButton(
                             tooltip: 'Download ${p.name} pack',
-                            icon: const Icon(Icons.cloud_download_outlined, color: AppColors.primary),
+                            icon: Icon(Icons.cloud_download_outlined, color: AppColors.primary),
                             onPressed: () => _download(s, p),
                           ),
                   ),

@@ -34,18 +34,32 @@ Login before the backend is connected: enter any phone number, then any 4-digit 
 Numbers that need server-side analytics (catalog views, daily message history,
 average reply time) show 0 or "—" until the backend sends them.
 
+## Theme and chat look
+
+**Settings → Chats** (also **⋯ → Chat theme** inside any chat):
+
+- **Theme:** System default (follows the phone), Light or Dark
+- **Chat colour:** colour of your sent messages (8 choices)
+- **Wallpaper:** default, none, 8 colours (each with a dark version) or a photo from the gallery, with dimming
+- **Font size:** small, medium or large message text
+
+These are device settings. They are saved on the phone (`appearance.json` in the app's
+documents folder) and are not sent to the backend. Colours come from `lib/core/theme/app_colors.dart`,
+where every token has a light and a dark value.
+
 ## Structure
 
 ```
 lib/
   main.dart, app.dart            entry + backend wiring (swap MockBackend here)
-  core/theme/                    Serene Blue Light design tokens & typography
+  core/theme/                    Serene Blue design tokens (light + dark) & typography
   core/widgets/                  shared UI (buttons, chips, toggles, rows…)
   data/models/                   domain models
   data/repositories/             backend contracts the UI depends on
   data/mock/                     empty in-memory store used until the backend exists
   data/backend_trace.dart        logs which store each call would hit
   state/app_state.dart           app state (ChangeNotifier + provider)
+  state/appearance.dart          theme, chat colour, wallpaper, font size (saved on the phone)
   features/
     onboarding/                  phone login, OTP, language, profile setup
     home/                        5-tab shell
@@ -53,7 +67,7 @@ lib/
     updates/ calls/ camera/
     tools/                       catalog, quick replies, greeting/away,
                                  broadcast, events, groups, insights
-    settings/                    settings, profile hub, translation, packs, devices, trace
+    settings/                    settings, chats (theme), profile hub, translation, packs, devices, trace
 docs/BACKEND_CONTRACT.md         endpoints, stores and JSON the UI expects
 ```
 

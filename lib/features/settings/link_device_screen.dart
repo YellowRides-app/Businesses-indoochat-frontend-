@@ -247,7 +247,7 @@ class _Step extends StatelessWidget {
           width: 22,
           height: 22,
           alignment: Alignment.center,
-          decoration: const BoxDecoration(color: AppColors.primaryTint, shape: BoxShape.circle),
+          decoration: BoxDecoration(color: AppColors.primaryTint, shape: BoxShape.circle),
           child: Text(
             '$n',
             style: AppText.labelXs.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),

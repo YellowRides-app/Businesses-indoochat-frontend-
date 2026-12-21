@@ -239,7 +239,7 @@ class AppState extends ChangeNotifier {
       fromMe: true,
       time: _nowLabel(),
       kind: MessageKind.system,
-      text: 'You created "$name" and added ${names.join(', ')}${announceOnly ? ' · only admins can send messages' : ''}',
+      text: 'You created "$name"${names.isEmpty ? '' : ' and added ${names.join(', ')}'}${announceOnly ? ' · only admins can send messages' : ''}',
     );
     (messages[id] ??= []).add(sys);
     await messagesRepo.sendMessage(sys);

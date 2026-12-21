@@ -6,14 +6,16 @@ import 'app_colors.dart';
 class AppTheme {
   AppTheme._();
 
-  static ThemeData light() {
+  /// Theme for the active palette (light or dark, see [AppColors.dark]).
+  static ThemeData current() {
     final family = GoogleFonts.plusJakartaSans().fontFamily;
     final base = ThemeData(
       useMaterial3: true,
       fontFamily: family,
-      brightness: Brightness.light,
+      brightness: AppColors.dark ? Brightness.dark : Brightness.light,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.primary,
+        brightness: AppColors.dark ? Brightness.dark : Brightness.light,
         primary: AppColors.primary,
         onPrimary: Colors.white,
         surface: AppColors.surface,
@@ -36,8 +38,10 @@ class AppTheme {
         foregroundColor: AppColors.ink,
         titleTextStyle: GoogleFonts.plusJakartaSans(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.ink),
       ),
-      dividerTheme: const DividerThemeData(color: AppColors.border, thickness: 1, space: 1),
-      bottomSheetTheme: const BottomSheetThemeData(
+      dialogTheme: DialogThemeData(backgroundColor: AppColors.surface, surfaceTintColor: Colors.transparent),
+      popupMenuTheme: PopupMenuThemeData(color: AppColors.surface, surfaceTintColor: Colors.transparent),
+      dividerTheme: DividerThemeData(color: AppColors.border, thickness: 1, space: 1),
+      bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
@@ -45,7 +49,7 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.ink,
+        backgroundColor: AppColors.dark ? const Color(0xFF2A3547) : AppColors.ink,
         contentTextStyle: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
@@ -58,7 +62,7 @@ class AppTheme {
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+          borderSide: BorderSide(color: AppColors.primary, width: 1.5),
         ),
       ),
     );
@@ -68,7 +72,7 @@ class AppTheme {
 /// Typography shortcuts from the design system.
 class AppText {
   AppText._();
-  static TextStyle _s(double size, FontWeight w, [Color c = AppColors.ink]) => GoogleFonts.plusJakartaSans(fontSize: size, fontWeight: w, color: c);
+  static TextStyle _s(double size, FontWeight w, [Color? c]) => GoogleFonts.plusJakartaSans(fontSize: size, fontWeight: w, color: c ?? AppColors.ink);
 
   static TextStyle get headlineLg => _s(24, FontWeight.w700).copyWith(height: 30 / 24, letterSpacing: -0.3);
   static TextStyle get titleXl => _s(22, FontWeight.w700).copyWith(letterSpacing: -0.2);

@@ -71,7 +71,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                 icon: Icons.reply_rounded,
                 color: AppColors.paid,
               ),
-              const _Tile(value: '—', label: 'Avg. first reply', icon: Icons.timer_outlined, color: AppColors.pending),
+              _Tile(value: '—', label: 'Avg. first reply', icon: Icons.timer_outlined, color: AppColors.pending),
               _Tile(value: '${s.customerChats.length}', label: 'Active customer chats', icon: Icons.people_alt_outlined, color: AppColors.vip),
               _Tile(value: _fmt(replies), label: 'Quick replies used', icon: Icons.bolt_rounded, color: AppColors.primaryDeep),
             ],
@@ -150,7 +150,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
             padding: const EdgeInsets.all(14),
             child: Row(
               children: [
-                const Icon(Icons.event_outlined, color: AppColors.primary),
+                Icon(Icons.event_outlined, color: AppColors.primary),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(

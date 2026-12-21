@@ -70,7 +70,7 @@ class _EventsScreenState extends State<EventsScreen> {
                 padding: const EdgeInsets.all(18),
                 child: Column(
                   children: [
-                    const Icon(Icons.event_available_rounded, color: AppColors.ink3, size: 32),
+                    Icon(Icons.event_available_rounded, color: AppColors.ink3, size: 32),
                     const SizedBox(height: 8),
                     Text(_day == null ? 'No upcoming events yet' : 'Nothing scheduled on this day', style: AppText.labelLg.copyWith(fontSize: 15)),
                     const SizedBox(height: 12),
@@ -205,7 +205,7 @@ class _EventCard extends StatelessWidget {
                 LabelChip(
                   text: invited == 0 ? 'No invites yet' : '$invited customer${invited == 1 ? '' : 's'} invited',
                   fg: AppColors.primaryDeep,
-                  bg: const Color(0xFFE6EEFF),
+                  bg: AppColors.soft(const Color(0xFFE6EEFF)),
                 ),
               ],
             ),
@@ -249,7 +249,7 @@ class _HowToCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.lightbulb_outline_rounded, color: AppColors.primary, size: 20),
+              Icon(Icons.lightbulb_outline_rounded, color: AppColors.primary, size: 20),
               const SizedBox(width: 8),
               Text('How to create an event', style: AppText.labelLg.copyWith(fontSize: 15)),
             ],
@@ -265,7 +265,7 @@ class _HowToCard extends StatelessWidget {
                     width: 24,
                     height: 24,
                     alignment: Alignment.center,
-                    decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                    decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
                     child: Text('${i + 1}', style: AppText.labelSm.copyWith(color: Colors.white, fontSize: 12)),
                   ),
                   const SizedBox(width: 10),

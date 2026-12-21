@@ -64,7 +64,7 @@ class _LanguageSelectScreenState extends State<LanguageSelectScreen> {
                 final l = list[i];
                 final sel = l.$2 == _selected;
                 return Material(
-                  color: sel ? const Color(0xFFF0F5FF) : AppColors.surface,
+                  color: sel ? AppColors.soft(const Color(0xFFF0F5FF)) : AppColors.surface,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                     side: BorderSide(color: sel ? AppColors.primary : AppColors.border, width: sel ? 1.6 : 1),
@@ -79,7 +79,7 @@ class _LanguageSelectScreenState extends State<LanguageSelectScreen> {
                           Expanded(
                             child: Text(l.$1, style: AppText.bodyLg.copyWith(fontWeight: sel ? FontWeight.w700 : FontWeight.w500)),
                           ),
-                          if (sel) const Icon(Icons.check_circle_rounded, color: AppColors.primary),
+                          if (sel) Icon(Icons.check_circle_rounded, color: AppColors.primary),
                         ],
                       ),
                     ),

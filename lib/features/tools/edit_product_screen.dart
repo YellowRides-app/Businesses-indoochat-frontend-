@@ -69,18 +69,18 @@ class _EditProductScreenState extends State<EditProductScreen> {
           children: [
             if (i != 0)
               ListTile(
-                leading: const Icon(Icons.star_outline_rounded, color: AppColors.primary),
+                leading: Icon(Icons.star_outline_rounded, color: AppColors.primary),
                 title: const Text('Make primary photo'),
                 onTap: () => Navigator.pop(ctx, 'primary'),
               ),
             ListTile(
-              leading: const Icon(Icons.zoom_in_rounded, color: AppColors.primary),
+              leading: Icon(Icons.zoom_in_rounded, color: AppColors.primary),
               title: const Text('View photo'),
               onTap: () => Navigator.pop(ctx, 'view'),
             ),
             ListTile(
-              leading: const Icon(Icons.delete_outline_rounded, color: AppColors.destructive),
-              title: const Text('Remove photo', style: TextStyle(color: AppColors.destructive)),
+              leading: Icon(Icons.delete_outline_rounded, color: AppColors.destructive),
+              title: Text('Remove photo', style: TextStyle(color: AppColors.destructive)),
               onTap: () => Navigator.pop(ctx, 'remove'),
             ),
           ],
@@ -128,7 +128,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete', style: TextStyle(color: AppColors.destructive)),
+            child: Text('Delete', style: TextStyle(color: AppColors.destructive)),
           ),
         ],
       ),
@@ -162,7 +162,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                     width: 96,
                     margin: const EdgeInsets.only(right: 10),
                     decoration: BoxDecoration(
-                      color: _p.tint,
+                      color: AppColors.soft(_p.tint),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: AppColors.border),
                     ),
@@ -209,7 +209,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.add_a_photo_outlined, color: AppColors.primary),
+                        Icon(Icons.add_a_photo_outlined, color: AppColors.primary),
                         const SizedBox(height: 4),
                         Text('+ Photo', style: AppText.labelMd.copyWith(color: AppColors.primary)),
                       ],
@@ -270,14 +270,14 @@ class _EditProductScreenState extends State<EditProductScreen> {
                     for (final c in {...s.collections, _p.collection})
                       ListTile(
                         title: Text(c),
-                        trailing: c == _p.collection ? const Icon(Icons.check_rounded, color: AppColors.primary) : null,
+                        trailing: c == _p.collection ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
                         onTap: () {
                           setState(() => _p.collection = c);
                           Navigator.pop(ctx);
                         },
                       ),
                     ListTile(
-                      leading: const Icon(Icons.add_rounded, color: AppColors.primary),
+                      leading: Icon(Icons.add_rounded, color: AppColors.primary),
                       title: Text(
                         'New collection',
                         style: AppText.bodyMd.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600),

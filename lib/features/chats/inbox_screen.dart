@@ -48,7 +48,7 @@ class _InboxScreenState extends State<InboxScreen> {
       elevation: 12,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: AppColors.border),
       ),
       items: [
         for (var i = 0; i < items.length; i++)
@@ -185,9 +185,31 @@ class _InboxScreenState extends State<InboxScreen> {
       builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('New Message', style: AppText.titleLg),
+            Text('New Message', style: AppText.titleLg, textAlign: TextAlign.center),
             const SizedBox(height: 8),
+            ListTile(
+              leading: CircleAvatar(
+                radius: 20,
+                backgroundColor: AppColors.primaryTint,
+                child: Icon(Icons.group_add_rounded, color: AppColors.primary),
+              ),
+              title: Text('New group', style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
+              onTap: () {
+                Navigator.pop(ctx);
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const NewGroupScreen()));
+              },
+            ),
+            if (s.customerChats.isEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
+                child: Text(
+                  'No customers yet.\nCustomers who message your business will show up here.',
+                  textAlign: TextAlign.center,
+                  style: AppText.bodyMd.copyWith(color: AppColors.ink2),
+                ),
+              ),
             for (final c in s.customerChats)
               ListTile(
                 leading: Avatar(initials: c.customer.initials, size: 40),
@@ -214,7 +236,7 @@ class _ConversationTile extends StatelessWidget {
     final s = context.read<AppState>();
     final hasUnread = c.unread > 0;
     return Material(
-      color: c.pinned ? const Color(0xFFF7F9FD) : AppColors.surface,
+      color: c.pinned ? AppColors.soft(const Color(0xFFF7F9FD)) : AppColors.surface,
       child: InkWell(
         onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ChatScreen(conversationId: c.id))),
         onLongPress: () {
@@ -227,7 +249,7 @@ class _ConversationTile extends StatelessWidget {
         },
         child: Container(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: AppColors.border)),
           ),
           child: Row(
@@ -252,7 +274,7 @@ class _ConversationTile extends StatelessWidget {
                           ),
                         ),
                         if (c.favourite) ...[const SizedBox(width: 6), const Icon(Icons.star_rounded, size: 16, color: Color(0xFFF5A623))],
-                        if (c.pinned) ...[const SizedBox(width: 6), const Icon(Icons.push_pin_outlined, size: 15, color: AppColors.ink3)],
+                        if (c.pinned) ...[const SizedBox(width: 6), Icon(Icons.push_pin_outlined, size: 15, color: AppColors.ink3)],
                         const Spacer(),
                         Text(
                           c.time,
@@ -271,10 +293,10 @@ class _ConversationTile extends StatelessWidget {
                           if (c.translatedFrom != null)
                             TextSpan(
                               text: '[${c.translatedFrom}→${_code(s.businessLanguage)}] ',
-                              style: const TextStyle(color: AppColors.translationText, fontWeight: FontWeight.w700),
+                              style: TextStyle(color: AppColors.translationText, fontWeight: FontWeight.w700),
                             ),
                           if (c.previewIsMine)
-                            const TextSpan(
+                            TextSpan(
                               text: '✓✓ You: ',
                               style: TextStyle(color: AppColors.primary),
                             ),
@@ -296,7 +318,9 @@ class _ConversationTile extends StatelessWidget {
                           child: Wrap(
                             spacing: 6,
                             runSpacing: 4,
-                            children: [if (c.orderRef != null) LabelChip(text: c.orderRef!, fg: AppColors.primaryDeep, bg: const Color(0xFFE6EEFF))],
+                            children: [
+                              if (c.orderRef != null) LabelChip(text: c.orderRef!, fg: AppColors.primaryDeep, bg: AppColors.soft(const Color(0xFFE6EEFF))),
+                            ],
                           ),
                         ),
                         if (hasUnread)
@@ -305,7 +329,7 @@ class _ConversationTile extends StatelessWidget {
                             height: 22,
                             alignment: Alignment.center,
                             padding: const EdgeInsets.symmetric(horizontal: 6),
-                            decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                            decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
                             child: Text('${c.unread}', style: AppText.labelSm.copyWith(color: Colors.white, fontSize: 11.5)),
                           ),
                       ],
@@ -340,11 +364,11 @@ class _MoreFiltersButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.input,
-      shape: const CircleBorder(side: BorderSide(color: AppColors.border)),
+      shape: CircleBorder(side: BorderSide(color: AppColors.border)),
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,
-        child: const SizedBox(
+        child: SizedBox(
           width: 34,
           height: 34,
           child: Tooltip(

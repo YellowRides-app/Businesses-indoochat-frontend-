@@ -140,7 +140,7 @@ class _NavItem extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: AppColors.badge,
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: selected ? AppColors.primary : Colors.white, width: 1.5),
+                          border: Border.all(color: selected ? AppColors.primary : AppColors.surface, width: 1.5),
                         ),
                         child: Text('$badge', style: AppText.labelSm.copyWith(color: Colors.white, fontSize: 10)),
                       ),

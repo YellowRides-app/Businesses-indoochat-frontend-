@@ -51,7 +51,7 @@ class _Row extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        border: last ? null : const Border(bottom: BorderSide(color: AppColors.border)),
+        border: last ? null : Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: Row(
         children: [
@@ -65,7 +65,7 @@ class _Row extends StatelessWidget {
               ],
             ),
           ),
-          trailing ?? (onTap != null ? const Icon(Icons.chevron_right_rounded, color: AppColors.ink3) : const SizedBox.shrink()),
+          trailing ?? (onTap != null ? Icon(Icons.chevron_right_rounded, color: AppColors.ink3) : const SizedBox.shrink()),
         ],
       ),
     ),
@@ -225,7 +225,7 @@ class AccountScreen extends StatelessWidget {
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
             TextButton(
               onPressed: c.text.trim() == 'DELETE' ? () => Navigator.pop(ctx, true) : null,
-              child: const Text('Delete', style: TextStyle(color: AppColors.destructive)),
+              child: Text('Delete', style: TextStyle(color: AppColors.destructive)),
             ),
           ],
         ),
@@ -310,7 +310,7 @@ class AccountScreen extends StatelessWidget {
                 icon: Icons.verified_outlined,
                 title: 'Business verification',
                 subtitle: (s.profile?.verified ?? false) ? 'Verified business · blue tick active' : 'Not verified yet',
-                trailing: (s.profile?.verified ?? false) ? const Icon(Icons.verified_rounded, color: AppColors.primary) : null,
+                trailing: (s.profile?.verified ?? false) ? Icon(Icons.verified_rounded, color: AppColors.primary) : null,
               ),
               _Row(
                 icon: Icons.description_outlined,
@@ -451,7 +451,7 @@ class PrivacyScreen extends StatelessWidget {
               padding: const EdgeInsets.all(14),
               child: Row(
                 children: [
-                  const Icon(Icons.lock_rounded, color: AppColors.translationText),
+                  Icon(Icons.lock_rounded, color: AppColors.translationText),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(

@@ -37,7 +37,7 @@ class ToolsHubScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
             child: SectionCard(
-              color: const Color(0xFFF4F7FC),
+              color: AppColors.soft(const Color(0xFFF4F7FC)),
               padding: const EdgeInsets.all(14),
               child: Column(
                 children: [
@@ -49,7 +49,7 @@ class ToolsHubScreen extends StatelessWidget {
                         child: Row(
                           children: [
                             Text('View Insights', style: AppText.labelMd.copyWith(color: AppColors.primary)),
-                            const Icon(Icons.chevron_right_rounded, color: AppColors.primary, size: 18),
+                            Icon(Icons.chevron_right_rounded, color: AppColors.primary, size: 18),
                           ],
                         ),
                       ),
@@ -60,10 +60,10 @@ class ToolsHubScreen extends StatelessWidget {
                     child: Row(
                       children: [
                         _Kpi(value: '${s.messagesSentCount}', label: 'Messages Sent', color: AppColors.primary),
-                        const VerticalDivider(color: AppColors.border),
+                        VerticalDivider(color: AppColors.border),
                         // Catalog views need the backend's analytics; 0 until it is connected.
-                        const _Kpi(value: '0', label: 'Catalog Views', color: AppColors.ink),
-                        const VerticalDivider(color: AppColors.border),
+                        _Kpi(value: '0', label: 'Catalog Views', color: AppColors.ink),
+                        VerticalDivider(color: AppColors.border),
                         _Kpi(value: '${s.ordersCreatedCount}', label: 'Orders Created', color: AppColors.paid),
                       ],
                     ),

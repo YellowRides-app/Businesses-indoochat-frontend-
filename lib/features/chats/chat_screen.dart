@@ -11,6 +11,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
 import '../../data/models/models.dart';
 import '../../state/app_state.dart';
+import '../../state/appearance.dart';
+import '../settings/chats_settings_screen.dart' show ChatWallpaper, ChatsSettingsScreen;
 import '../calls/active_call_screen.dart';
 import '../tools/catalog_screen.dart';
 import '../tools/quick_replies_screen.dart';
@@ -100,7 +102,7 @@ class _ChatScreenState extends State<ChatScreen> {
         final forEveryone = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            backgroundColor: Colors.white,
+            backgroundColor: AppColors.surface,
             title: const Text('Delete message?'),
             actionsOverflowDirection: VerticalDirection.down,
             actionsOverflowButtonSpacing: 4,
@@ -108,11 +110,11 @@ class _ChatScreenState extends State<ChatScreen> {
               if (m.fromMe)
                 TextButton(
                   onPressed: () => Navigator.pop(ctx, true),
-                  child: const Text('Delete for everyone', style: TextStyle(color: AppColors.destructive)),
+                  child: Text('Delete for everyone', style: TextStyle(color: AppColors.destructive)),
                 ),
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Delete for me', style: TextStyle(color: AppColors.destructive)),
+                child: Text('Delete for me', style: TextStyle(color: AppColors.destructive)),
               ),
               TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
             ],
@@ -176,7 +178,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       leading: PhotoOrIcon(path: p.imagePath, icon: p.icon, bg: p.tint, size: 46, radius: 12),
                       title: Text(p.name, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
                       subtitle: Text('${formatInr(p.price)} · ${p.inStock ? 'In Stock (${p.stock})' : 'Out of Stock'}', style: AppText.labelXs),
-                      trailing: const Icon(Icons.send_rounded, color: AppColors.primary),
+                      trailing: Icon(Icons.send_rounded, color: AppColors.primary),
                       onTap: () {
                         Navigator.pop(ctx);
                         s.sendProduct(widget.conversationId, p);
@@ -194,13 +196,13 @@ class _ChatScreenState extends State<ChatScreen> {
 
   void _attachSheet() {
     final options = <_AttachOption>[
-      _AttachOption(icon: Icons.description_rounded, label: 'Document', color: const Color(0xFF5E35B1), onTap: () => _then(_pickDocument)),
+      _AttachOption(icon: Icons.description_rounded, label: 'Document', color: AppColors.vivid(const Color(0xFF5E35B1)), onTap: () => _then(_pickDocument)),
       _AttachOption(icon: Icons.storefront_rounded, label: 'Catalog', color: AppColors.primary, onTap: () => _then(_pickProduct)),
-      _AttachOption(icon: Icons.bolt_rounded, label: 'Quick Replies', color: const Color(0xFFEF6C00), onTap: () => _then(_pickQuickReply)),
-      _AttachOption(icon: Icons.location_on_rounded, label: 'Location', color: const Color(0xFF2E7D32), onTap: () => _then(_shareLocation)),
-      _AttachOption(icon: Icons.person_rounded, label: 'Contact', color: const Color(0xFF0277BD), onTap: () => _then(_shareContact)),
-      _AttachOption(icon: Icons.poll_rounded, label: 'Poll', color: const Color(0xFF00897B), onTap: () => _then(_createPoll)),
-      _AttachOption(icon: Icons.event_rounded, label: 'Event', color: const Color(0xFFD81B60), onTap: () => _then(_pickEvent)),
+      _AttachOption(icon: Icons.bolt_rounded, label: 'Quick Replies', color: AppColors.vivid(const Color(0xFFEF6C00)), onTap: () => _then(_pickQuickReply)),
+      _AttachOption(icon: Icons.location_on_rounded, label: 'Location', color: AppColors.vivid(const Color(0xFF2E7D32)), onTap: () => _then(_shareLocation)),
+      _AttachOption(icon: Icons.person_rounded, label: 'Contact', color: AppColors.vivid(const Color(0xFF0277BD)), onTap: () => _then(_shareContact)),
+      _AttachOption(icon: Icons.poll_rounded, label: 'Poll', color: AppColors.vivid(const Color(0xFF00897B)), onTap: () => _then(_createPoll)),
+      _AttachOption(icon: Icons.event_rounded, label: 'Event', color: AppColors.vivid(const Color(0xFFD81B60)), onTap: () => _then(_pickEvent)),
     ];
     showModalBottomSheet<void>(
       context: context,
@@ -262,7 +264,7 @@ class _ChatScreenState extends State<ChatScreen> {
             width: 44,
             height: 44,
             decoration: BoxDecoration(color: AppColors.primaryTint, borderRadius: BorderRadius.circular(12)),
-            child: const Icon(Icons.folder_open_rounded, color: AppColors.primary),
+            child: Icon(Icons.folder_open_rounded, color: AppColors.primary),
           ),
           title: Text(
             'Browse files on this phone',
@@ -296,7 +298,7 @@ class _ChatScreenState extends State<ChatScreen> {
       (ctx) => [
         for (final r in s.quickReplies)
           ListTile(
-            leading: const Icon(Icons.bolt_rounded, color: Color(0xFFEF6C00)),
+            leading: Icon(Icons.bolt_rounded, color: AppColors.vivid(const Color(0xFFEF6C00))),
             title: Text('/${r.shortcut}', style: AppText.mono),
             subtitle: Text(r.text, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.labelXs),
             onTap: () {
@@ -305,7 +307,7 @@ class _ChatScreenState extends State<ChatScreen> {
             },
           ),
         ListTile(
-          leading: const Icon(Icons.settings_rounded, color: AppColors.ink3),
+          leading: Icon(Icons.settings_rounded, color: AppColors.ink3),
           title: Text('Manage quick replies', style: AppText.labelMd.copyWith(color: AppColors.primary)),
           onTap: () {
             Navigator.pop(ctx);
@@ -401,12 +403,12 @@ class _ChatScreenState extends State<ChatScreen> {
             leading: Container(
               width: 44,
               height: 44,
-              decoration: BoxDecoration(color: const Color(0xFFFCE4EC), borderRadius: BorderRadius.circular(12)),
-              child: const Icon(Icons.event_rounded, color: Color(0xFFD81B60)),
+              decoration: BoxDecoration(color: AppColors.soft(const Color(0xFFFCE4EC)), borderRadius: BorderRadius.circular(12)),
+              child: Icon(Icons.event_rounded, color: AppColors.vivid(const Color(0xFFD81B60))),
             ),
             title: Text(e.title, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
             subtitle: Text([e.when, if (e.place != null) e.place!].join(' · '), style: AppText.labelXs),
-            trailing: const Icon(Icons.send_rounded, color: AppColors.primary),
+            trailing: Icon(Icons.send_rounded, color: AppColors.primary),
             onTap: () {
               Navigator.pop(ctx);
               _sendAndScroll(s.eventInviteText(e));
@@ -455,6 +457,15 @@ class _ChatScreenState extends State<ChatScreen> {
                 context.read<AppState>().toggle(() => c.pinned = !c.pinned);
               },
             ),
+            ListTile(
+              leading: const Icon(Icons.wallpaper_rounded),
+              title: const Text('Chat theme'),
+              subtitle: Text('Wallpaper, chat colour, font size', style: AppText.labelXs),
+              onTap: () {
+                Navigator.pop(ctx);
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const ChatsSettingsScreen()));
+              },
+            ),
           ],
         ),
       ),
@@ -476,8 +487,9 @@ class _ChatScreenState extends State<ChatScreen> {
     final target = s.targetLanguageFor(c.id);
     final isTranslated = c.customer.language != target;
 
+    final fontScale = context.watch<Appearance>().fontScale;
     return Scaffold(
-      backgroundColor: AppColors.chatCanvas,
+      backgroundColor: AppColors.surface,
       appBar: _ChatAppBar(
         conversation: c,
         subtitle: c.isGroup
@@ -494,21 +506,27 @@ class _ChatScreenState extends State<ChatScreen> {
         children: [
           const Divider(),
           Expanded(
-            child: _loading
-                ? const Center(child: CircularProgressIndicator())
-                : ListView.builder(
-                    controller: _scroll,
-                    padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
-                    itemCount: msgs.length + (_typing ? 1 : 0),
-                    itemBuilder: (_, i) {
-                      if (i == msgs.length) return const _TypingBubble();
-                      final m = msgs[i];
-                      if (m.kind == MessageKind.system) return _bubble(m);
-                      // text bubbles handle their own long-press (translation pill keeps its own)
-                      final bubble = m.kind == MessageKind.text ? _bubble(m) : GestureDetector(onLongPress: () => _openActions(m), child: _bubble(m));
-                      return Reactable(message: m, child: bubble);
-                    },
-                  ),
+            child: ChatWallpaper(
+              // Settings → Chats → Font size scales the message text only.
+              child: MediaQuery(
+                data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(MediaQuery.textScalerOf(context).scale(1) * fontScale)),
+                child: _loading
+                    ? const Center(child: CircularProgressIndicator())
+                    : ListView.builder(
+                        controller: _scroll,
+                        padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
+                        itemCount: msgs.length + (_typing ? 1 : 0),
+                        itemBuilder: (_, i) {
+                          if (i == msgs.length) return const _TypingBubble();
+                          final m = msgs[i];
+                          if (m.kind == MessageKind.system) return _bubble(m);
+                          // text bubbles handle their own long-press (translation pill keeps its own)
+                          final bubble = m.kind == MessageKind.text ? _bubble(m) : GestureDetector(onLongPress: () => _openActions(m), child: _bubble(m));
+                          return Reactable(message: m, child: bubble);
+                        },
+                      ),
+              ),
+            ),
           ),
           if (slash) _QuickReplyPanel(query: _input.text, matches: matches, onPick: _insertQuickReply),
           if (_replyTo != null)
@@ -613,7 +631,7 @@ class _TextBubble extends StatelessWidget {
               constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.78),
               padding: const EdgeInsets.fromLTRB(14, 10, 12, 8),
               decoration: BoxDecoration(
-                color: mine ? AppColors.primary : AppColors.surface,
+                color: mine ? AppColors.bubbleOut : AppColors.bubbleIn,
                 borderRadius: BorderRadius.only(
                   topLeft: const Radius.circular(18),
                   topRight: const Radius.circular(18),
@@ -688,7 +706,7 @@ class _TextBubble extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.translate_rounded, size: 15, color: AppColors.translationText),
+                    Icon(Icons.translate_rounded, size: 15, color: AppColors.translationText),
                     const SizedBox(width: 6),
                     Text(
                       showOriginal ? 'Original ${message.originalLanguage} · Show translation' : 'Translated from ${message.originalLanguage} · Show original',
@@ -697,7 +715,7 @@ class _TextBubble extends StatelessWidget {
                     const SizedBox(width: 6),
                     GestureDetector(
                       onTap: onTranslateSheet,
-                      child: const Icon(Icons.tune_rounded, size: 15, color: AppColors.translationText),
+                      child: Icon(Icons.tune_rounded, size: 15, color: AppColors.translationText),
                     ),
                   ],
                 ),
@@ -755,7 +773,7 @@ class _ProductBubble extends StatelessWidget {
               children: [
                 Container(
                   height: 108,
-                  color: p.tint.withValues(alpha: 0.7),
+                  color: AppColors.soft(p.tint).withValues(alpha: 0.7),
                   child: Stack(
                     children: [
                       Positioned.fill(
@@ -766,7 +784,7 @@ class _ProductBubble extends StatelessWidget {
                         top: 10,
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(color: AppColors.ink, borderRadius: BorderRadius.circular(8)),
+                          decoration: BoxDecoration(color: const Color(0xD917243B), borderRadius: BorderRadius.circular(8)),
                           child: Text(
                             p.inStock ? 'In Stock · ${p.stock} left' : 'Out of Stock',
                             style: AppText.labelSm.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
@@ -816,7 +834,7 @@ class _ProductBubble extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const VerticalDivider(width: 1, color: AppColors.border),
+                      VerticalDivider(width: 1, color: AppColors.border),
                       Expanded(
                         child: TextButton(
                           onPressed: () => _createOrder(context, p),
@@ -866,17 +884,17 @@ class _SystemBubble extends StatelessWidget {
     child: Center(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(color: const Color(0xFFFFF8D6), borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: AppColors.soft(const Color(0xFFFFF8D6)), borderRadius: BorderRadius.circular(12)),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.bedtime_outlined, size: 15, color: Color(0xFF8A6D00)),
+            Icon(Icons.bedtime_outlined, size: 15, color: AppColors.vivid(const Color(0xFF8A6D00))),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
                 text,
                 textAlign: TextAlign.center,
-                style: AppText.labelXs.copyWith(color: const Color(0xFF6B5500), fontSize: 12),
+                style: AppText.labelXs.copyWith(color: AppColors.vivid(const Color(0xFF6B5500)), fontSize: 12),
               ),
             ),
           ],
@@ -925,11 +943,11 @@ class _QuickReplyPanel extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            color: const Color(0xFFF7F9FC),
+            color: AppColors.soft(const Color(0xFFF7F9FC)),
             padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
             child: Row(
               children: [
-                const Icon(Icons.bolt_rounded, size: 17, color: AppColors.primary),
+                Icon(Icons.bolt_rounded, size: 17, color: AppColors.primary),
                 const SizedBox(width: 6),
                 Expanded(child: SmallCaps('Quick replies matching ${query.toUpperCase()}', color: AppColors.ink2)),
                 TextButton(
@@ -1051,7 +1069,7 @@ class _ComposerState extends State<_Composer> {
     final onSend = widget.onSend;
     final hasText = controller.text.trim().isNotEmpty;
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.border)),
       ),
@@ -1072,7 +1090,7 @@ class _ComposerState extends State<_Composer> {
                   decoration: BoxDecoration(color: AppColors.oosBg, borderRadius: BorderRadius.circular(26)),
                   child: Row(
                     children: [
-                      const Icon(Icons.fiber_manual_record_rounded, color: AppColors.destructive, size: 16),
+                      Icon(Icons.fiber_manual_record_rounded, color: AppColors.destructive, size: 16),
                       const SizedBox(width: 8),
                       Text(formatDuration(_secs), style: AppText.labelLg.copyWith(color: AppColors.destructive)),
                       const SizedBox(width: 10),
@@ -1107,15 +1125,15 @@ class _ComposerState extends State<_Composer> {
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(26),
-                      borderSide: const BorderSide(color: AppColors.border),
+                      borderSide: BorderSide(color: AppColors.border),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(26),
-                      borderSide: const BorderSide(color: AppColors.border),
+                      borderSide: BorderSide(color: AppColors.border),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(26),
-                      borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
+                      borderSide: BorderSide(color: AppColors.primary, width: 1.4),
                     ),
                   ),
                 ),

@@ -23,6 +23,12 @@ class _NewGroupScreenState extends State<NewGroupScreen> {
   bool _creating = false;
 
   @override
+  void initState() {
+    super.initState();
+    _name.addListener(() => setState(() {}));
+  }
+
+  @override
   void dispose() {
     _name.dispose();
     super.dispose();
@@ -39,7 +45,11 @@ class _NewGroupScreenState extends State<NewGroupScreen> {
     final id = await s.createGroup(name: name, memberIds: _members.toList(), photoPath: _photo, announceOnly: _announce);
     if (!mounted) return;
     Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => ChatScreen(conversationId: id)));
-    showToast(context, '"$name" created with ${_members.length} members', icon: Icons.groups_rounded);
+    showToast(
+      context,
+      _members.isEmpty ? '"$name" created · add members any time' : '"$name" created with ${_members.length} members',
+      icon: Icons.groups_rounded,
+    );
   }
 
   @override
@@ -50,7 +60,7 @@ class _NewGroupScreenState extends State<NewGroupScreen> {
         title: widget.community ? 'Business Community' : 'New Group / Community',
         actions: [
           TextButton(
-            onPressed: _members.isEmpty || _creating ? null : _create,
+            onPressed: _name.text.trim().isEmpty || _creating ? null : _create,
             child: Text('Create', style: AppText.labelLg.copyWith(color: AppColors.primary)),
           ),
         ],
@@ -93,7 +103,7 @@ class _NewGroupScreenState extends State<NewGroupScreen> {
             padding: const EdgeInsets.all(14),
             child: Row(
               children: [
-                const Icon(Icons.campaign_outlined, color: AppColors.primary),
+                Icon(Icons.campaign_outlined, color: AppColors.primary),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -148,7 +158,7 @@ class _NewGroupScreenState extends State<NewGroupScreen> {
         child: PrimaryButton(
           label: widget.community ? 'Create Community' : 'Create Business Group',
           loading: _creating,
-          onPressed: _members.isEmpty ? null : _create,
+          onPressed: _name.text.trim().isEmpty ? null : _create,
         ),
       ),
     );

@@ -35,7 +35,7 @@ class MediaBubble extends StatelessWidget {
           width: message.kind == MessageKind.voice ? 250 : 240,
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
-            color: mine ? AppColors.primary : AppColors.surface,
+            color: mine ? AppColors.bubbleOut : AppColors.bubbleIn,
             borderRadius: BorderRadius.only(
               topLeft: const Radius.circular(18),
               topRight: const Radius.circular(18),
@@ -88,7 +88,7 @@ class _ImageBody extends StatelessWidget {
                 width: 232,
                 height: 160,
                 color: AppColors.input,
-                child: const Icon(Icons.broken_image_outlined, color: AppColors.ink3),
+                child: Icon(Icons.broken_image_outlined, color: AppColors.ink3),
               ),
       ),
     );
@@ -342,8 +342,8 @@ class _DocBody extends StatelessWidget {
           Container(
             width: 42,
             height: 42,
-            decoration: BoxDecoration(color: const Color(0xFFEDE7F6), borderRadius: BorderRadius.circular(10)),
-            child: const Icon(Icons.insert_drive_file_rounded, color: Color(0xFF5E35B1)),
+            decoration: BoxDecoration(color: AppColors.soft(const Color(0xFFEDE7F6)), borderRadius: BorderRadius.circular(10)),
+            child: Icon(Icons.insert_drive_file_rounded, color: AppColors.vivid(const Color(0xFF5E35B1))),
           ),
           const SizedBox(width: 10),
           Expanded(

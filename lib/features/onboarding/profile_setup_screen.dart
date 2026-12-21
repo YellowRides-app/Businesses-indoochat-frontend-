@@ -91,7 +91,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
             for (final c in categories)
               ListTile(
                 title: Text(c, style: AppText.bodyMd),
-                trailing: c == _category ? const Icon(Icons.check_rounded, color: AppColors.primary) : null,
+                trailing: c == _category ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
                 onTap: () {
                   setState(() => _category = c);
                   Navigator.pop(ctx);
@@ -119,7 +119,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
               ListTile(
                 leading: const Icon(Icons.schedule_rounded),
                 title: Text(h, style: AppText.bodyMd),
-                trailing: h == _hours ? const Icon(Icons.check_rounded, color: AppColors.primary) : null,
+                trailing: h == _hours ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
                 onTap: () {
                   setState(() => _hours = h);
                   Navigator.pop(ctx);
@@ -169,7 +169,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                           decoration: BoxDecoration(
                             color: AppColors.primary,
                             shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 2),
+                            border: Border.all(color: AppColors.surface, width: 2),
                           ),
                           child: const Icon(Icons.photo_camera_rounded, color: Colors.white, size: 14),
                         ),
@@ -226,7 +226,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
             child: TextField(
               controller: _address,
               style: AppText.bodyLg.copyWith(fontSize: 15),
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: 'Shop address',
                 suffixIcon: Icon(Icons.location_on_rounded, color: AppColors.primary),
               ),

@@ -1,22 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/services.dart';
 
 import 'app.dart';
+import 'state/appearance.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Touch / mouse-drag events can arrive unevenly (simulator panels, some phones).
   // Resampling lines them up with each screen frame, so dragging a list moves it
   // smoothly instead of in small jumps.
   GestureBinding.instance.resamplingEnabled = true;
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
-      systemNavigationBarColor: Colors.white,
-      systemNavigationBarIconBrightness: Brightness.dark,
-    ),
-  );
+  // Settings → Chats (theme, chat colour, wallpaper, font size) saved on this phone.
+  await Appearance.instance.load(WidgetsBinding.instance.platformDispatcher.platformBrightness);
   runApp(const IndooChatBusinessApp());
 }

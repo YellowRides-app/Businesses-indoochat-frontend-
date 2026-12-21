@@ -69,19 +69,19 @@ Future<PhotoChoice?> choosePhoto(BuildContext context, {required String title, b
             child: Text(title, style: AppText.titleLg),
           ),
           ListTile(
-            leading: const Icon(Icons.photo_camera_outlined, color: AppColors.primary),
+            leading: Icon(Icons.photo_camera_outlined, color: AppColors.primary),
             title: const Text('Take photo'),
             onTap: () => Navigator.pop(ctx, 'camera'),
           ),
           ListTile(
-            leading: const Icon(Icons.photo_library_outlined, color: AppColors.primary),
+            leading: Icon(Icons.photo_library_outlined, color: AppColors.primary),
             title: const Text('Choose from gallery'),
             onTap: () => Navigator.pop(ctx, 'gallery'),
           ),
           if (canRemove)
             ListTile(
-              leading: const Icon(Icons.delete_outline_rounded, color: AppColors.destructive),
-              title: const Text('Remove photo', style: TextStyle(color: AppColors.destructive)),
+              leading: Icon(Icons.delete_outline_rounded, color: AppColors.destructive),
+              title: Text('Remove photo', style: TextStyle(color: AppColors.destructive)),
               onTap: () => Navigator.pop(ctx, 'remove'),
             ),
           const SizedBox(height: 8),
@@ -97,22 +97,13 @@ Future<PhotoChoice?> choosePhoto(BuildContext context, {required String title, b
 
 /// Shows a local photo if there is one, otherwise the fallback icon.
 class PhotoOrIcon extends StatelessWidget {
-  const PhotoOrIcon({
-    super.key,
-    required this.path,
-    required this.icon,
-    this.size = 48,
-    this.bg = AppColors.primaryTint,
-    this.fg = AppColors.primary,
-    this.radius,
-    this.iconSize,
-  });
+  const PhotoOrIcon({super.key, required this.path, required this.icon, this.size = 48, this.bg, this.fg, this.radius, this.iconSize});
 
   final String? path;
   final IconData icon;
   final double size;
-  final Color bg;
-  final Color fg;
+  final Color? bg;
+  final Color? fg;
 
   /// null = circle.
   final double? radius;
@@ -120,6 +111,8 @@ class PhotoOrIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bg = AppColors.soft(this.bg ?? AppColors.primaryTint);
+    final fg = this.fg ?? AppColors.primary;
     final shape = radius == null ? BoxShape.circle : BoxShape.rectangle;
     final br = radius == null ? null : BorderRadius.circular(radius!);
     return Container(

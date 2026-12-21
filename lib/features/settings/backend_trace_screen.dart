@@ -67,9 +67,9 @@ class _StoreChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (fg, bg) = switch (store) {
-      BackendStore.postgres => (const Color(0xFF245EDB), const Color(0xFFE6EEFF)),
-      BackendStore.scylla => (const Color(0xFF006975), const Color(0xFFE0F7FA)),
-      BackendStore.redis => (const Color(0xFFC62828), const Color(0xFFFFEBEE)),
+      BackendStore.postgres => (AppColors.primary, AppColors.soft(const Color(0xFFE6EEFF))),
+      BackendStore.scylla => (AppColors.vivid(const Color(0xFF006975)), AppColors.soft(const Color(0xFFE0F7FA))),
+      BackendStore.redis => (AppColors.vivid(const Color(0xFFC62828)), AppColors.soft(const Color(0xFFFFEBEE))),
     };
     return LabelChip(text: count == null ? store.label : '${store.label} · $count', fg: fg, bg: bg);
   }

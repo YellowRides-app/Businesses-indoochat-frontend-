@@ -85,7 +85,7 @@ class _StarredScreenState extends State<StarredScreen> {
                                 ],
                               ),
                             ),
-                            const Icon(Icons.chevron_right_rounded, color: AppColors.ink3),
+                            Icon(Icons.chevron_right_rounded, color: AppColors.ink3),
                           ],
                         ),
                       ),

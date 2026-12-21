@@ -22,7 +22,7 @@ class TranslationModesScreen extends StatelessWidget {
             for (final l in ['English', 'Hindi', 'Urdu', 'Arabic', 'Tamil', 'Gujarati'])
               ListTile(
                 title: Text(l),
-                trailing: l == s.businessLanguage ? const Icon(Icons.check_rounded, color: AppColors.primary) : null,
+                trailing: l == s.businessLanguage ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
                 onTap: () {
                   s.setBusinessLanguage(l);
                   Navigator.pop(ctx);
@@ -48,8 +48,8 @@ class TranslationModesScreen extends StatelessWidget {
               Container(
                 width: 48,
                 height: 48,
-                decoration: const BoxDecoration(color: AppColors.translationBg, shape: BoxShape.circle),
-                child: const Icon(Icons.translate_rounded, color: AppColors.translationText),
+                decoration: BoxDecoration(color: AppColors.translationBg, shape: BoxShape.circle),
+                child: Icon(Icons.translate_rounded, color: AppColors.translationText),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -98,7 +98,7 @@ class TranslationModesScreen extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(s.businessLanguage, style: AppText.labelMd.copyWith(color: AppColors.primary)),
-                      const Icon(Icons.chevron_right_rounded, color: AppColors.ink3),
+                      Icon(Icons.chevron_right_rounded, color: AppColors.ink3),
                     ],
                   ),
                   onTap: () => _pickLanguage(context),
@@ -110,7 +110,7 @@ class TranslationModesScreen extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text('On this phone ($downloaded)', style: AppText.labelMd.copyWith(color: AppColors.ink2)),
-                      const Icon(Icons.chevron_right_rounded, color: AppColors.ink3),
+                      Icon(Icons.chevron_right_rounded, color: AppColors.ink3),
                     ],
                   ),
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const OfflinePacksScreen())),
@@ -127,7 +127,7 @@ class TranslationModesScreen extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.verified_user_outlined, color: AppColors.paid),
+                    Icon(Icons.verified_user_outlined, color: AppColors.paid),
                     const SizedBox(width: 8),
                     Text('End-to-End Encryption Note', style: AppText.labelLg.copyWith(color: AppColors.paid, fontSize: 14)),
                   ],
@@ -140,7 +140,7 @@ class TranslationModesScreen extends StatelessWidget {
                 ])
                   Padding(
                     padding: const EdgeInsets.only(bottom: 4),
-                    child: Text('•  $t', style: AppText.labelXs.copyWith(color: const Color(0xFF1B5E20), fontSize: 12.5)),
+                    child: Text('•  $t', style: AppText.labelXs.copyWith(color: AppColors.vivid(const Color(0xFF1B5E20)), fontSize: 12.5)),
                   ),
               ],
             ),
@@ -165,7 +165,7 @@ class _ModeCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: selected ? const Color(0xFFF0F5FF) : AppColors.surface,
+        color: selected ? AppColors.soft(const Color(0xFFF0F5FF)) : AppColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: selected ? AppColors.primary : AppColors.border, width: selected ? 1.6 : 1),

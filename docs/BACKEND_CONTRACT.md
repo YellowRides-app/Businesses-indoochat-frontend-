@@ -95,6 +95,11 @@ Until the backend exists, picked photos/videos/voice notes/documents stay as loc
 file paths on the phone (`logoPath`, `Product.photos`, `Message.mediaPath`) and are
 lost when the app restarts.
 
+### Not sent to the backend
+
+Theme (system / light / dark), chat colour, chat wallpaper and font size are device settings.
+The app saves them on the phone (`lib/state/appearance.dart`); no endpoint is needed.
+
 ## Model → JSON
 
 Every model in `lib/data/models/models.dart` has `toJson()` with snake_case keys;

@@ -37,7 +37,7 @@ class LabelsScreen extends StatelessWidget {
               padding: const EdgeInsets.all(18),
               child: Column(
                 children: [
-                  const Icon(Icons.label_outline_rounded, color: AppColors.ink3, size: 32),
+                  Icon(Icons.label_outline_rounded, color: AppColors.ink3, size: 32),
                   const SizedBox(height: 8),
                   Text('No labels yet', style: AppText.labelLg.copyWith(fontSize: 15)),
                   const SizedBox(height: 12),
@@ -73,7 +73,7 @@ class _LabelRow extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
         decoration: BoxDecoration(
-          border: last ? null : const Border(bottom: BorderSide(color: AppColors.border)),
+          border: last ? null : Border(bottom: BorderSide(color: AppColors.border)),
         ),
         child: Row(
           children: [
@@ -95,7 +95,7 @@ class _LabelRow extends StatelessWidget {
             ),
             PopupMenuButton<String>(
               tooltip: 'Label options',
-              icon: const Icon(Icons.more_vert_rounded, color: AppColors.ink3),
+              icon: Icon(Icons.more_vert_rounded, color: AppColors.ink3),
               onSelected: (v) => switch (v) {
                 'edit' => showLabelEditor(context, existing: label),
                 'delete' => confirmDeleteLabel(context, label),
@@ -125,14 +125,14 @@ class _HowLabelsWork extends StatelessWidget {
       (Icons.filter_list_rounded, 'Find chats fast', 'Open a label any time to see only the chats in it.'),
     ];
     return SectionCard(
-      color: const Color(0xFFF5F8FF),
+      color: AppColors.soft(const Color(0xFFF5F8FF)),
       padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.lightbulb_outline_rounded, color: AppColors.primary, size: 20),
+              Icon(Icons.lightbulb_outline_rounded, color: AppColors.primary, size: 20),
               const SizedBox(width: 8),
               Text('How labels work', style: AppText.labelLg.copyWith(fontSize: 15)),
             ],
@@ -289,7 +289,7 @@ class LabelDetailScreen extends StatelessWidget {
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ChatScreen(conversationId: c.id))),
               trailing: IconButton(
                 tooltip: 'Remove from label',
-                icon: const Icon(Icons.remove_circle_outline_rounded, color: AppColors.ink3),
+                icon: Icon(Icons.remove_circle_outline_rounded, color: AppColors.ink3),
                 onPressed: () {
                   s.setLabelChats(label.id, label.conversationIds.where((id) => id != c.id).toList());
                   showToast(context, '${c.customer.name} removed from "${label.name}"');
@@ -401,7 +401,7 @@ Future<bool> confirmDeleteLabel(BuildContext context, ChatLabel label) async {
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
         TextButton(
           onPressed: () => Navigator.pop(ctx, true),
-          child: const Text('Delete', style: TextStyle(color: AppColors.destructive)),
+          child: Text('Delete', style: TextStyle(color: AppColors.destructive)),
         ),
       ],
     ),

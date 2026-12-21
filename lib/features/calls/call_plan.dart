@@ -78,8 +78,8 @@ class _CallPlanSheet extends StatelessWidget {
                         Container(
                           width: 64,
                           height: 64,
-                          decoration: const BoxDecoration(color: AppColors.primaryTint, shape: BoxShape.circle),
-                          child: const Icon(Icons.event_available_rounded, color: AppColors.primary, size: 30),
+                          decoration: BoxDecoration(color: AppColors.primaryTint, shape: BoxShape.circle),
+                          child: Icon(Icons.event_available_rounded, color: AppColors.primary, size: 30),
                         ),
                         const SizedBox(height: 14),
                         Text('Nothing planned yet', style: AppText.titleLg),
@@ -138,7 +138,7 @@ class _PlannedCallRow extends StatelessWidget {
     final soon = call.at.isBefore(DateTime.now().add(const Duration(hours: 1)));
     return Container(
       decoration: BoxDecoration(
-        border: showDivider ? const Border(bottom: BorderSide(color: AppColors.border)) : null,
+        border: showDivider ? Border(bottom: BorderSide(color: AppColors.border)) : null,
       ),
       padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
       child: Row(
@@ -204,7 +204,7 @@ class _PlannedCallRow extends StatelessWidget {
           ),
           PopupMenuButton<String>(
             tooltip: 'More',
-            icon: const Icon(Icons.more_vert_rounded, color: AppColors.ink2),
+            icon: Icon(Icons.more_vert_rounded, color: AppColors.ink2),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             color: AppColors.surface,
             onSelected: (v) async {
@@ -220,7 +220,7 @@ class _PlannedCallRow extends StatelessWidget {
                       TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep')),
                       TextButton(
                         onPressed: () => Navigator.pop(ctx, true),
-                        child: const Text('Cancel call', style: TextStyle(color: AppColors.destructive)),
+                        child: Text('Cancel call', style: TextStyle(color: AppColors.destructive)),
                       ),
                     ],
                   ),
@@ -374,7 +374,7 @@ class _ScheduleCallScreenState extends State<ScheduleCallScreen> {
                     onTap: editing ? null : () => setState(() => _customerId = customers[i].id),
                     child: Container(
                       decoration: BoxDecoration(
-                        border: i < customers.length - 1 ? const Border(bottom: BorderSide(color: AppColors.border)) : null,
+                        border: i < customers.length - 1 ? Border(bottom: BorderSide(color: AppColors.border)) : null,
                       ),
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       child: Row(
@@ -431,7 +431,7 @@ class _ScheduleCallScreenState extends State<ScheduleCallScreen> {
             child: Column(
               children: [
                 _pickRow(Icons.calendar_month_rounded, 'Date', formatEventDay(_at), _pickDate),
-                const Divider(height: 1, color: AppColors.border),
+                Divider(height: 1, color: AppColors.border),
                 _pickRow(Icons.schedule_rounded, 'Time', formatClock(_at), _pickTime),
               ],
             ),
@@ -522,7 +522,7 @@ class _ScheduleCallScreenState extends State<ScheduleCallScreen> {
             style: AppText.labelMd.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
           ),
           const SizedBox(width: 4),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.ink3),
+          Icon(Icons.chevron_right_rounded, color: AppColors.ink3),
         ],
       ),
     ),

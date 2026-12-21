@@ -27,7 +27,7 @@ class LinkedDevicesScreen extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.devices_rounded, color: AppColors.primary),
+                    Icon(Icons.devices_rounded, color: AppColors.primary),
                     const SizedBox(width: 10),
                     Text('Linked Devices (${s.linkedDevices.length}/4 Active)', style: AppText.labelLg),
                   ],
@@ -57,26 +57,26 @@ class LinkedDevicesScreen extends StatelessWidget {
                     leading: Container(
                       width: 40,
                       height: 40,
-                      decoration: const BoxDecoration(color: AppColors.input, shape: BoxShape.circle),
+                      decoration: BoxDecoration(color: AppColors.input, shape: BoxShape.circle),
                       child: Icon(d.icon, color: AppColors.ink2),
                     ),
                     title: Text(d.name, style: AppText.labelLg.copyWith(fontSize: 15)),
                     subtitle: Text(d.status, style: AppText.labelXs.copyWith(color: d.status.startsWith('Active') ? AppColors.onlineText : AppColors.ink3)),
                     trailing: IconButton(
                       tooltip: 'Log out device',
-                      icon: const Icon(Icons.logout_rounded, color: AppColors.ink3),
+                      icon: Icon(Icons.logout_rounded, color: AppColors.ink3),
                       onPressed: () async {
                         final ok = await showDialog<bool>(
                           context: context,
                           builder: (_) => AlertDialog(
-                            backgroundColor: Colors.white,
+                            backgroundColor: AppColors.surface,
                             title: const Text('Log out device?'),
                             content: Text('${d.name} will stop receiving business chats.'),
                             actions: [
                               TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
                               TextButton(
                                 onPressed: () => Navigator.pop(context, true),
-                                child: const Text('Log out', style: TextStyle(color: AppColors.destructive)),
+                                child: Text('Log out', style: TextStyle(color: AppColors.destructive)),
                               ),
                             ],
                           ),
@@ -111,7 +111,7 @@ class LinkedDevicesScreen extends StatelessWidget {
                     children: [
                       Expanded(child: Text('Default Business Language', style: AppText.labelLg.copyWith(fontSize: 15))),
                       Text(s.businessLanguage, style: AppText.labelMd.copyWith(color: AppColors.primary)),
-                      const Icon(Icons.chevron_right_rounded, color: AppColors.ink3, size: 20),
+                      Icon(Icons.chevron_right_rounded, color: AppColors.ink3, size: 20),
                     ],
                   ),
                 ),

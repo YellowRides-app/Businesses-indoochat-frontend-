@@ -107,7 +107,7 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                         const SizedBox(width: 4),
                         Text(_code, style: AppText.bodyLg.copyWith(fontWeight: FontWeight.w600)),
                         const SizedBox(width: 4),
-                        const Icon(Icons.expand_more_rounded, color: AppColors.ink3, size: 20),
+                        Icon(Icons.expand_more_rounded, color: AppColors.ink3, size: 20),
                       ],
                     ),
                   ),
@@ -136,7 +136,7 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
           const SizedBox(height: 18),
           Row(
             children: [
-              const Icon(Icons.lock_outline_rounded, size: 16, color: AppColors.ink3),
+              Icon(Icons.lock_outline_rounded, size: 16, color: AppColors.ink3),
               const SizedBox(width: 6),
               Expanded(child: Text('Dedicated IndooChat Business account · separate from personal IndooChat', style: AppText.labelXs)),
             ],
