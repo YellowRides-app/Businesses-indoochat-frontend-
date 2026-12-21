@@ -1,0 +1,160 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets/widgets.dart';
+import '../../state/app_state.dart';
+import 'language_select_screen.dart';
+
+class OtpScreen extends StatefulWidget {
+  const OtpScreen({super.key});
+
+  @override
+  State<OtpScreen> createState() => _OtpScreenState();
+}
+
+class _OtpScreenState extends State<OtpScreen> {
+  final _ctrl = TextEditingController();
+  final _focus = FocusNode();
+  Timer? _timer;
+  int _seconds = 28;
+  bool _loading = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _startTimer();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _focus.requestFocus());
+  }
+
+  void _startTimer() {
+    _timer?.cancel();
+    _seconds = 28;
+    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (_seconds == 0) {
+        t.cancel();
+      } else {
+        setState(() => _seconds--);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _ctrl.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _verify() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    final ok = await context.read<AppState>().verifyOtp(_ctrl.text);
+    if (!mounted) return;
+    setState(() => _loading = false);
+    if (ok) {
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LanguageSelectScreen()));
+    } else {
+      setState(() => _error = 'Enter all 4 digits');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final phone = context.select<AppState, String>((s) => s.phone);
+    final code = _ctrl.text;
+    return Scaffold(
+      appBar: const TopBar(title: '', showBack: true),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 28, 16, 16),
+        children: [
+          Text('Verify your number', style: AppText.headlineLg.copyWith(fontSize: 26)),
+          const SizedBox(height: 8),
+          Text('Enter the 4-digit code sent to $phone', style: AppText.bodyMd.copyWith(color: AppColors.ink2)),
+          const SizedBox(height: 28),
+          GestureDetector(
+            onTap: () => _focus.requestFocus(),
+            child: Stack(
+              children: [
+                // hidden input drives the boxes
+                Opacity(
+                  opacity: 0,
+                  child: SizedBox(
+                    height: 64,
+                    child: TextField(
+                      controller: _ctrl,
+                      focusNode: _focus,
+                      keyboardType: TextInputType.number,
+                      maxLength: 4,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      onChanged: (v) {
+                        setState(() {});
+                        if (v.length == 4) _verify();
+                      },
+                    ),
+                  ),
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(4, (i) {
+                    final filled = i < code.length;
+                    final active = i == code.length && _focus.hasFocus;
+                    return Container(
+                      width: 64,
+                      height: 64,
+                      margin: const EdgeInsets.symmetric(horizontal: 7),
+                      decoration: BoxDecoration(
+                        color: AppColors.input,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: active ? AppColors.primary : AppColors.border, width: active ? 1.8 : 1),
+                      ),
+                      alignment: Alignment.center,
+                      child: filled
+                          ? Text(code[i], style: AppText.headlineLg.copyWith(fontSize: 26))
+                          : active
+                          ? Container(width: 2, height: 26, color: AppColors.primary)
+                          : null,
+                    );
+                  }),
+                ),
+              ],
+            ),
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: 12),
+            Center(
+              child: Text(_error!, style: AppText.labelMd.copyWith(color: AppColors.error)),
+            ),
+          ],
+          const SizedBox(height: 28),
+          Center(
+            child: TextButton(
+              onPressed: _seconds == 0
+                  ? () {
+                      context.read<AppState>().sendOtp(phone);
+                      _startTimer();
+                      showToast(context, 'New code sent to $phone');
+                    }
+                  : null,
+              child: Text(
+                _seconds == 0 ? 'Resend code' : 'Resend code in 00:${_seconds.toString().padLeft(2, '0')}',
+                style: AppText.labelMd.copyWith(color: _seconds == 0 ? AppColors.primary : AppColors.ink3),
+              ),
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: BottomCta(
+        child: PrimaryButton(label: 'Verify', loading: _loading, onPressed: code.length == 4 ? _verify : null),
+      ),
+    );
+  }
+}

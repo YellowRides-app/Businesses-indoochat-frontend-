@@ -1,0 +1,320 @@
+import 'dart:async';
+
+import '../backend_trace.dart';
+import '../models/models.dart';
+import '../repositories/repositories.dart';
+
+/// In-memory stand-in for the dedicated IndooChat Business backend.
+///
+/// It implements every repository contract in memory and starts with no data.
+/// Nothing here talks to the live consumer IndooChat backend. Each call is logged to [BackendTrace] with the
+/// store it maps to in production.
+class MockBackend
+    implements
+        AuthRepository,
+        BusinessRepository,
+        CatalogRepository,
+        LabelRepository,
+        QuickReplyRepository,
+        AutomationRepository,
+        MessageRepository,
+        CallRepository,
+        EventRepository,
+        BroadcastRepository {
+  MockBackend() {
+    _seed();
+  }
+
+  final _trace = BackendTrace.instance;
+  final _incoming = StreamController<Message>.broadcast();
+  int _idSeq = 1000;
+
+  String _id(String prefix) => '$prefix-${_idSeq++}';
+
+  Future<void> _latency([int ms = 220]) => Future<void>.delayed(Duration(milliseconds: ms));
+
+  // ─────────────────────────── in-memory store ───────────────────────────
+
+  late BusinessProfile _profile;
+  late List<Product> _products;
+  late List<QuickReply> _quickReplies;
+  late AutomationRules _rules;
+  late List<Conversation> _conversations;
+  final Map<String, List<Message>> _messages = {};
+  late List<CallLog> _calls;
+  late List<ScheduledCall> _scheduledCalls;
+  late List<BusinessEvent> _events;
+  late List<ChatLabel> _labels;
+
+  /// Starts empty: no demo business, customers, chats, products or history.
+  /// Everything shown in the app is what the user creates. The real backend
+  /// replaces this class (see lib/app.dart and docs/BACKEND_CONTRACT.md).
+  void _seed() {
+    _profile = BusinessProfile(id: 'biz-local', name: '', category: '', about: '', hours: '', address: '', phone: '', handle: '', verified: false);
+    _products = [];
+    _quickReplies = [];
+    _rules = AutomationRules(
+      greetingEnabled: false,
+      greetingText: 'Thanks for messaging us! How can we help you today?',
+      greetingCooldownDays: 7,
+      awayEnabled: false,
+      awayText: "Thanks for your message. We're closed right now and will reply when we're back.",
+      awaySchedule: 'Outside Business Hours',
+    );
+    _conversations = [];
+    _labels = [];
+    _calls = [];
+    _scheduledCalls = [];
+    _events = [];
+  }
+
+  // ─────────────────────────── Auth (Redis) ───────────────────────────
+
+  @override
+  Future<void> sendOtp(String phone) async {
+    _trace.log('POST /auth/send-otp', BackendStore.redis, 'SET otp:$phone EX 300');
+    await _latency(400);
+  }
+
+  @override
+  Future<bool> verifyOtp(String phone, String code) async {
+    await _latency(400);
+    final ok = code.length == 4;
+    _trace.log('POST /auth/verify-otp', BackendStore.redis, ok ? 'Issued JWT + session:{refreshToken} EX 30d' : 'OTP mismatch');
+    return ok;
+  }
+
+  // ─────────────────────── Business (PostgreSQL) ───────────────────────
+
+  @override
+  Future<BusinessProfile> getProfile() async {
+    _trace.log('GET /business/profile', BackendStore.redis, 'HIT biz:profile:${_profile.id}');
+    await _latency(120);
+    return _profile;
+  }
+
+  @override
+  Future<BusinessProfile> saveProfile(BusinessProfile profile) async {
+    _trace.log('PUT /business/profile', BackendStore.postgres, 'UPSERT business_profiles + business_hours · DEL biz:profile:${profile.id}');
+    await _latency();
+    _profile = profile;
+    return _profile;
+  }
+
+  // ─────────────────────── Catalog (PostgreSQL) ───────────────────────
+
+  @override
+  Future<List<Product>> listProducts() async {
+    _trace.log('GET /business/catalog', BackendStore.redis, 'HIT biz:catalog:${_profile.id} (${_products.length} items)');
+    await _latency(150);
+    return List.of(_products);
+  }
+
+  @override
+  Future<Product> saveProduct(Product product) async {
+    _trace.log('PUT /business/catalog/${product.id}', BackendStore.postgres, 'UPSERT products · DEL biz:catalog:${_profile.id}');
+    await _latency();
+    final i = _products.indexWhere((p) => p.id == product.id);
+    if (i >= 0) {
+      _products[i] = product;
+    } else {
+      _products.insert(0, product);
+    }
+    return product;
+  }
+
+  @override
+  Future<void> deleteProduct(String id) async {
+    _trace.log('DELETE /business/catalog/$id', BackendStore.postgres, 'Soft-delete product · DEL cache');
+    await _latency();
+    _products.removeWhere((p) => p.id == id);
+  }
+
+  String newProductId() => _id('p');
+
+  // ─────────────────────── Labels (PostgreSQL) ───────────────────────
+
+  @override
+  Future<List<ChatLabel>> listLabels() async {
+    _trace.log('GET /business/labels', BackendStore.postgres, 'SELECT * FROM chat_labels JOIN chat_label_members');
+    return [for (final l in _labels) ChatLabel(id: l.id, name: l.name, color: l.color, conversationIds: List.of(l.conversationIds))];
+  }
+
+  @override
+  Future<ChatLabel> saveLabel(ChatLabel label) async {
+    final i = _labels.indexWhere((l) => l.id == label.id);
+    _trace.log(
+      i < 0 ? 'POST /business/labels' : 'PUT /business/labels/${label.id}',
+      BackendStore.postgres,
+      '${i < 0 ? 'INSERT' : 'UPDATE'} chat_labels "${label.name}"',
+    );
+    await _latency(120);
+    if (i < 0) {
+      _labels.add(label);
+    } else {
+      _labels[i] = label;
+    }
+    return label;
+  }
+
+  @override
+  Future<void> deleteLabel(String labelId) async {
+    _trace.log('DELETE /business/labels/$labelId', BackendStore.postgres, 'DELETE chat_labels + chat_label_members');
+    _labels.removeWhere((l) => l.id == labelId);
+  }
+
+  @override
+  Future<void> setLabelChats(String labelId, List<String> conversationIds) async {
+    _trace.log('PUT /business/labels/$labelId/chats', BackendStore.postgres, 'REPLACE chat_label_members → ${conversationIds.length} chats');
+    for (final l in _labels) {
+      if (l.id == labelId) l.conversationIds = List.of(conversationIds);
+    }
+  }
+
+  @override
+  Future<void> setFavourite(String conversationId, bool favourite) async {
+    _trace.log('PUT /conversations/$conversationId/favourite', BackendStore.postgres, 'UPDATE conversations SET favourite=$favourite');
+  }
+
+  // ───────────────────── Quick replies (PostgreSQL) ─────────────────────
+
+  @override
+  Future<List<QuickReply>> listQuickReplies() async {
+    _trace.log('GET /business/quick-replies', BackendStore.redis, 'HIT biz:quick_replies:${_profile.id}');
+    return List.of(_quickReplies);
+  }
+
+  @override
+  Future<QuickReply> saveQuickReply(QuickReply reply) async {
+    _trace.log('PUT /business/quick-replies/${reply.id}', BackendStore.postgres, 'UPSERT quick_replies "/${reply.shortcut}" · DEL cache');
+    await _latency();
+    final i = _quickReplies.indexWhere((q) => q.id == reply.id);
+    if (i >= 0) {
+      _quickReplies[i] = reply;
+    } else {
+      _quickReplies.add(reply);
+    }
+    return reply;
+  }
+
+  @override
+  Future<void> deleteQuickReply(String id) async {
+    _trace.log('DELETE /business/quick-replies/$id', BackendStore.postgres, 'DELETE quick_replies');
+    _quickReplies.removeWhere((q) => q.id == id);
+  }
+
+  String newQuickReplyId() => _id('qr');
+
+  // ───────────────────── Automation (PostgreSQL) ─────────────────────
+
+  @override
+  Future<AutomationRules> getRules() async => _rules;
+
+  @override
+  Future<void> saveRules(AutomationRules rules) async {
+    _trace.log('PUT /business/automation', BackendStore.postgres, 'UPDATE automation_rules (greeting=${rules.greetingEnabled}, away=${rules.awayEnabled})');
+    _trace.log('cooldown config', BackendStore.redis, 'greet_cd:{customerId} EX ${rules.greetingCooldownDays}d · away_cd:{customerId} EX 24h');
+    await _latency();
+    _rules = rules;
+  }
+
+  // ─────────────────────── Messages (ScyllaDB) ───────────────────────
+
+  @override
+  Future<List<Conversation>> listConversations() async {
+    _trace.log('GET /conversations', BackendStore.postgres, 'Loaded ${_conversations.length} threads + Redis unread:{bizId} counters');
+    await _latency(150);
+    return List.of(_conversations);
+  }
+
+  @override
+  Future<List<Message>> listMessages(String conversationId) async {
+    _trace.log('GET /conversations/$conversationId/messages', BackendStore.scylla, 'SELECT * FROM messages_by_conversation WHERE conversation_id=? LIMIT 50');
+    await _latency(150);
+    return List.of(_messages[conversationId] ?? const <Message>[]);
+  }
+
+  @override
+  Future<Message> sendMessage(Message message) async {
+    _trace.log('WS message.send', BackendStore.scylla, 'INSERT messages_by_conversation (${message.kind.name}) · status=sent');
+    await _latency(300);
+    message.status = MessageStatus.delivered;
+    (_messages[message.conversationId] ??= []).add(message);
+    return message;
+  }
+
+  @override
+  Future<void> markRead(String conversationId) async {
+    _trace.log('WS message.read', BackendStore.scylla, 'UPDATE message_status SET read · DEL unread:$conversationId (Redis)');
+  }
+
+  @override
+  Stream<Message> incoming() => _incoming.stream;
+
+  @override
+  Future<void> createGroup(Conversation group) async {
+    _trace.log('POST /business/groups', BackendStore.postgres, 'INSERT groups "${group.customer.name}" + ${group.memberIds.length} group_members');
+    await _latency(200);
+    _conversations.insert(0, group);
+  }
+
+  // ───────────────────── Calls / Events / Broadcast ─────────────────────
+
+  @override
+  Future<List<CallLog>> listCalls() async {
+    _trace.log('GET /calls/history', BackendStore.postgres, 'SELECT * FROM call_logs ORDER BY started_at DESC');
+    return List.of(_calls);
+  }
+
+  @override
+  Future<List<ScheduledCall>> listScheduledCalls() async {
+    _trace.log(
+      'GET /calls/scheduled',
+      BackendStore.postgres,
+      'SELECT * FROM scheduled_calls WHERE scheduled_at > now() - interval 15 min ORDER BY scheduled_at',
+    );
+    return List.of(_scheduledCalls);
+  }
+
+  @override
+  Future<ScheduledCall> saveScheduledCall(ScheduledCall call) async {
+    _trace.log('PUT /calls/scheduled/${call.id}', BackendStore.postgres, 'UPSERT scheduled_calls ${call.toJson()}');
+    _trace.log('reminder', BackendStore.redis, 'ZADD call_reminders ${call.at.millisecondsSinceEpoch} ${call.id}');
+    _scheduledCalls
+      ..removeWhere((c) => c.id == call.id)
+      ..add(call);
+    return call;
+  }
+
+  @override
+  Future<void> cancelScheduledCall(String id) async {
+    _trace.log('DELETE /calls/scheduled/$id', BackendStore.postgres, 'DELETE FROM scheduled_calls WHERE id = $id');
+    _trace.log('reminder', BackendStore.redis, 'ZREM call_reminders $id');
+    _scheduledCalls.removeWhere((c) => c.id == id);
+  }
+
+  @override
+  Future<List<BusinessEvent>> listEvents() async {
+    _trace.log('GET /business/events', BackendStore.postgres, 'SELECT * FROM business_events');
+    return List.of(_events);
+  }
+
+  @override
+  Future<BusinessEvent> createEvent(BusinessEvent event) async {
+    _trace.log('POST /business/events', BackendStore.postgres, 'INSERT business_events "${event.title}"');
+    await _latency();
+    _events.insert(0, event);
+    return event;
+  }
+
+  String newEventId() => _id('ev');
+  String newMessageId() => _id('m');
+
+  @override
+  Future<int> sendBroadcast(Broadcast broadcast) async {
+    final count = broadcast.customerIds.length;
+    _trace.log('POST /business/broadcasts', BackendStore.postgres, 'INSERT broadcasts → fan-out $count recipients into ScyllaDB');
+    await _latency(500);
+    return count;
+  }
+}

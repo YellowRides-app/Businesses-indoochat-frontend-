@@ -1,0 +1,623 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
+
+/// 38px circular icon button used in app bars (back, call, more…).
+class CircleIconBtn extends StatelessWidget {
+  const CircleIconBtn({
+    super.key,
+    required this.icon,
+    this.onTap,
+    this.size = 40,
+    this.bg = AppColors.input,
+    this.fg = AppColors.ink,
+    this.tooltip,
+    this.badge,
+  });
+
+  final IconData icon;
+  final VoidCallback? onTap;
+  final double size;
+  final Color bg;
+  final Color fg;
+  final String? tooltip;
+  final Widget? badge;
+
+  @override
+  Widget build(BuildContext context) {
+    final btn = Material(
+      color: bg,
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: Icon(icon, size: size * 0.52, color: fg),
+        ),
+      ),
+    );
+    final w = badge == null
+        ? btn
+        : Stack(
+            clipBehavior: Clip.none,
+            children: [
+              btn,
+              Positioned(right: -2, top: -2, child: badge!),
+            ],
+          );
+    return tooltip == null ? w : Tooltip(message: tooltip!, child: w);
+  }
+}
+
+class BackBtn extends StatelessWidget {
+  const BackBtn({super.key, this.icon = Icons.arrow_back_rounded});
+  final IconData icon;
+  @override
+  Widget build(BuildContext context) => CircleIconBtn(icon: icon, tooltip: 'Back', onTap: () => Navigator.of(context).maybePop());
+}
+
+/// Standard top bar: back button + centered/left title + actions,
+/// with a hairline border bottom.
+class TopBar extends StatelessWidget implements PreferredSizeWidget {
+  const TopBar({super.key, required this.title, this.leading, this.actions = const [], this.center = false, this.showBack = true, this.subtitle});
+
+  final String title;
+  final String? subtitle;
+  final Widget? leading;
+  final List<Widget> actions;
+  final bool center;
+  final bool showBack;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(60);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(bottom: BorderSide(color: AppColors.border, width: 1)),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: SizedBox(
+          height: 60,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                if (leading != null) leading! else if (showBack) const BackBtn(),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: center ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        title,
+                        style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (subtitle != null) Text(subtitle!, style: AppText.labelXs),
+                    ],
+                  ),
+                ),
+                if (center && actions.isEmpty) const SizedBox(width: 52),
+                ...actions.expand((a) => [const SizedBox(width: 8), a]),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Large left-aligned title used on the 5 main tabs ("Inbox", "Tools"…).
+class TabHeader extends StatelessWidget {
+  const TabHeader({super.key, required this.title, this.actions = const []});
+  final String title;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(title, style: AppText.titleXl.copyWith(fontSize: 26, fontWeight: FontWeight.w800)),
+          ),
+          ...actions.expand((a) => [const SizedBox(width: 10), a]),
+        ],
+      ),
+    );
+  }
+}
+
+/// Gradient pill CTA (52px, radius 24) with blue ambient shadow.
+class PrimaryButton extends StatelessWidget {
+  const PrimaryButton({super.key, required this.label, required this.onPressed, this.icon, this.loading = false, this.destructive = false});
+
+  final String label;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+  final bool loading;
+  final bool destructive;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null && !loading;
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 120),
+      opacity: enabled ? 1 : 0.6,
+      child: Container(
+        height: 52,
+        decoration: BoxDecoration(
+          gradient: destructive ? const LinearGradient(colors: [AppColors.destructive, Color(0xFFC62828)]) : AppColors.ctaGradient,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: enabled ? AppColors.ctaShadow : null,
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(24),
+            onTap: enabled ? onPressed : null,
+            child: Center(
+              child: loading
+                  ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (icon != null) ...[Icon(icon, color: Colors.white, size: 20), const SizedBox(width: 8)],
+                        Flexible(
+                          child: Text(
+                            label,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.labelLg.copyWith(color: Colors.white),
+                          ),
+                        ),
+                      ],
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bottom-anchored CTA area with hairline top border.
+class BottomCta extends StatelessWidget {
+  const BottomCta({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: AppColors.border)),
+      ),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: SafeArea(top: false, child: child),
+    );
+  }
+}
+
+class OutlineBtn extends StatelessWidget {
+  const OutlineBtn({super.key, required this.label, required this.onTap, this.icon, this.color = AppColors.primary});
+  final String label;
+  final VoidCallback onTap;
+  final IconData? icon;
+  final Color color;
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: const BorderSide(color: AppColors.border),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(24),
+        onTap: onTap,
+        child: Container(
+          height: 48,
+          alignment: Alignment.center,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[Icon(icon, color: color, size: 20), const SizedBox(width: 8)],
+              Text(label, style: AppText.labelLg.copyWith(color: color, fontSize: 14)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Initials avatar (ZK, AR…) with optional online dot.
+class Avatar extends StatelessWidget {
+  const Avatar({super.key, required this.initials, this.size = 48, this.online = false, this.highlighted = false, this.bg, this.fg});
+  final String initials;
+  final double size;
+  final bool online;
+  final bool highlighted;
+  final Color? bg;
+  final Color? fg;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        children: [
+          Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              color: bg ?? (highlighted ? AppColors.primaryTint : AppColors.input),
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.border),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              initials,
+              style: AppText.labelLg.copyWith(fontSize: size * 0.34, color: fg ?? (highlighted ? AppColors.primaryDeep : AppColors.ink)),
+            ),
+          ),
+          if (online)
+            Positioned(
+              right: size * 0.02,
+              bottom: size * 0.04,
+              child: Container(
+                width: size * 0.24,
+                height: size * 0.24,
+                decoration: BoxDecoration(
+                  color: AppColors.online,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Small coloured chip (In Stock, order ref, status…).
+class LabelChip extends StatelessWidget {
+  const LabelChip({super.key, required this.text, required this.fg, required this.bg, this.dot = false, this.onTap});
+
+  final String text;
+  final Color fg;
+  final Color bg;
+  final bool dot;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: dot ? 10 : 8, vertical: dot ? 5 : 3),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8)),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (dot) ...[
+              Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(color: fg, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 6),
+            ],
+            Text(
+              text,
+              style: AppText.labelMd.copyWith(color: fg, fontSize: dot ? 13 : 12, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Filter pill used in inbox / catalog / broadcast.
+class FilterPill extends StatelessWidget {
+  const FilterPill({super.key, required this.label, required this.selected, required this.onTap, this.dotColor, this.compact = false});
+  final String label;
+  final bool compact;
+  final bool selected;
+  final VoidCallback onTap;
+  final Color? dotColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? AppColors.primaryTint : AppColors.input,
+      shape: StadiumBorder(side: BorderSide(color: selected ? AppColors.primaryTint : AppColors.border)),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 14, vertical: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (dotColor != null) ...[
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
+                ),
+                const SizedBox(width: 6),
+              ],
+              Text(
+                label,
+                style: AppText.labelMd.copyWith(
+                  color: selected ? AppColors.primaryDeep : AppColors.ink2,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class SearchField extends StatelessWidget {
+  const SearchField({super.key, required this.hint, this.onChanged, this.controller, this.autofocus = false});
+  final String hint;
+  final bool autofocus;
+  final ValueChanged<String>? onChanged;
+  final TextEditingController? controller;
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: controller,
+      onChanged: onChanged,
+      autofocus: autofocus,
+      style: AppText.bodyMd.copyWith(fontSize: 15),
+      decoration: InputDecoration(
+        hintText: hint,
+        prefixIcon: const Icon(Icons.search_rounded, color: AppColors.ink3),
+        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(28),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(28),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(28),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        ),
+      ),
+    );
+  }
+}
+
+/// iOS-style toggle (green when on) matching the Stitch designs.
+class Toggle extends StatelessWidget {
+  const Toggle({super.key, required this.value, required this.onChanged});
+  final bool value;
+  final ValueChanged<bool> onChanged;
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      toggled: value,
+      button: true,
+      child: GestureDetector(
+        onTap: () => onChanged(!value),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOut,
+          width: 50,
+          height: 30,
+          padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(color: value ? AppColors.toggleOn : const Color(0xFFD5DCE6), borderRadius: BorderRadius.circular(20)),
+          child: AnimatedAlign(
+            duration: const Duration(milliseconds: 160),
+            curve: Curves.easeOut,
+            alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+            child: Container(
+              width: 24,
+              height: 24,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                boxShadow: [BoxShadow(color: Color(0x33000000), blurRadius: 3, offset: Offset(0, 1))],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Rounded bordered card container.
+class SectionCard extends StatelessWidget {
+  const SectionCard({super.key, required this.child, this.padding = EdgeInsets.zero, this.color = AppColors.surface});
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final Color color;
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      padding: padding,
+      child: child,
+    );
+  }
+}
+
+/// Row: tinted icon square + title/subtitle + chevron.
+class NavRow extends StatelessWidget {
+  const NavRow({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    this.onTap,
+    this.trailing,
+    this.iconBg = AppColors.input,
+    this.iconColor = AppColors.ink2,
+    this.showDivider = true,
+  });
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final VoidCallback? onTap;
+  final Widget? trailing;
+  final Color iconBg;
+  final Color iconColor;
+  final bool showDivider;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          border: showDivider ? const Border(bottom: BorderSide(color: AppColors.border)) : null,
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
+              child: Icon(icon, size: 19, color: iconColor),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: AppText.bodyLg.copyWith(fontWeight: FontWeight.w600, fontSize: 15.5)),
+                  if (subtitle != null) ...[const SizedBox(height: 2), Text(subtitle!, style: AppText.sub)],
+                ],
+              ),
+            ),
+            trailing ?? const Icon(Icons.chevron_right_rounded, color: AppColors.ink3),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Labelled form field ("Business Name *").
+class FieldLabel extends StatelessWidget {
+  const FieldLabel(this.text, {super.key});
+  final String text;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(left: 4, bottom: 6, top: 4),
+    child: Text(
+      text,
+      style: AppText.labelXs.copyWith(fontWeight: FontWeight.w700, color: AppColors.ink2),
+    ),
+  );
+}
+
+class SmallCaps extends StatelessWidget {
+  const SmallCaps(this.text, {super.key, this.color = AppColors.ink3});
+  final String text;
+  final Color color;
+  @override
+  Widget build(BuildContext context) => Text(text.toUpperCase(), style: AppText.labelSm.copyWith(color: color, letterSpacing: 0.8, fontSize: 11.5));
+}
+
+String formatInr(double v) {
+  final s = v.toStringAsFixed(0);
+  // Indian grouping: 1,23,456
+  if (s.length <= 3) return '₹$s';
+  final last3 = s.substring(s.length - 3);
+  var rest = s.substring(0, s.length - 3);
+  final parts = <String>[];
+  while (rest.length > 2) {
+    parts.insert(0, rest.substring(rest.length - 2));
+    rest = rest.substring(0, rest.length - 2);
+  }
+  if (rest.isNotEmpty) parts.insert(0, rest);
+  return '₹${parts.join(',')},$last3';
+}
+
+void showToast(BuildContext context, String message, {IconData icon = Icons.check_circle_rounded}) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        duration: const Duration(milliseconds: 1800),
+        content: Row(
+          children: [
+            Icon(icon, color: AppColors.callTimer, size: 20),
+            const SizedBox(width: 10),
+            Expanded(child: Text(message)),
+          ],
+        ),
+      ),
+    );
+}
+
+/// Wrap a [TextField] that sits inside a scrolling form.
+///
+/// On iOS a finger (or simulator mouse) that rests on an unfocused text field
+/// before dragging is taken by the field, so the page would not scroll. While
+/// the field is not being edited this lets drags scroll the page and a tap
+/// opens the field for typing; once focused it behaves like a normal field.
+class ScrollSafeField extends StatefulWidget {
+  const ScrollSafeField({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<ScrollSafeField> createState() => _ScrollSafeFieldState();
+}
+
+class _ScrollSafeFieldState extends State<ScrollSafeField> {
+  final _scope = FocusNode(skipTraversal: true, canRequestFocus: false);
+  bool _editing = false;
+
+  @override
+  void dispose() {
+    _scope.dispose();
+    super.dispose();
+  }
+
+  void _open() {
+    final target = _scope.descendants.where((n) => n.canRequestFocus).firstOrNull;
+    target?.requestFocus();
+  }
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    focusNode: _scope,
+    onFocusChange: (v) => setState(() => _editing = v),
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _editing ? null : _open,
+      child: IgnorePointer(ignoring: !_editing, child: widget.child),
+    ),
+  );
+}

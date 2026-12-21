@@ -1,0 +1,84 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import 'app_colors.dart';
+
+class AppTheme {
+  AppTheme._();
+
+  static ThemeData light() {
+    final family = GoogleFonts.plusJakartaSans().fontFamily;
+    final base = ThemeData(
+      useMaterial3: true,
+      fontFamily: family,
+      brightness: Brightness.light,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: AppColors.primary,
+        primary: AppColors.primary,
+        onPrimary: Colors.white,
+        surface: AppColors.surface,
+        onSurface: AppColors.ink,
+        error: AppColors.error,
+      ),
+      scaffoldBackgroundColor: AppColors.surface,
+      splashFactory: InkSparkle.splashFactory,
+    );
+
+    final text = base.textTheme.apply(bodyColor: AppColors.ink, displayColor: AppColors.ink);
+
+    return base.copyWith(
+      textTheme: text,
+      appBarTheme: AppBarTheme(
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        foregroundColor: AppColors.ink,
+        titleTextStyle: GoogleFonts.plusJakartaSans(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.ink),
+      ),
+      dividerTheme: const DividerThemeData(color: AppColors.border, thickness: 1, space: 1),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.ink,
+        contentTextStyle: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: AppColors.input,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        hintStyle: GoogleFonts.plusJakartaSans(color: AppColors.ink3, fontSize: 15, fontWeight: FontWeight.w500),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        ),
+      ),
+    );
+  }
+}
+
+/// Typography shortcuts from the design system.
+class AppText {
+  AppText._();
+  static TextStyle _s(double size, FontWeight w, [Color c = AppColors.ink]) => GoogleFonts.plusJakartaSans(fontSize: size, fontWeight: w, color: c);
+
+  static TextStyle get headlineLg => _s(24, FontWeight.w700).copyWith(height: 30 / 24, letterSpacing: -0.3);
+  static TextStyle get titleXl => _s(22, FontWeight.w700).copyWith(letterSpacing: -0.2);
+  static TextStyle get titleLg => _s(17, FontWeight.w600);
+  static TextStyle get bodyLg => _s(16, FontWeight.w400);
+  static TextStyle get labelLg => _s(15, FontWeight.w700);
+  static TextStyle get bodyMd => _s(14, FontWeight.w500);
+  static TextStyle get labelMd => _s(13, FontWeight.w600);
+  static TextStyle get labelSm => _s(12, FontWeight.w700);
+  static TextStyle get labelXs => _s(11, FontWeight.w500, AppColors.ink3);
+  static TextStyle get sub => _s(12.5, FontWeight.w500, AppColors.ink2);
+  static TextStyle get mono => GoogleFonts.jetBrainsMono(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.primary);
+}
