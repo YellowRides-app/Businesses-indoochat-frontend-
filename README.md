@@ -49,7 +49,8 @@ average reply time) show 0 or "—" until the backend sends them.
 
 **⋯ → Chat theme** inside a chat shows the same page. There the theme collection, wallpaper, dimming
 and bubble style apply only to that chat; visual theme and font size still apply to the whole app.
-**Use app default for this chat** removes the chat's own look.
+A collection picked for a chat also colours the buttons, links and sheets inside that chat
+(`lib/core/theme/accent_scope.dart`). **Use app default for this chat** removes the chat's own look.
 
 These are device settings. They are saved on the phone (`appearance.json` in the app's
 documents folder) and are not sent to the backend. Colours come from `lib/core/theme/app_colors.dart`,

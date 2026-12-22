@@ -26,16 +26,8 @@ class AppColors {
   static Color get primary => dark ? accentGlow : accentInk;
 
   /// Text on tinted chips (light in dark mode).
-  static Color get primaryDeep => _signature
-      ? _p(0xFF1949B8, 0xFF9DBBFF)
-      : dark
-      ? Color.lerp(accentGlow, Colors.white, .35)!
-      : Color.lerp(accentInk, Colors.black, .2)!;
-  static Color get primaryTint => _signature
-      ? _p(0xFFD3E2FF, 0xFF1C2D4F)
-      : dark
-      ? Color.lerp(accentInk, const Color(0xFF0F1724), .72)!
-      : Color.lerp(accentInk, Colors.white, .84)!;
+  static Color get primaryDeep => AccentColors.app.deep;
+  static Color get primaryTint => AccentColors.app.tint;
 
   // Surfaces
   static Color get surface => _p(0xFFFFFFFF, 0xFF0F1724);
@@ -96,17 +88,8 @@ class AppColors {
   static const callTimer = Color(0xFF00D4AA);
   static const callBorder = Color(0xFF263648);
 
-  static LinearGradient get ctaGradient =>
-      LinearGradient(colors: [primary, Color.lerp(primary, Colors.black, dark ? .3 : .2)!], begin: Alignment.topLeft, end: Alignment.bottomRight);
-
-  static List<BoxShadow> get ctaShadow => [
-    BoxShadow(
-      color: primary.withValues(alpha: dark ? 0.2 : 0.32),
-      blurRadius: 20,
-      offset: const Offset(0, 8),
-      spreadRadius: -4,
-    ),
-  ];
+  static LinearGradient get ctaGradient => AccentColors.app.ctaGradient;
+  static List<BoxShadow> get ctaShadow => AccentColors.app.ctaShadow;
 
   /// A pastel background colour from the light designs, as a matching deep tint in dark mode.
   static Color soft(Color pastel) {
@@ -121,4 +104,56 @@ class AppColors {
     final hsl = HSLColor.fromColor(deep);
     return hsl.lightness >= 0.62 ? deep : hsl.withLightness(0.68).toColor();
   }
+}
+
+/// An accent and the shades made from it, for the active light/dark mode.
+@immutable
+class AccentColors {
+  const AccentColors._(this.ink, this.glow, this.dark);
+
+  /// [ink] is the accent in light mode, [glow] in dark mode.
+  factory AccentColors(Color ink, Color glow) => AccentColors._(ink, glow, AppColors.dark);
+
+  /// The app's accent (Settings → Chats → Theme collections).
+  static AccentColors get app => AccentColors(AppColors.accentInk, AppColors.accentGlow);
+
+  final Color ink;
+  final Color glow;
+  final bool dark;
+
+  /// Signature Blue has its own hand-picked shades.
+  bool get _signature => ink == const Color(0xFF245EDB);
+
+  Color get primary => dark ? glow : ink;
+
+  /// Text on tinted chips (light in dark mode).
+  Color get deep => _signature
+      ? Color(dark ? 0xFF9DBBFF : 0xFF1949B8)
+      : dark
+      ? Color.lerp(glow, Colors.white, .35)!
+      : Color.lerp(ink, Colors.black, .2)!;
+
+  Color get tint => _signature
+      ? Color(dark ? 0xFF1C2D4F : 0xFFD3E2FF)
+      : dark
+      ? Color.lerp(ink, const Color(0xFF0F1724), .72)!
+      : Color.lerp(ink, Colors.white, .84)!;
+
+  LinearGradient get ctaGradient =>
+      LinearGradient(colors: [primary, Color.lerp(primary, Colors.black, dark ? .3 : .2)!], begin: Alignment.topLeft, end: Alignment.bottomRight);
+
+  List<BoxShadow> get ctaShadow => [
+    BoxShadow(
+      color: primary.withValues(alpha: dark ? 0.2 : 0.32),
+      blurRadius: 20,
+      offset: const Offset(0, 8),
+      spreadRadius: -4,
+    ),
+  ];
+
+  @override
+  bool operator ==(Object other) => other is AccentColors && other.ink == ink && other.glow == glow && other.dark == dark;
+
+  @override
+  int get hashCode => Object.hash(ink, glow, dark);
 }

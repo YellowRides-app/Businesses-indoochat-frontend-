@@ -8,6 +8,7 @@ import 'package:record/record.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../state/appearance.dart';
+import '../../core/theme/accent_scope.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
@@ -188,7 +189,7 @@ class _VoiceNotePlayerState extends State<VoiceNotePlayer> {
   Widget build(BuildContext context) {
     final total = widget.message.durationSec.clamp(1, 3600);
     final progress = (_pos.inMilliseconds / (total * 1000)).clamp(0.0, 1.0);
-    final fg = widget.mine ? Colors.white : AppColors.primary;
+    final fg = widget.mine ? Colors.white : AccentScope.of(context).primary;
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 6, 8, 0),
       child: Row(

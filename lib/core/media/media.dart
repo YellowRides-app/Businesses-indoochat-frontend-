@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/accent_scope.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../widgets/widgets.dart';
@@ -111,8 +112,8 @@ class PhotoOrIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = AppColors.soft(this.bg ?? AppColors.primaryTint);
-    final fg = this.fg ?? AppColors.primary;
+    final bg = AppColors.soft(this.bg ?? AccentScope.of(context).tint);
+    final fg = this.fg ?? AccentScope.of(context).primary;
     final shape = radius == null ? BoxShape.circle : BoxShape.rectangle;
     final br = radius == null ? null : BorderRadius.circular(radius!);
     return Container(

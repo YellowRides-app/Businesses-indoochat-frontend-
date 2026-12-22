@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/theme/accent_scope.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
@@ -21,13 +22,15 @@ enum MessageAction { reply, copy, forward, star, delete }
 /// Long-press menu: reaction bar on top, the message itself, then actions.
 /// Reactions are applied here; the chosen action is returned to the chat.
 Future<MessageAction?> showMessageActions(BuildContext context, {required Message message, required Widget preview}) {
+  // showGeneralDialog does not carry the chat's accent over by itself.
+  final themes = InheritedTheme.capture(from: context, to: Navigator.of(context, rootNavigator: true).context);
   return showGeneralDialog<MessageAction>(
     context: context,
     barrierDismissible: true,
     barrierLabel: 'Close message menu',
     barrierColor: Colors.black.withValues(alpha: 0.45),
     transitionDuration: const Duration(milliseconds: 160),
-    pageBuilder: (ctx, _, _) => _ActionsOverlay(message: message, preview: preview),
+    pageBuilder: (ctx, _, _) => themes.wrap(_ActionsOverlay(message: message, preview: preview)),
     transitionBuilder: (_, anim, _, child) => FadeTransition(
       opacity: anim,
       child: ScaleTransition(
@@ -169,7 +172,7 @@ class _EmojiBtn extends StatelessWidget {
         width: 40,
         height: 40,
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: selected ? AppColors.primaryTint : Colors.transparent, shape: BoxShape.circle),
+        decoration: BoxDecoration(color: selected ? AccentScope.of(context).tint : Colors.transparent, shape: BoxShape.circle),
         child: Text(emoji, style: const TextStyle(fontSize: 24)),
       ),
     ),
@@ -232,7 +235,7 @@ Future<String?> _pickMoreEmoji(BuildContext context, String? current) {
                     onTap: () => Navigator.pop(ctx, e),
                     child: Container(
                       alignment: Alignment.center,
-                      decoration: BoxDecoration(color: e == current ? AppColors.primaryTint : Colors.transparent, borderRadius: BorderRadius.circular(12)),
+                      decoration: BoxDecoration(color: e == current ? AccentScope.of(ctx).tint : Colors.transparent, borderRadius: BorderRadius.circular(12)),
                       child: Text(e, style: const TextStyle(fontSize: 28)),
                     ),
                   ),
@@ -316,8 +319,8 @@ void _showWhoReacted(BuildContext context, Message m) {
             if (m.myReaction != null)
               ListTile(
                 leading: CircleAvatar(
-                  backgroundColor: AppColors.primaryTint,
-                  child: Icon(Icons.storefront_rounded, color: AppColors.primary),
+                  backgroundColor: AccentScope.of(ctx).tint,
+                  child: Icon(Icons.storefront_rounded, color: AccentScope.of(ctx).primary),
                 ),
                 title: const Text('You'),
                 subtitle: const Text('Tap to remove'),
@@ -358,12 +361,12 @@ class ReplyQuote extends StatelessWidget {
     decoration: BoxDecoration(
       color: mine ? Colors.white.withValues(alpha: 0.16) : AppColors.input,
       borderRadius: BorderRadius.circular(10),
-      border: Border(left: BorderSide(color: mine ? Colors.white : AppColors.primary, width: 3)),
+      border: Border(left: BorderSide(color: mine ? Colors.white : AccentScope.of(context).primary, width: 3)),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(name, style: AppText.labelSm.copyWith(color: mine ? Colors.white : AppColors.primary)),
+        Text(name, style: AppText.labelSm.copyWith(color: mine ? Colors.white : AccentScope.of(context).primary)),
         const SizedBox(height: 2),
         Text(
           text,
@@ -392,7 +395,7 @@ class ReplyBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.input,
         borderRadius: BorderRadius.circular(12),
-        border: Border(left: BorderSide(color: AppColors.primary, width: 3)),
+        border: Border(left: BorderSide(color: AccentScope.of(context).primary, width: 3)),
       ),
       child: Row(
         children: [
@@ -400,7 +403,7 @@ class ReplyBar extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Replying to $name', style: AppText.labelSm.copyWith(color: AppColors.primary)),
+                Text('Replying to $name', style: AppText.labelSm.copyWith(color: AccentScope.of(context).primary)),
                 const SizedBox(height: 2),
                 Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.sub),
               ],
@@ -445,13 +448,13 @@ Future<String?> pickForwardTarget(BuildContext context, String fromConvId) {
                     ListTile(
                       leading: c.isGroup
                           ? CircleAvatar(
-                              backgroundColor: AppColors.primaryTint,
-                              child: Icon(Icons.groups_rounded, color: AppColors.primary),
+                              backgroundColor: AccentScope.of(ctx).tint,
+                              child: Icon(Icons.groups_rounded, color: AccentScope.of(ctx).primary),
                             )
                           : Avatar(initials: c.customer.initials, size: 40),
                       title: Text(c.customer.name),
                       subtitle: Text(c.isGroup ? '${c.memberCount} members' : c.customer.phone, style: AppText.sub),
-                      trailing: Icon(Icons.send_rounded, color: AppColors.primary, size: 20),
+                      trailing: Icon(Icons.send_rounded, color: AccentScope.of(ctx).primary, size: 20),
                       onTap: () => Navigator.pop(ctx, c.id),
                     ),
                 ],

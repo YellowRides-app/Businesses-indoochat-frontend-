@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/accent_scope.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
@@ -151,9 +152,9 @@ class PrimaryButton extends StatelessWidget {
       child: Container(
         height: 52,
         decoration: BoxDecoration(
-          gradient: destructive ? LinearGradient(colors: [AppColors.destructive, Color(0xFFC62828)]) : AppColors.ctaGradient,
+          gradient: destructive ? LinearGradient(colors: [AppColors.destructive, Color(0xFFC62828)]) : AccentScope.of(context).ctaGradient,
           borderRadius: BorderRadius.circular(24),
-          boxShadow: enabled ? AppColors.ctaShadow : null,
+          boxShadow: enabled ? AccentScope.of(context).ctaShadow : null,
         ),
         child: Material(
           color: Colors.transparent,
@@ -209,7 +210,7 @@ class OutlineBtn extends StatelessWidget {
   final Color? color;
   @override
   Widget build(BuildContext context) {
-    final color = this.color ?? AppColors.primary;
+    final color = this.color ?? AccentScope.of(context).primary;
     return Material(
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
@@ -256,14 +257,14 @@ class Avatar extends StatelessWidget {
             width: size,
             height: size,
             decoration: BoxDecoration(
-              color: bg ?? (highlighted ? AppColors.primaryTint : AppColors.input),
+              color: bg ?? (highlighted ? AccentScope.of(context).tint : AppColors.input),
               shape: BoxShape.circle,
               border: Border.all(color: AppColors.border),
             ),
             alignment: Alignment.center,
             child: Text(
               initials,
-              style: AppText.labelLg.copyWith(fontSize: size * 0.34, color: fg ?? (highlighted ? AppColors.primaryDeep : AppColors.ink)),
+              style: AppText.labelLg.copyWith(fontSize: size * 0.34, color: fg ?? (highlighted ? AccentScope.of(context).deep : AppColors.ink)),
             ),
           ),
           if (online)
@@ -337,8 +338,8 @@ class FilterPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? AppColors.primaryTint : AppColors.input,
-      shape: StadiumBorder(side: BorderSide(color: selected ? AppColors.primaryTint : AppColors.border)),
+      color: selected ? AccentScope.of(context).tint : AppColors.input,
+      shape: StadiumBorder(side: BorderSide(color: selected ? AccentScope.of(context).tint : AppColors.border)),
       child: InkWell(
         customBorder: const StadiumBorder(),
         onTap: onTap,
@@ -358,7 +359,7 @@ class FilterPill extends StatelessWidget {
               Text(
                 label,
                 style: AppText.labelMd.copyWith(
-                  color: selected ? AppColors.primaryDeep : AppColors.ink2,
+                  color: selected ? AccentScope.of(context).deep : AppColors.ink2,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                 ),
               ),
@@ -397,7 +398,7 @@ class SearchField extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(28),
-          borderSide: BorderSide(color: AppColors.primary, width: 1.5),
+          borderSide: BorderSide(color: AccentScope.of(context).primary, width: 1.5),
         ),
       ),
     );

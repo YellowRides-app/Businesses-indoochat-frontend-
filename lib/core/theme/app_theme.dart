@@ -7,16 +7,18 @@ class AppTheme {
   AppTheme._();
 
   /// Theme for the active palette (light or dark, see [AppColors.dark]).
-  static ThemeData current() {
+  /// [primary] replaces the app accent (one chat's own theme).
+  static ThemeData current({Color? primary}) {
+    final accent = primary ?? AppColors.primary;
     final family = GoogleFonts.plusJakartaSans().fontFamily;
     final base = ThemeData(
       useMaterial3: true,
       fontFamily: family,
       brightness: AppColors.dark ? Brightness.dark : Brightness.light,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColors.primary,
+        seedColor: accent,
         brightness: AppColors.dark ? Brightness.dark : Brightness.light,
-        primary: AppColors.primary,
+        primary: accent,
         onPrimary: Colors.white,
         surface: AppColors.surface,
         onSurface: AppColors.ink,
@@ -30,6 +32,7 @@ class AppTheme {
 
     return base.copyWith(
       textTheme: text,
+      textSelectionTheme: TextSelectionThemeData(cursorColor: accent, selectionColor: accent.withValues(alpha: 0.35), selectionHandleColor: accent),
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
@@ -62,7 +65,7 @@ class AppTheme {
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: AppColors.primary, width: 1.5),
+          borderSide: BorderSide(color: accent, width: 1.5),
         ),
       ),
     );

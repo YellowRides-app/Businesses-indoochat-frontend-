@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/theme/accent_scope.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
@@ -48,7 +49,7 @@ class _TranslationSheet extends StatelessWidget {
                 Text('Mode: ${s.translationModeLabel} · ', style: AppText.sub),
                 GestureDetector(
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TranslationModesScreen())),
-                  child: Text('Change', style: AppText.labelMd.copyWith(color: AppColors.primary)),
+                  child: Text('Change', style: AppText.labelMd.copyWith(color: AccentScope.of(context).primary)),
                 ),
               ],
             ),
@@ -189,7 +190,7 @@ class _TargetPickerState extends State<_TargetPicker> {
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 4),
                 title: Text(l.$1, style: AppText.bodyLg.copyWith(fontWeight: l.$2 == _sel ? FontWeight.w700 : FontWeight.w500)),
-                trailing: l.$2 == _sel ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
+                trailing: l.$2 == _sel ? Icon(Icons.check_rounded, color: AccentScope.of(context).primary) : null,
                 onTap: () => setState(() => _sel = l.$2),
               ),
             const SizedBox(height: 8),

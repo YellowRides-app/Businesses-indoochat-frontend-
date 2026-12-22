@@ -212,6 +212,12 @@ class Appearance extends ChangeNotifier {
   /// Colour of your sent bubbles in a chat.
   Color bubbleFor(String? conversationId) => bubbleOf(lookFor(conversationId));
 
+  /// Accent of a chat's buttons and links: its own collection, or the app's.
+  AccentColors accentFor(String? conversationId) {
+    final c = collectionOf(lookFor(conversationId));
+    return AccentColors(c.ink, c.glow);
+  }
+
   /// The collection a look uses: its own, or the app's.
   ThemeCollection collectionOf(ChatLook look) => look.collection == null ? currentCollection : collections[look.collection!];
 

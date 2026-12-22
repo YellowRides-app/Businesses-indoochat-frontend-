@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/theme/accent_scope.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
@@ -21,15 +22,29 @@ import 'chat_media.dart';
 import 'message_actions.dart';
 import '../../core/media/media.dart';
 
-class ChatScreen extends StatefulWidget {
+/// A chat. When it has its own theme collection, its buttons, links and sheets use that accent.
+class ChatScreen extends StatelessWidget {
   const ChatScreen({super.key, required this.conversationId});
   final String conversationId;
 
   @override
-  State<ChatScreen> createState() => _ChatScreenState();
+  Widget build(BuildContext context) {
+    return AccentScope.themed(
+      colors: context.watch<Appearance>().accentFor(conversationId),
+      child: _ChatView(conversationId: conversationId),
+    );
+  }
 }
 
-class _ChatScreenState extends State<ChatScreen> {
+class _ChatView extends StatefulWidget {
+  const _ChatView({required this.conversationId});
+  final String conversationId;
+
+  @override
+  State<_ChatView> createState() => _ChatViewState();
+}
+
+class _ChatViewState extends State<_ChatView> {
   final _input = TextEditingController();
   final _scroll = ScrollController();
   final Set<String> _showOriginal = {};
@@ -178,7 +193,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       leading: PhotoOrIcon(path: p.imagePath, icon: p.icon, bg: p.tint, size: 46, radius: 12),
                       title: Text(p.name, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
                       subtitle: Text('${formatInr(p.price)} · ${p.inStock ? 'In Stock (${p.stock})' : 'Out of Stock'}', style: AppText.labelXs),
-                      trailing: Icon(Icons.send_rounded, color: AppColors.primary),
+                      trailing: Icon(Icons.send_rounded, color: AccentScope.of(ctx).primary),
                       onTap: () {
                         Navigator.pop(ctx);
                         s.sendProduct(widget.conversationId, p);
@@ -197,7 +212,7 @@ class _ChatScreenState extends State<ChatScreen> {
   void _attachSheet() {
     final options = <_AttachOption>[
       _AttachOption(icon: Icons.description_rounded, label: 'Document', color: AppColors.vivid(const Color(0xFF5E35B1)), onTap: () => _then(_pickDocument)),
-      _AttachOption(icon: Icons.storefront_rounded, label: 'Catalog', color: AppColors.primary, onTap: () => _then(_pickProduct)),
+      _AttachOption(icon: Icons.storefront_rounded, label: 'Catalog', color: AccentScope.of(context).primary, onTap: () => _then(_pickProduct)),
       _AttachOption(icon: Icons.bolt_rounded, label: 'Quick Replies', color: AppColors.vivid(const Color(0xFFEF6C00)), onTap: () => _then(_pickQuickReply)),
       _AttachOption(icon: Icons.location_on_rounded, label: 'Location', color: AppColors.vivid(const Color(0xFF2E7D32)), onTap: () => _then(_shareLocation)),
       _AttachOption(icon: Icons.person_rounded, label: 'Contact', color: AppColors.vivid(const Color(0xFF0277BD)), onTap: () => _then(_shareContact)),
@@ -263,12 +278,12 @@ class _ChatScreenState extends State<ChatScreen> {
           leading: Container(
             width: 44,
             height: 44,
-            decoration: BoxDecoration(color: AppColors.primaryTint, borderRadius: BorderRadius.circular(12)),
-            child: Icon(Icons.folder_open_rounded, color: AppColors.primary),
+            decoration: BoxDecoration(color: AccentScope.of(ctx).tint, borderRadius: BorderRadius.circular(12)),
+            child: Icon(Icons.folder_open_rounded, color: AccentScope.of(ctx).primary),
           ),
           title: Text(
             'Browse files on this phone',
-            style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600, color: AppColors.primary),
+            style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600, color: AccentScope.of(ctx).primary),
           ),
           subtitle: Text('PDF, Word, Excel, images…', style: AppText.labelXs),
           onTap: () async {
@@ -299,7 +314,7 @@ class _ChatScreenState extends State<ChatScreen> {
         for (final r in s.quickReplies)
           ListTile(
             leading: Icon(Icons.bolt_rounded, color: AppColors.vivid(const Color(0xFFEF6C00))),
-            title: Text('/${r.shortcut}', style: AppText.mono),
+            title: Text('/${r.shortcut}', style: AppText.mono.copyWith(color: AccentScope.of(ctx).primary)),
             subtitle: Text(r.text, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.labelXs),
             onTap: () {
               Navigator.pop(ctx);
@@ -308,7 +323,7 @@ class _ChatScreenState extends State<ChatScreen> {
           ),
         ListTile(
           leading: Icon(Icons.settings_rounded, color: AppColors.ink3),
-          title: Text('Manage quick replies', style: AppText.labelMd.copyWith(color: AppColors.primary)),
+          title: Text('Manage quick replies', style: AppText.labelMd.copyWith(color: AccentScope.of(ctx).primary)),
           onTap: () {
             Navigator.pop(ctx);
             Navigator.push(context, MaterialPageRoute(builder: (_) => const QuickRepliesScreen()));
@@ -408,7 +423,7 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
             title: Text(e.title, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
             subtitle: Text([e.when, if (e.place != null) e.place!].join(' · '), style: AppText.labelXs),
-            trailing: Icon(Icons.send_rounded, color: AppColors.primary),
+            trailing: Icon(Icons.send_rounded, color: AccentScope.of(ctx).primary),
             onTap: () {
               Navigator.pop(ctx);
               _sendAndScroll(s.eventInviteText(e));
@@ -460,7 +475,7 @@ class _ChatScreenState extends State<ChatScreen> {
             ListTile(
               leading: const Icon(Icons.wallpaper_rounded),
               title: const Text('Chat theme'),
-              subtitle: Text('Wallpaper, bubble style, dimming', style: AppText.labelXs),
+              subtitle: Text('Theme, wallpaper, bubble style', style: AppText.labelXs),
               onTap: () {
                 Navigator.pop(ctx);
                 Navigator.push(
@@ -740,12 +755,12 @@ class _Ticks extends StatelessWidget {
   final bool light;
   @override
   Widget build(BuildContext context) {
-    final color = light ? Colors.white70 : AppColors.primary;
+    final color = light ? Colors.white70 : AccentScope.of(context).primary;
     return switch (status) {
       MessageStatus.sending => Icon(Icons.schedule_rounded, size: 14, color: color),
       MessageStatus.sent => Icon(Icons.done_rounded, size: 15, color: color),
       MessageStatus.delivered => Icon(Icons.done_all_rounded, size: 15, color: color),
-      MessageStatus.read => Icon(Icons.done_all_rounded, size: 15, color: light ? const Color(0xFFA9F0FF) : AppColors.primary),
+      MessageStatus.read => Icon(Icons.done_all_rounded, size: 15, color: light ? const Color(0xFFA9F0FF) : AccentScope.of(context).primary),
     };
   }
 }
@@ -811,7 +826,7 @@ class _ProductBubble extends StatelessWidget {
                         children: [
                           Text(
                             formatInr(p.price),
-                            style: AppText.titleLg.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800),
+                            style: AppText.titleLg.copyWith(color: AccentScope.of(context).primary, fontWeight: FontWeight.w800),
                           ),
                           if (p.mrp != null) ...[
                             const SizedBox(width: 6),
@@ -836,7 +851,7 @@ class _ProductBubble extends StatelessWidget {
                           onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => CatalogScreen(sendToConversationId: conversationId))),
                           child: Text(
                             'View Catalog',
-                            style: AppText.labelMd.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
+                            style: AppText.labelMd.copyWith(color: AccentScope.of(context).primary, fontWeight: FontWeight.w700),
                           ),
                         ),
                       ),
@@ -846,7 +861,7 @@ class _ProductBubble extends StatelessWidget {
                           onPressed: () => _createOrder(context, p),
                           child: Text(
                             'Create Order',
-                            style: AppText.labelMd.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
+                            style: AppText.labelMd.copyWith(color: AccentScope.of(context).primary, fontWeight: FontWeight.w700),
                           ),
                         ),
                       ),
@@ -953,14 +968,14 @@ class _QuickReplyPanel extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
             child: Row(
               children: [
-                Icon(Icons.bolt_rounded, size: 17, color: AppColors.primary),
+                Icon(Icons.bolt_rounded, size: 17, color: AccentScope.of(context).primary),
                 const SizedBox(width: 6),
                 Expanded(child: SmallCaps('Quick replies matching ${query.toUpperCase()}', color: AppColors.ink2)),
                 TextButton(
                   onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const QuickRepliesScreen())),
                   child: Text(
                     'Manage',
-                    style: AppText.labelMd.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
+                    style: AppText.labelMd.copyWith(color: AccentScope.of(context).primary, fontWeight: FontWeight.w700),
                   ),
                 ),
               ],
@@ -988,7 +1003,7 @@ class _QuickReplyPanel extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('/${r.shortcut}', style: AppText.mono),
+                          Text('/${r.shortcut}', style: AppText.mono.copyWith(color: AccentScope.of(context).primary)),
                           const SizedBox(height: 2),
                           Text(
                             r.text,
@@ -1123,7 +1138,7 @@ class _ComposerState extends State<_Composer> {
                             padding: const EdgeInsets.only(left: 14, right: 6),
                             child: Text(
                               '/',
-                              style: AppText.titleLg.copyWith(color: AppColors.primary, fontStyle: FontStyle.italic),
+                              style: AppText.titleLg.copyWith(color: AccentScope.of(context).primary, fontStyle: FontStyle.italic),
                             ),
                           )
                         : null,
@@ -1139,14 +1154,14 @@ class _ComposerState extends State<_Composer> {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(26),
-                      borderSide: BorderSide(color: AppColors.primary, width: 1.4),
+                      borderSide: BorderSide(color: AccentScope.of(context).primary, width: 1.4),
                     ),
                   ),
                 ),
               ),
             const SizedBox(width: 8),
             if (hasText)
-              CircleIconBtn(icon: Icons.send_rounded, bg: AppColors.primary, fg: Colors.white, size: 46, tooltip: 'Send', onTap: onSend)
+              CircleIconBtn(icon: Icons.send_rounded, bg: AccentScope.of(context).primary, fg: Colors.white, size: 46, tooltip: 'Send', onTap: onSend)
             else
               // No tooltip here: a Tooltip would swallow the long-press.
               Semantics(
@@ -1157,7 +1172,7 @@ class _ComposerState extends State<_Composer> {
                   onLongPressEnd: (_) => _stopRecording(),
                   child: CircleIconBtn(
                     icon: Icons.mic_rounded,
-                    bg: _recording ? AppColors.destructive : AppColors.primary,
+                    bg: _recording ? AppColors.destructive : AccentScope.of(context).primary,
                     fg: Colors.white,
                     size: 46,
                     onTap: () => showToast(context, 'Hold the mic to record a voice note', icon: Icons.mic_rounded),
