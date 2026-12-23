@@ -4,16 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import 'core/layout/adaptive.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'data/mock/mock_backend.dart';
 import 'features/calls/call_plan.dart';
-import 'features/onboarding/phone_login_screen.dart';
+import 'features/splash/splash_screen.dart';
 import 'state/app_state.dart';
 import 'state/appearance.dart';
-
-/// Lets app-wide overlays (the call reminder banner) open screens.
-final appNavigatorKey = GlobalKey<NavigatorState>();
 
 class IndooChatBusinessApp extends StatefulWidget {
   const IndooChatBusinessApp({super.key});
@@ -95,10 +93,13 @@ class _IndooChatBusinessAppState extends State<IndooChatBusinessApp> with Widget
         theme: AppTheme.current(),
         scrollBehavior: const _AnyPointerScrollBehavior(),
         navigatorKey: appNavigatorKey,
-        builder: (context, child) => _KeyboardDismisser(
-          child: CallReminderHost(navigatorKey: appNavigatorKey, child: child!),
+        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: systemBarStyle(),
+          child: _KeyboardDismisser(
+            child: CallReminderHost(navigatorKey: appNavigatorKey, child: child!),
+          ),
         ),
-        home: const PhoneLoginScreen(),
+        home: const SplashScreen(),
       ),
     );
   }
@@ -141,15 +142,15 @@ class _KeyboardDismisser extends StatelessWidget {
 }
 
 /// Status bar and navigation bar colours for the active light/dark palette.
-void applySystemBars() {
+void applySystemBars() => SystemChrome.setSystemUIOverlayStyle(systemBarStyle());
+
+SystemUiOverlayStyle systemBarStyle() {
   final dark = AppColors.dark;
-  SystemChrome.setSystemUIOverlayStyle(
-    SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
-      statusBarBrightness: dark ? Brightness.dark : Brightness.light,
-      systemNavigationBarColor: AppColors.surface,
-      systemNavigationBarIconBrightness: dark ? Brightness.light : Brightness.dark,
-    ),
+  return SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+    statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+    systemNavigationBarColor: AppColors.surface,
+    systemNavigationBarIconBrightness: dark ? Brightness.light : Brightness.dark,
   );
 }

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launch screen logo, Android 11 and older. Same geometry as lib/core/widgets/brand_logo.dart. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <path android:pathData="M25.2,0.0 h69.6 a25.2,25.2 0 0,1 25.2,25.2 v69.6 a25.2,25.2 0 0,1 -25.2,25.2 h-69.6 a25.2,25.2 0 0,1 -25.2,-25.2 v-69.6 a25.2,25.2 0 0,1 25.2,-25.2 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0.0" android:startY="0.0" android:endX="120.0" android:endY="120.0">
+                <item android:offset="0" android:color="#0B6E69" />
+                <item android:offset="0.45" android:color="#134E4A" />
+                <item android:offset="1" android:color="#073B4C" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M92.419,50.089 A33.900,33.900 0 0,1 43.669,89.707 L26.640,93.900 L31.003,77.561 A33.900,33.900 0 0,1 71.428,28.084"
+        android:strokeWidth="9.060"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M78.192,36.000 a6.960,6.960 0 1,0 13.920,0 a6.960,6.960 0 1,0 -13.920,0 Z"
+        android:fillColor="#F4A62A" />
+</vector>

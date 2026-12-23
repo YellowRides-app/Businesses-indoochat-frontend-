@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
@@ -14,19 +15,14 @@ void callNow(BuildContext context, ScheduledCall call) {
   final convId = s.conversationIdFor(call.customer);
   if (convId == null) return;
   s.startScheduledCall(call);
-  Navigator.of(context).push(
-    MaterialPageRoute(
-      builder: (_) => ActiveCallScreen(conversationId: convId, video: call.video),
-    ),
-  );
+  openFullScreen(context, ActiveCallScreen(conversationId: convId, video: call.video));
 }
 
 /// Calls tab button: the plan of scheduled calls — next hour first.
 Future<void> showCallPlan(BuildContext context) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
+    scroll: false,
     backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
     builder: (_) => const _CallPlanSheet(),
@@ -70,7 +66,7 @@ class _CallPlanSheet extends StatelessWidget {
           ),
           Flexible(
             child: calls.isEmpty
-                ? Padding(
+                ? SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(24, 28, 24, 28),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -103,11 +99,7 @@ class _CallPlanSheet extends StatelessWidget {
                   ),
           ),
           BottomCta(
-            child: PrimaryButton(
-              label: 'Schedule a call',
-              icon: Icons.add_call,
-              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ScheduleCallScreen())),
-            ),
+            child: PrimaryButton(label: 'Schedule a call', icon: Icons.add_call, onPressed: () => openPage(context, const ScheduleCallScreen())),
           ),
         ],
       ),
@@ -209,7 +201,7 @@ class _PlannedCallRow extends StatelessWidget {
             color: AppColors.surface,
             onSelected: (v) async {
               if (v == 'reschedule') {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => ScheduleCallScreen(existing: call)));
+                openPage(context, ScheduleCallScreen(existing: call));
               } else if (v == 'cancel') {
                 final ok = await showDialog<bool>(
                   context: context,
@@ -326,9 +318,10 @@ class _ScheduleCallScreenState extends State<ScheduleCallScreen> {
     if (c == null) return showToast(context, 'Pick a customer first', icon: Icons.info_outline_rounded);
     final convId = s.conversationIdFor(c)!;
     if (widget.existing != null) s.startScheduledCall(widget.existing!);
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
+    // The call covers the whole window, whichever pane this page is in.
+    Navigator.pop(context);
+    appNavigatorKey.currentState!.push(
+      MaterialPageRoute<void>(
         builder: (_) => ActiveCallScreen(conversationId: convId, video: _video),
       ),
     );
@@ -344,12 +337,10 @@ class _ScheduleCallScreenState extends State<ScheduleCallScreen> {
       ..video = _video
       ..note = _note.text.trim();
     final nav = Navigator.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     await s.scheduleCall(call, notifyCustomer: _notify);
+    if (!mounted) return;
+    showToast(context, 'Call with ${c.name} scheduled · ${call.when}');
     nav.pop();
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('Call with ${c.name} scheduled · ${call.when}')));
   }
 
   @override
@@ -362,104 +353,106 @@ class _ScheduleCallScreenState extends State<ScheduleCallScreen> {
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppBar(title: Text(editing ? 'Reschedule Call' : 'Schedule Call')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        children: [
-          _label('CUSTOMER'),
-          SectionCard(
-            child: Column(
-              children: [
-                for (var i = 0; i < customers.length; i++)
-                  InkWell(
-                    onTap: editing ? null : () => setState(() => _customerId = customers[i].id),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        border: i < customers.length - 1 ? Border(bottom: BorderSide(color: AppColors.border)) : null,
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                      child: Row(
-                        children: [
-                          Avatar(initials: customers[i].initials, size: 40),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(customers[i].name, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w700)),
-                                Text(customers[i].phone, style: AppText.labelXs),
-                              ],
+      body: PageWidth(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: [
+            _label('CUSTOMER'),
+            SectionCard(
+              child: Column(
+                children: [
+                  for (var i = 0; i < customers.length; i++)
+                    InkWell(
+                      onTap: editing ? null : () => setState(() => _customerId = customers[i].id),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          border: i < customers.length - 1 ? Border(bottom: BorderSide(color: AppColors.border)) : null,
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        child: Row(
+                          children: [
+                            Avatar(initials: customers[i].initials, size: 40),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(customers[i].name, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w700)),
+                                  Text(customers[i].phone, style: AppText.labelXs),
+                                ],
+                              ),
                             ),
-                          ),
-                          Icon(
-                            _customerId == customers[i].id ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-                            color: _customerId == customers[i].id ? AppColors.primary : AppColors.ink3,
-                          ),
-                        ],
+                            Icon(
+                              _customerId == customers[i].id ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                              color: _customerId == customers[i].id ? AppColors.primary : AppColors.ink3,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
+                ],
+              ),
+            ),
+            _label('CALL TYPE'),
+            Row(
+              children: [
+                _chip('Voice', Icons.call_outlined, !_video, () => setState(() => _video = false)),
+                const SizedBox(width: 8),
+                _chip('Video', Icons.videocam_outlined, _video, () => setState(() => _video = true)),
+              ],
+            ),
+            _label('WHEN'),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final e in _quickTimes.entries)
+                  _chip(
+                    e.key,
+                    null,
+                    _quick == e.key,
+                    () => setState(() {
+                      _quick = e.key;
+                      _at = e.value();
+                    }),
                   ),
               ],
             ),
-          ),
-          _label('CALL TYPE'),
-          Row(
-            children: [
-              _chip('Voice', Icons.call_outlined, !_video, () => setState(() => _video = false)),
-              const SizedBox(width: 8),
-              _chip('Video', Icons.videocam_outlined, _video, () => setState(() => _video = true)),
-            ],
-          ),
-          _label('WHEN'),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final e in _quickTimes.entries)
-                _chip(
-                  e.key,
-                  null,
-                  _quick == e.key,
-                  () => setState(() {
-                    _quick = e.key;
-                    _at = e.value();
-                  }),
-                ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          SectionCard(
-            child: Column(
+            const SizedBox(height: 10),
+            SectionCard(
+              child: Column(
+                children: [
+                  _pickRow(Icons.calendar_month_rounded, 'Date', formatEventDay(_at), _pickDate),
+                  Divider(height: 1, color: AppColors.border),
+                  _pickRow(Icons.schedule_rounded, 'Time', formatClock(_at), _pickTime),
+                ],
+              ),
+            ),
+            _label('NOTE (OPTIONAL)'),
+            ScrollSafeField(
+              child: TextField(
+                controller: _note,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(hintText: 'e.g. Confirm size and delivery date'),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Row(
               children: [
-                _pickRow(Icons.calendar_month_rounded, 'Date', formatEventDay(_at), _pickDate),
-                Divider(height: 1, color: AppColors.border),
-                _pickRow(Icons.schedule_rounded, 'Time', formatClock(_at), _pickTime),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Tell customer in chat', style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w700)),
+                      Text(chosen == null ? 'They get the call time as a message' : '${chosen.name} gets the call time as a message', style: AppText.labelXs),
+                    ],
+                  ),
+                ),
+                Switch(value: _notify, onChanged: (v) => setState(() => _notify = v)),
               ],
             ),
-          ),
-          _label('NOTE (OPTIONAL)'),
-          ScrollSafeField(
-            child: TextField(
-              controller: _note,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(hintText: 'e.g. Confirm size and delivery date'),
-            ),
-          ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Tell customer in chat', style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w700)),
-                    Text(chosen == null ? 'They get the call time as a message' : '${chosen.name} gets the call time as a message', style: AppText.labelXs),
-                  ],
-                ),
-              ),
-              Switch(value: _notify, onChanged: (v) => setState(() => _notify = v)),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
       bottomNavigationBar: BottomCta(
         child: Row(
@@ -550,65 +543,75 @@ class CallReminderHost extends StatelessWidget {
             top: 0,
             child: SafeArea(
               bottom: false,
-              child: Material(
-                color: AppColors.callBg,
-                elevation: 8,
-                borderRadius: BorderRadius.circular(20),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
+              child: Align(
+                heightFactor: 1,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: Material(
+                    color: AppColors.callBg,
+                    elevation: 8,
+                    borderRadius: BorderRadius.circular(20),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Avatar(initials: call.customer.initials, size: 42),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Scheduled ${call.video ? 'video' : 'voice'} call · now',
-                                  style: AppText.labelXs.copyWith(color: AppColors.callTimer, fontWeight: FontWeight.w700),
+                          Row(
+                            children: [
+                              Avatar(initials: call.customer.initials, size: 42),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Scheduled ${call.video ? 'video' : 'voice'} call · now',
+                                      style: AppText.labelXs.copyWith(color: AppColors.callTimer, fontWeight: FontWeight.w700),
+                                    ),
+                                    Text(call.customer.name, style: AppText.titleLg.copyWith(color: Colors.white)),
+                                    if (call.note.isNotEmpty)
+                                      Text(
+                                        call.note,
+                                        style: AppText.labelXs.copyWith(color: Colors.white70),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                  ],
                                 ),
-                                Text(call.customer.name, style: AppText.titleLg.copyWith(color: Colors.white)),
-                                if (call.note.isNotEmpty)
-                                  Text(
-                                    call.note,
-                                    style: AppText.labelXs.copyWith(color: Colors.white70),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: TextButton(
+                                  style: TextButton.styleFrom(foregroundColor: Colors.white, backgroundColor: AppColors.callDock, shape: const StadiumBorder()),
+                                  onPressed: s.snoozeDueCall,
+                                  child: const Text('Later · 5 min'),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: TextButton.icon(
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: Colors.white,
+                                    backgroundColor: AppColors.onlineText,
+                                    shape: const StadiumBorder(),
                                   ),
-                              ],
-                            ),
+                                  onPressed: () {
+                                    final ctx = navigatorKey.currentContext;
+                                    if (ctx != null) callNow(ctx, call);
+                                  },
+                                  icon: Icon(call.video ? Icons.videocam_rounded : Icons.call_rounded, size: 18),
+                                  label: const Text('Call now'),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextButton(
-                              style: TextButton.styleFrom(foregroundColor: Colors.white, backgroundColor: AppColors.callDock, shape: const StadiumBorder()),
-                              onPressed: s.snoozeDueCall,
-                              child: const Text('Later · 5 min'),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: TextButton.icon(
-                              style: TextButton.styleFrom(foregroundColor: Colors.white, backgroundColor: AppColors.onlineText, shape: const StadiumBorder()),
-                              onPressed: () {
-                                final ctx = navigatorKey.currentContext;
-                                if (ctx != null) callNow(ctx, call);
-                              },
-                              icon: Icon(call.video ? Icons.videocam_rounded : Icons.call_rounded, size: 18),
-                              label: const Text('Call now'),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),

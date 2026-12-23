@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
@@ -6,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/layout/adaptive.dart';
 import '../../core/theme/accent_scope.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -174,9 +176,9 @@ class _ChatViewState extends State<_ChatView> {
 
   void _pickProduct() {
     final s = context.read<AppState>();
-    showModalBottomSheet<void>(
+    showAppSheet<void>(
       context: context,
-      isScrollControlled: true,
+      scroll: false,
       builder: (ctx) => DraggableScrollableSheet(
         expand: false,
         initialChildSize: 0.6,
@@ -219,9 +221,8 @@ class _ChatViewState extends State<_ChatView> {
       _AttachOption(icon: Icons.poll_rounded, label: 'Poll', color: AppColors.vivid(const Color(0xFF00897B)), onTap: () => _then(_createPoll)),
       _AttachOption(icon: Icons.event_rounded, label: 'Event', color: AppColors.vivid(const Color(0xFFD81B60)), onTap: () => _then(_pickEvent)),
     ];
-    showModalBottomSheet<void>(
+    showAppSheet<void>(
       context: context,
-      isScrollControlled: true,
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
@@ -248,9 +249,9 @@ class _ChatViewState extends State<_ChatView> {
   }
 
   Future<T?> _listSheet<T>(String title, List<Widget> Function(BuildContext ctx) items) {
-    return showModalBottomSheet<T>(
+    return showAppSheet<T>(
       context: context,
-      isScrollControlled: true,
+      scroll: false,
       builder: (ctx) => SafeArea(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.6),
@@ -326,7 +327,7 @@ class _ChatViewState extends State<_ChatView> {
           title: Text('Manage quick replies', style: AppText.labelMd.copyWith(color: AccentScope.of(ctx).primary)),
           onTap: () {
             Navigator.pop(ctx);
-            Navigator.push(context, MaterialPageRoute(builder: (_) => const QuickRepliesScreen()));
+            openPage(context, const QuickRepliesScreen());
           },
         ),
       ],
@@ -348,9 +349,8 @@ class _ChatViewState extends State<_ChatView> {
   Future<void> _createPoll() async {
     final q = TextEditingController();
     final opts = [TextEditingController(), TextEditingController()];
-    final ok = await showModalBottomSheet<bool>(
+    final ok = await showAppSheet<bool>(
       context: context,
-      isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) => Padding(
           padding: EdgeInsets.fromLTRB(20, 0, 20, 16 + MediaQuery.of(ctx).viewInsets.bottom),
@@ -434,7 +434,7 @@ class _ChatViewState extends State<_ChatView> {
   }
 
   void _moreMenu(Conversation c) {
-    showModalBottomSheet<void>(
+    showAppSheet<void>(
       context: context,
       builder: (ctx) => SafeArea(
         child: Column(
@@ -445,7 +445,7 @@ class _ChatViewState extends State<_ChatView> {
               title: const Text('View Catalog'),
               onTap: () {
                 Navigator.pop(ctx);
-                Navigator.push(context, MaterialPageRoute(builder: (_) => CatalogScreen(sendToConversationId: c.id)));
+                openPage(context, CatalogScreen(sendToConversationId: c.id));
               },
             ),
             ListTile(
@@ -461,7 +461,7 @@ class _ChatViewState extends State<_ChatView> {
               title: const Text('Manage Quick Replies'),
               onTap: () {
                 Navigator.pop(ctx);
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const QuickRepliesScreen()));
+                openPage(context, const QuickRepliesScreen());
               },
             ),
             ListTile(
@@ -478,12 +478,7 @@ class _ChatViewState extends State<_ChatView> {
               subtitle: Text('Theme, wallpaper, bubble style', style: AppText.labelXs),
               onTap: () {
                 Navigator.pop(ctx);
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => ChatsSettingsScreen(conversationId: c.id, chatName: c.customer.name),
-                  ),
-                );
+                openPage(context, ChatsSettingsScreen(conversationId: c.id, chatName: c.customer.name));
               },
             ),
           ],
@@ -519,7 +514,7 @@ class _ChatViewState extends State<_ChatView> {
             : isTranslated
             ? 'online · ${c.customer.language} ↔ $target'
             : 'online',
-        onCall: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ActiveCallScreen(conversationId: c.id))),
+        onCall: () => openFullScreen(context, ActiveCallScreen(conversationId: c.id)),
         onMore: () => _moreMenu(c),
       ),
       body: Column(
@@ -535,7 +530,7 @@ class _ChatViewState extends State<_ChatView> {
                     ? const Center(child: CircularProgressIndicator())
                     : ListView.builder(
                         controller: _scroll,
-                        padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
+                        padding: EdgeInsets.fromLTRB(12 + MediaQuery.paddingOf(context).left, 14, 12 + MediaQuery.paddingOf(context).right, 14),
                         itemCount: msgs.length + (_typing ? 1 : 0),
                         itemBuilder: (_, i) {
                           if (i == msgs.length) return const _TypingBubble();
@@ -602,9 +597,16 @@ class _ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(conversation.customer.name, style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700)),
+                    Text(
+                      conversation.customer.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700),
+                    ),
                     Text(
                       subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: AppText.labelXs.copyWith(color: AppColors.onlineText, fontSize: 12, fontWeight: FontWeight.w600),
                     ),
                   ],
@@ -649,7 +651,7 @@ class _TextBubble extends StatelessWidget {
             onLongPress: onActions,
             onDoubleTap: message.originalText != null ? onTranslateSheet : null,
             child: Container(
-              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.78),
+              constraints: BoxConstraints(maxWidth: math.min((MediaQuery.sizeOf(context).width - MediaQuery.paddingOf(context).horizontal) * 0.78, 520)),
               padding: const EdgeInsets.fromLTRB(14, 10, 12, 8),
               decoration: BoxDecoration(
                 color: mine ? Appearance.instance.bubbleFor(message.conversationId) : AppColors.bubbleIn,
@@ -760,7 +762,7 @@ class _Ticks extends StatelessWidget {
       MessageStatus.sending => Icon(Icons.schedule_rounded, size: 14, color: color),
       MessageStatus.sent => Icon(Icons.done_rounded, size: 15, color: color),
       MessageStatus.delivered => Icon(Icons.done_all_rounded, size: 15, color: color),
-      MessageStatus.read => Icon(Icons.done_all_rounded, size: 15, color: light ? const Color(0xFFA9F0FF) : AccentScope.of(context).primary),
+      MessageStatus.read => Icon(Icons.done_all_rounded, size: 15, color: light ? const Color(0xFFFFD48A) : AccentScope.of(context).primary),
     };
   }
 }
@@ -805,7 +807,7 @@ class _ProductBubble extends StatelessWidget {
                         top: 10,
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(color: const Color(0xD917243B), borderRadius: BorderRadius.circular(8)),
+                          decoration: BoxDecoration(color: const Color(0xD90E161A), borderRadius: BorderRadius.circular(8)),
                           child: Text(
                             p.inStock ? 'In Stock · ${p.stock} left' : 'Out of Stock',
                             style: AppText.labelSm.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
@@ -848,7 +850,7 @@ class _ProductBubble extends StatelessWidget {
                     children: [
                       Expanded(
                         child: TextButton(
-                          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => CatalogScreen(sendToConversationId: conversationId))),
+                          onPressed: () => openPage(context, CatalogScreen(sendToConversationId: conversationId)),
                           child: Text(
                             'View Catalog',
                             style: AppText.labelMd.copyWith(color: AccentScope.of(context).primary, fontWeight: FontWeight.w700),
@@ -964,7 +966,7 @@ class _QuickReplyPanel extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            color: AppColors.soft(const Color(0xFFF7F9FC)),
+            color: AppColors.soft(const Color(0xFFF3F6F7)),
             padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
             child: Row(
               children: [
@@ -972,7 +974,7 @@ class _QuickReplyPanel extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(child: SmallCaps('Quick replies matching ${query.toUpperCase()}', color: AppColors.ink2)),
                 TextButton(
-                  onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const QuickRepliesScreen())),
+                  onPressed: () => openPage(context, const QuickRepliesScreen()),
                   child: Text(
                     'Manage',
                     style: AppText.labelMd.copyWith(color: AccentScope.of(context).primary, fontWeight: FontWeight.w700),

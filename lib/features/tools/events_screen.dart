@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
@@ -21,7 +22,7 @@ class _EventsScreenState extends State<EventsScreen> {
   DateTime? _day; // null = all upcoming
 
   void _create([DateTime? day]) {
-    Navigator.push(context, MaterialPageRoute(builder: (_) => CreateEventScreen(initialDay: day ?? _day)));
+    openPage(context, CreateEventScreen(initialDay: day ?? _day));
   }
 
   @override
@@ -41,57 +42,59 @@ class _EventsScreenState extends State<EventsScreen> {
         title: 'Events',
         actions: [CircleIconBtn(icon: Icons.add_rounded, tooltip: 'Create event', bg: AppColors.primary, fg: Colors.white, onTap: _create)],
       ),
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
-        children: [
-          _ScheduleStrip(events: upcoming, selected: _day, onSelect: (d) => setState(() => _day = (_day != null && isSameDay(_day!, d)) ? null : d)),
-          const Divider(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: SmallCaps(
-                    _day == null ? 'Upcoming events (${upcoming.length})' : '${formatEventDay(_day!)} · ${shown.length} event${shown.length == 1 ? '' : 's'}',
-                  ),
-                ),
-                if (_day != null)
-                  TextButton(
-                    onPressed: () => setState(() => _day = null),
-                    child: Text('Show all', style: AppText.labelMd.copyWith(color: AppColors.primary)),
-                  ),
-              ],
-            ),
-          ),
-          if (shown.isEmpty)
+      body: PageWidth(
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: 24),
+          children: [
+            _ScheduleStrip(events: upcoming, selected: _day, onSelect: (d) => setState(() => _day = (_day != null && isSameDay(_day!, d)) ? null : d)),
+            const Divider(),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: SectionCard(
-                padding: const EdgeInsets.all(18),
-                child: Column(
-                  children: [
-                    Icon(Icons.event_available_rounded, color: AppColors.ink3, size: 32),
-                    const SizedBox(height: 8),
-                    Text(_day == null ? 'No upcoming events yet' : 'Nothing scheduled on this day', style: AppText.labelLg.copyWith(fontSize: 15)),
-                    const SizedBox(height: 12),
-                    OutlineBtn(label: 'Create an event', icon: Icons.add_rounded, onTap: () => _create(_day)),
-                  ],
-                ),
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: SmallCaps(
+                      _day == null ? 'Upcoming events (${upcoming.length})' : '${formatEventDay(_day!)} · ${shown.length} event${shown.length == 1 ? '' : 's'}',
+                    ),
+                  ),
+                  if (_day != null)
+                    TextButton(
+                      onPressed: () => setState(() => _day = null),
+                      child: Text('Show all', style: AppText.labelMd.copyWith(color: AppColors.primary)),
+                    ),
+                ],
               ),
             ),
-          for (final entry in groups.entries) ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-              child: Text(formatEventDay(entry.key), style: AppText.labelLg.copyWith(color: AppColors.primaryDeep, fontSize: 14)),
-            ),
-            for (final e in entry.value)
+            if (shown.isEmpty)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-                child: _EventCard(event: e, invited: e.invitedCustomerIds.length),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: SectionCard(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    children: [
+                      Icon(Icons.event_available_rounded, color: AppColors.ink3, size: 32),
+                      const SizedBox(height: 8),
+                      Text(_day == null ? 'No upcoming events yet' : 'Nothing scheduled on this day', style: AppText.labelLg.copyWith(fontSize: 15)),
+                      const SizedBox(height: 12),
+                      OutlineBtn(label: 'Create an event', icon: Icons.add_rounded, onTap: () => _create(_day)),
+                    ],
+                  ),
+                ),
               ),
+            for (final entry in groups.entries) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+                child: Text(formatEventDay(entry.key), style: AppText.labelLg.copyWith(color: AppColors.primaryDeep, fontSize: 14)),
+              ),
+              for (final e in entry.value)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                  child: _EventCard(event: e, invited: e.invitedCustomerIds.length),
+                ),
+            ],
+            const Padding(padding: EdgeInsets.fromLTRB(16, 12, 16, 0), child: _HowToCard()),
           ],
-          const Padding(padding: EdgeInsets.fromLTRB(16, 12, 16, 0), child: _HowToCard()),
-        ],
+        ),
       ),
       bottomNavigationBar: BottomCta(
         child: PrimaryButton(label: 'Create Event', icon: Icons.add_rounded, onPressed: _create),

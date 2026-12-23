@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
@@ -20,9 +21,8 @@ class _QuickRepliesScreenState extends State<QuickRepliesScreen> {
     final s = context.read<AppState>();
     final shortcut = TextEditingController(text: r?.shortcut ?? '');
     final text = TextEditingController(text: r?.text ?? '');
-    showModalBottomSheet<void>(
+    showAppSheet<void>(
       context: context,
-      isScrollControlled: true,
       builder: (ctx) => Padding(
         padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(ctx).bottom),
         child: Column(
@@ -96,46 +96,48 @@ class _QuickRepliesScreenState extends State<QuickRepliesScreen> {
         title: 'Quick Replies',
         actions: [CircleIconBtn(icon: Icons.add_rounded, tooltip: 'Add quick reply', onTap: _edit)],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          SearchField(hint: 'Search /shortcuts or reply text...', onChanged: (v) => setState(() => _q = v)),
-          const SizedBox(height: 14),
-          for (final r in list) ...[
-            SectionCard(
-              child: InkWell(
-                onTap: () => _edit(r),
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(color: AppColors.primaryTint, borderRadius: BorderRadius.circular(8)),
-                            child: Text('/${r.shortcut}', style: AppText.mono),
-                          ),
-                          const Spacer(),
-                          if (r.hasAttachment)
-                            LabelChip(text: '+ Product Attachment', fg: AppColors.shipped, bg: AppColors.shippedBg)
-                          else
-                            Text('Used ${r.useCount}×', style: AppText.labelXs),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(r.text, style: AppText.bodyMd.copyWith(color: AppColors.ink2, height: 1.4)),
-                    ],
+      body: PageWidth(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            SearchField(hint: 'Search /shortcuts or reply text...', onChanged: (v) => setState(() => _q = v)),
+            const SizedBox(height: 14),
+            for (final r in list) ...[
+              SectionCard(
+                child: InkWell(
+                  onTap: () => _edit(r),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(color: AppColors.primaryTint, borderRadius: BorderRadius.circular(8)),
+                              child: Text('/${r.shortcut}', style: AppText.mono),
+                            ),
+                            const Spacer(),
+                            if (r.hasAttachment)
+                              LabelChip(text: '+ Product Attachment', fg: AppColors.shipped, bg: AppColors.shippedBg)
+                            else
+                              Text('Used ${r.useCount}×', style: AppText.labelXs),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Text(r.text, style: AppText.bodyMd.copyWith(color: AppColors.ink2, height: 1.4)),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 10),
+              const SizedBox(height: 10),
+            ],
+            const SizedBox(height: 6),
+            Center(child: Text('Tip: type / in any customer chat to insert a reply', style: AppText.labelXs)),
           ],
-          const SizedBox(height: 6),
-          Center(child: Text('Tip: type / in any customer chat to insert a reply', style: AppText.labelXs)),
-        ],
+        ),
       ),
     );
   }

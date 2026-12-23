@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/layout/adaptive.dart';
 import '../../core/theme/accent_scope.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -13,9 +14,8 @@ import '../settings/translation_modes_screen.dart';
 
 /// Per-message translation sheet (from / to, original + translated text).
 Future<void> showTranslationSheet(BuildContext context, String conversationId, Message m) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
-    isScrollControlled: true,
     builder: (ctx) => _TranslationSheet(conversationId: conversationId, message: m),
   );
 }
@@ -48,7 +48,7 @@ class _TranslationSheet extends StatelessWidget {
               children: [
                 Text('Mode: ${s.translationModeLabel} · ', style: AppText.sub),
                 GestureDetector(
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TranslationModesScreen())),
+                  onTap: () => openPage(context, const TranslationModesScreen()),
                   child: Text('Change', style: AppText.labelMd.copyWith(color: AccentScope.of(context).primary)),
                 ),
               ],
@@ -88,11 +88,7 @@ class _TranslationSheet extends StatelessWidget {
               },
             ),
             const SizedBox(height: 10),
-            OutlineBtn(
-              label: 'Download $from for Offline',
-              icon: Icons.cloud_download_outlined,
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const OfflinePacksScreen())),
-            ),
+            OutlineBtn(label: 'Download $from for Offline', icon: Icons.cloud_download_outlined, onTap: () => openPage(context, const OfflinePacksScreen())),
           ],
         ),
       ),
@@ -145,9 +141,8 @@ class _TextCard extends StatelessWidget {
 
 /// "Translate Customer Chat To" picker (per conversation).
 Future<void> showTargetLanguagePicker(BuildContext context, String conversationId) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
-    isScrollControlled: true,
     builder: (ctx) => _TargetPicker(conversationId: conversationId),
   );
 }

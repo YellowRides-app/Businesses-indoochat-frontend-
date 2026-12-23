@@ -1,5 +1,10 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../layout/adaptive.dart';
 import '../theme/accent_scope.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
@@ -50,7 +55,20 @@ class BackBtn extends StatelessWidget {
   const BackBtn({super.key, this.icon = Icons.arrow_back_rounded});
   final IconData icon;
   @override
-  Widget build(BuildContext context) => CircleIconBtn(icon: icon, tooltip: 'Back', onTap: () => Navigator.of(context).maybePop());
+  Widget build(BuildContext context) => TabPanes.isBasePage(context)
+      ? const SizedBox.shrink() // its list is right next to it
+      : CircleIconBtn(icon: icon, tooltip: 'Back', onTap: () => Navigator.of(context).maybePop());
+}
+
+/// White clock and battery on the screens that are always dark (calls, camera, scanner).
+class DarkScreen extends StatelessWidget {
+  const DarkScreen({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+    value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent, systemNavigationBarColor: AppColors.callBg),
+    child: child,
+  );
 }
 
 /// Standard top bar: back button + centered/left title + actions,
@@ -73,7 +91,7 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
-        border: Border(bottom: BorderSide(color: AppColors.border, width: 1)),
+        border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: SafeArea(
         bottom: false,
@@ -100,7 +118,7 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
                     ],
                   ),
                 ),
-                if (center && actions.isEmpty) const SizedBox(width: 52),
+                if (center && actions.isEmpty) SizedBox(width: showBack || leading != null ? 52 : 12),
                 ...actions.expand((a) => [const SizedBox(width: 8), a]),
               ],
             ),
@@ -133,7 +151,7 @@ class TabHeader extends StatelessWidget {
   }
 }
 
-/// Gradient pill CTA (52px, radius 24) with blue ambient shadow.
+/// Gradient pill CTA (52px, radius 24) with a soft shadow in the accent.
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({super.key, required this.label, required this.onPressed, this.icon, this.loading = false, this.destructive = false});
 
@@ -191,13 +209,22 @@ class BottomCta extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) {
+    // Stays above the keyboard, except where that would leave no room for the field being typed in.
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final lift = MediaQuery.sizeOf(context).height - keyboard > 380 ? keyboard : 0.0;
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.border)),
       ),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      child: SafeArea(top: false, child: child),
+      padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + lift),
+      child: SafeArea(
+        top: false,
+        child: Align(
+          heightFactor: 1,
+          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: child),
+        ),
+      ),
     );
   }
 }
@@ -227,7 +254,13 @@ class OutlineBtn extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[Icon(icon, color: color, size: 20), const SizedBox(width: 8)],
-              Text(label, style: AppText.labelLg.copyWith(color: color, fontSize: 14)),
+              Flexible(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.labelLg.copyWith(color: color, fontSize: 14),
+                ),
+              ),
             ],
           ),
         ),
@@ -423,7 +456,7 @@ class Toggle extends StatelessWidget {
           width: 50,
           height: 30,
           padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(color: value ? AppColors.toggleOn : AppColors.soft(const Color(0xFFD5DCE6)), borderRadius: BorderRadius.circular(20)),
+          decoration: BoxDecoration(color: value ? AppColors.toggleOn : AppColors.soft(const Color(0xFFCBD6DA)), borderRadius: BorderRadius.circular(20)),
           child: AnimatedAlign(
             duration: const Duration(milliseconds: 160),
             curve: Curves.easeOut,
@@ -452,16 +485,15 @@ class SectionCard extends StatelessWidget {
   final Color? color;
   @override
   Widget build(BuildContext context) {
-    final color = this.color ?? AppColors.surface;
-    return Container(
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
+    // A Material, so taps on rows inside show their ripple.
+    return Material(
+      color: color ?? AppColors.surface,
       clipBehavior: Clip.antiAlias,
-      padding: padding,
-      child: child,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: AppColors.border),
+      ),
+      child: Padding(padding: padding, child: child),
     );
   }
 }
@@ -565,21 +597,98 @@ String formatInr(double v) {
   return '₹${parts.join(',')},$last3';
 }
 
+OverlayEntry? _toast;
+
+/// Short message above the bottom bar. Drawn over the whole app, so it stays on screen
+/// when the page that showed it closes, and shows once when two panes are open.
 void showToast(BuildContext context, String message, {IconData icon = Icons.check_circle_rounded}) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        duration: const Duration(milliseconds: 1800),
-        content: Row(
-          children: [
-            Icon(icon, color: AppColors.callTimer, size: 20),
-            const SizedBox(width: 10),
-            Expanded(child: Text(message)),
-          ],
+  final overlay = appNavigatorKey.currentState?.overlay ?? Overlay.of(context, rootOverlay: true);
+  _toast?.remove();
+  late final OverlayEntry entry;
+  entry = OverlayEntry(
+    builder: (_) => _Toast(
+      message: message,
+      icon: icon,
+      onDone: () {
+        if (_toast != entry) return;
+        _toast = null;
+        entry.remove();
+      },
+    ),
+  );
+  _toast = entry;
+  overlay.insert(entry);
+}
+
+class _Toast extends StatefulWidget {
+  const _Toast({required this.message, required this.icon, required this.onDone});
+  final String message;
+  final IconData icon;
+  final VoidCallback onDone;
+
+  @override
+  State<_Toast> createState() => _ToastState();
+}
+
+class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 180))..forward();
+  late final Timer _hide = Timer(const Duration(milliseconds: 2000), () async {
+    await _c.reverse();
+    if (mounted) widget.onDone();
+  });
+
+  @override
+  void initState() {
+    super.initState();
+    _hide; // start the clock
+  }
+
+  @override
+  void dispose() {
+    _hide.cancel();
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    return Positioned(
+      left: 16 + media.padding.left,
+      right: 16 + media.padding.right,
+      bottom: 88 + math.max(media.viewInsets.bottom, media.padding.bottom),
+      child: IgnorePointer(
+        child: FadeTransition(
+          opacity: _c,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Semantics(
+                liveRegion: true,
+                child: Material(
+                  color: AppColors.dark ? const Color(0xFF22323A) : AppColors.ink,
+                  elevation: 6,
+                  borderRadius: BorderRadius.circular(14),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    child: Row(
+                      children: [
+                        Icon(widget.icon, color: AppColors.saffronGold, size: 20),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(widget.message, style: AppText.labelMd.copyWith(color: Colors.white)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
+  }
 }
 
 /// Wrap a [TextField] that sits inside a scrolling form.

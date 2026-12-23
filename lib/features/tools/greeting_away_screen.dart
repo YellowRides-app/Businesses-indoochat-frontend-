@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
@@ -70,51 +71,113 @@ class _GreetingAwayScreenState extends State<GreetingAwayScreen> {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          SectionCard(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _Header(
-                  icon: Icons.waving_hand_outlined,
-                  title: 'Greeting Message',
-                  sub: 'Auto-send on first customer message',
-                  value: _greetOn,
-                  onChanged: (v) => setState(() => _greetOn = v),
-                ),
-                AnimatedCrossFade(
-                  duration: const Duration(milliseconds: 200),
-                  crossFadeState: _greetOn ? CrossFadeState.showFirst : CrossFadeState.showSecond,
-                  secondChild: const SizedBox(width: double.infinity),
-                  firstChild: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 12),
-                      const FieldLabel('Message Template'),
-                      ScrollSafeField(
-                        child: TextField(controller: _greet, maxLines: 4, minLines: 3, style: AppText.bodyMd.copyWith(fontSize: 15)),
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          Expanded(child: Text('Recipients: New customers ($_cooldown d cooldown)', style: AppText.sub)),
-                          TextButton(
-                            onPressed: () => showModalBottomSheet<void>(
+      body: PageWidth(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            SectionCard(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _Header(
+                    icon: Icons.waving_hand_outlined,
+                    title: 'Greeting Message',
+                    sub: 'Auto-send on first customer message',
+                    value: _greetOn,
+                    onChanged: (v) => setState(() => _greetOn = v),
+                  ),
+                  AnimatedCrossFade(
+                    duration: const Duration(milliseconds: 200),
+                    crossFadeState: _greetOn ? CrossFadeState.showFirst : CrossFadeState.showSecond,
+                    secondChild: const SizedBox(width: double.infinity),
+                    firstChild: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 12),
+                        const FieldLabel('Message Template'),
+                        ScrollSafeField(
+                          child: TextField(controller: _greet, maxLines: 4, minLines: 3, style: AppText.bodyMd.copyWith(fontSize: 15)),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(child: Text('Recipients: New customers ($_cooldown d cooldown)', style: AppText.sub)),
+                            TextButton(
+                              onPressed: () => showAppSheet<void>(
+                                context: context,
+                                builder: (ctx) => SafeArea(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text('Greeting cooldown', style: AppText.titleLg),
+                                      for (final d in [1, 3, 7, 14, 30])
+                                        ListTile(
+                                          title: Text('$d days'),
+                                          trailing: d == _cooldown ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
+                                          onTap: () {
+                                            setState(() => _cooldown = d);
+                                            Navigator.pop(ctx);
+                                          },
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Text('Edit', style: AppText.labelMd.copyWith(color: AppColors.primary)),
+                                  Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.primary),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            SectionCard(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _Header(
+                    icon: Icons.bedtime_outlined,
+                    title: 'Away Message',
+                    sub: 'Reply automatically when closed',
+                    value: _awayOn,
+                    onChanged: (v) => setState(() => _awayOn = v),
+                  ),
+                  AnimatedCrossFade(
+                    duration: const Duration(milliseconds: 200),
+                    crossFadeState: _awayOn ? CrossFadeState.showFirst : CrossFadeState.showSecond,
+                    secondChild: const SizedBox(width: double.infinity),
+                    firstChild: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 12),
+                        const FieldLabel('Schedule'),
+                        Material(
+                          color: AppColors.input,
+                          borderRadius: BorderRadius.circular(14),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(14),
+                            onTap: () => showAppSheet<void>(
                               context: context,
                               builder: (ctx) => SafeArea(
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Text('Greeting cooldown', style: AppText.titleLg),
-                                    for (final d in [1, 3, 7, 14, 30])
+                                    for (final sc in _schedules)
                                       ListTile(
-                                        title: Text('$d days'),
-                                        trailing: d == _cooldown ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
+                                        title: Text(sc),
+                                        trailing: sc == _schedule ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
                                         onTap: () {
-                                          setState(() => _cooldown = d);
+                                          setState(() => _schedule = sc);
                                           Navigator.pop(ctx);
                                         },
                                       ),
@@ -122,108 +185,48 @@ class _GreetingAwayScreenState extends State<GreetingAwayScreen> {
                                 ),
                               ),
                             ),
-                            child: Row(
-                              children: [
-                                Text('Edit', style: AppText.labelMd.copyWith(color: AppColors.primary)),
-                                Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.primary),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          SectionCard(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _Header(
-                  icon: Icons.bedtime_outlined,
-                  title: 'Away Message',
-                  sub: 'Reply automatically when closed',
-                  value: _awayOn,
-                  onChanged: (v) => setState(() => _awayOn = v),
-                ),
-                AnimatedCrossFade(
-                  duration: const Duration(milliseconds: 200),
-                  crossFadeState: _awayOn ? CrossFadeState.showFirst : CrossFadeState.showSecond,
-                  secondChild: const SizedBox(width: double.infinity),
-                  firstChild: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 12),
-                      const FieldLabel('Schedule'),
-                      Material(
-                        color: AppColors.input,
-                        borderRadius: BorderRadius.circular(14),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(14),
-                          onTap: () => showModalBottomSheet<void>(
-                            context: context,
-                            builder: (ctx) => SafeArea(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
+                            child: Padding(
+                              padding: const EdgeInsets.all(14),
+                              child: Row(
                                 children: [
-                                  for (final sc in _schedules)
-                                    ListTile(
-                                      title: Text(sc),
-                                      trailing: sc == _schedule ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
-                                      onTap: () {
-                                        setState(() => _schedule = sc);
-                                        Navigator.pop(ctx);
-                                      },
-                                    ),
+                                  Expanded(child: Text(_schedule, style: AppText.bodyMd)),
+                                  Icon(Icons.expand_more_rounded, color: AppColors.ink3),
                                 ],
                               ),
                             ),
                           ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(14),
-                            child: Row(
-                              children: [
-                                Expanded(child: Text(_schedule, style: AppText.bodyMd)),
-                                Icon(Icons.expand_more_rounded, color: AppColors.ink3),
-                              ],
-                            ),
-                          ),
                         ),
-                      ),
-                      const SizedBox(height: 10),
-                      const FieldLabel('Away Template'),
-                      ScrollSafeField(
-                        child: TextField(controller: _away, maxLines: 3, minLines: 2, style: AppText.bodyMd.copyWith(fontSize: 15)),
-                      ),
-                    ],
+                        const SizedBox(height: 10),
+                        const FieldLabel('Away Template'),
+                        ScrollSafeField(
+                          child: TextField(controller: _away, maxLines: 3, minLines: 2, style: AppText.bodyMd.copyWith(fontSize: 15)),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: AppColors.primaryWash, borderRadius: BorderRadius.circular(14)),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.bolt_rounded, color: AppColors.primary),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'Smart 24-hour cooldown prevents duplicate auto-replies when customers send multiple messages.',
-                    style: AppText.bodyMd.copyWith(color: AppColors.primaryDeep),
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(color: AppColors.primaryWash, borderRadius: BorderRadius.circular(14)),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.bolt_rounded, color: AppColors.primary),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Smart 24-hour cooldown prevents duplicate auto-replies when customers send multiple messages.',
+                      style: AppText.bodyMd.copyWith(color: AppColors.primaryDeep),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       bottomNavigationBar: BottomCta(
         child: PrimaryButton(label: 'Save Automation Rules', loading: _saving, onPressed: _save),

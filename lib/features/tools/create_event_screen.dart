@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
@@ -121,117 +122,119 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
 
     return Scaffold(
       appBar: const TopBar(title: 'Create Event'),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          const FieldLabel('Event name *'),
-          ScrollSafeField(
-            child: TextField(
-              controller: _title,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(hintText: 'e.g. Festive Sale Launch'),
-            ),
-          ),
-          const SizedBox(height: 12),
-          const FieldLabel('Description'),
-          ScrollSafeField(
-            child: TextField(
-              controller: _desc,
-              minLines: 2,
-              maxLines: 4,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(hintText: 'What will happen at the event?'),
-            ),
-          ),
-          const SizedBox(height: 18),
-          const SmallCaps('Date & time'),
-          const SizedBox(height: 8),
-          SectionCard(
-            child: Column(
-              children: [
-                _PickerRow(
-                  icon: Icons.calendar_month_rounded,
-                  label: 'Date',
-                  value: formatEventDay(_date) == 'Today' || formatEventDay(_date) == 'Tomorrow'
-                      ? '${formatEventDay(_date)}, ${_date.day} ${monthShort(_date)}'
-                      : '${formatEventDay(_date)} ${_date.year}',
-                  onTap: _pickDate,
-                ),
-                const Divider(height: 1),
-                _PickerRow(icon: Icons.schedule_rounded, label: 'Starts', value: formatClock(_at(_start)), onTap: () => _pickTime(true)),
-                const Divider(height: 1),
-                _PickerRow(icon: Icons.timelapse_rounded, label: 'Ends', value: formatClock(_at(_end)), onTap: () => _pickTime(false)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 18),
-          const SmallCaps('Where'),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              FilterPill(
-                label: 'In store',
-                selected: !_online,
-                onTap: () => setState(() {
-                  _online = false;
-                  if (_place.text.isEmpty || _place.text == 'IndooChat Live') _place.text = s.profile?.address ?? '';
-                }),
-              ),
-              const SizedBox(width: 8),
-              FilterPill(
-                label: 'Online',
-                selected: _online,
-                onTap: () => setState(() {
-                  _online = true;
-                  _place.text = 'IndooChat Live';
-                }),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          ScrollSafeField(
-            child: TextField(
-              controller: _place,
-              decoration: InputDecoration(
-                hintText: _online ? 'Link or platform' : 'Store address',
-                prefixIcon: Icon(_online ? Icons.videocam_outlined : Icons.location_on_outlined, color: AppColors.ink3),
+      body: PageWidth(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            const FieldLabel('Event name *'),
+            ScrollSafeField(
+              child: TextField(
+                controller: _title,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(hintText: 'e.g. Festive Sale Launch'),
               ),
             ),
-          ),
-          const SizedBox(height: 18),
-          Row(
-            children: [
-              Expanded(child: SmallCaps('Invite customers (${invited.length}/${customers.length})')),
-              TextButton(
-                onPressed: () => setState(() => allInvited ? invited.clear() : invited.addAll(customers.map((c) => c.id))),
-                child: Text(allInvited ? 'Clear all' : 'Select all', style: AppText.labelMd.copyWith(color: AppColors.primary)),
+            const SizedBox(height: 12),
+            const FieldLabel('Description'),
+            ScrollSafeField(
+              child: TextField(
+                controller: _desc,
+                minLines: 2,
+                maxLines: 4,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(hintText: 'What will happen at the event?'),
               ),
-            ],
-          ),
-          SectionCard(
-            child: Column(
-              children: [
-                for (final c in customers)
-                  CheckboxListTile(
-                    value: invited.contains(c.id),
-                    activeColor: AppColors.primary,
-                    controlAffinity: ListTileControlAffinity.trailing,
-                    onChanged: (_) => setState(() => invited.contains(c.id) ? invited.remove(c.id) : invited.add(c.id)),
-                    secondary: Avatar(initials: c.initials, size: 38),
-                    title: Text(c.name, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
-                    subtitle: Text(c.phone, style: AppText.labelXs),
+            ),
+            const SizedBox(height: 18),
+            const SmallCaps('Date & time'),
+            const SizedBox(height: 8),
+            SectionCard(
+              child: Column(
+                children: [
+                  _PickerRow(
+                    icon: Icons.calendar_month_rounded,
+                    label: 'Date',
+                    value: formatEventDay(_date) == 'Today' || formatEventDay(_date) == 'Tomorrow'
+                        ? '${formatEventDay(_date)}, ${_date.day} ${monthShort(_date)}'
+                        : '${formatEventDay(_date)} ${_date.year}',
+                    onTap: _pickDate,
                   ),
+                  const Divider(height: 1),
+                  _PickerRow(icon: Icons.schedule_rounded, label: 'Starts', value: formatClock(_at(_start)), onTap: () => _pickTime(true)),
+                  const Divider(height: 1),
+                  _PickerRow(icon: Icons.timelapse_rounded, label: 'Ends', value: formatClock(_at(_end)), onTap: () => _pickTime(false)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+            const SmallCaps('Where'),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                FilterPill(
+                  label: 'In store',
+                  selected: !_online,
+                  onTap: () => setState(() {
+                    _online = false;
+                    if (_place.text.isEmpty || _place.text == 'IndooChat Live') _place.text = s.profile?.address ?? '';
+                  }),
+                ),
+                const SizedBox(width: 8),
+                FilterPill(
+                  label: 'Online',
+                  selected: _online,
+                  onTap: () => setState(() {
+                    _online = true;
+                    _place.text = 'IndooChat Live';
+                  }),
+                ),
               ],
             ),
-          ),
-          const SizedBox(height: 12),
-          SwitchRow(
-            title: 'Send invite in chat',
-            sub: 'Each invited customer gets the event details as a message',
-            value: _sendInvites,
-            onChanged: (v) => setState(() => _sendInvites = v),
-          ),
-        ],
+            const SizedBox(height: 10),
+            ScrollSafeField(
+              child: TextField(
+                controller: _place,
+                decoration: InputDecoration(
+                  hintText: _online ? 'Link or platform' : 'Store address',
+                  prefixIcon: Icon(_online ? Icons.videocam_outlined : Icons.location_on_outlined, color: AppColors.ink3),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                Expanded(child: SmallCaps('Invite customers (${invited.length}/${customers.length})')),
+                TextButton(
+                  onPressed: () => setState(() => allInvited ? invited.clear() : invited.addAll(customers.map((c) => c.id))),
+                  child: Text(allInvited ? 'Clear all' : 'Select all', style: AppText.labelMd.copyWith(color: AppColors.primary)),
+                ),
+              ],
+            ),
+            SectionCard(
+              child: Column(
+                children: [
+                  for (final c in customers)
+                    CheckboxListTile(
+                      value: invited.contains(c.id),
+                      activeColor: AppColors.primary,
+                      controlAffinity: ListTileControlAffinity.trailing,
+                      onChanged: (_) => setState(() => invited.contains(c.id) ? invited.remove(c.id) : invited.add(c.id)),
+                      secondary: Avatar(initials: c.initials, size: 38),
+                      title: Text(c.name, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
+                      subtitle: Text(c.phone, style: AppText.labelXs),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            SwitchRow(
+              title: 'Send invite in chat',
+              sub: 'Each invited customer gets the event details as a message',
+              value: _sendInvites,
+              onChanged: (v) => setState(() => _sendInvites = v),
+            ),
+          ],
+        ),
       ),
       bottomNavigationBar: BottomCta(
         child: PrimaryButton(label: 'Create Event', icon: Icons.event_available_rounded, loading: _saving, onPressed: _saving ? null : () => _save(invited)),

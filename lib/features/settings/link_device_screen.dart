@@ -100,134 +100,136 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen> with SingleTickerPr
   @override
   Widget build(BuildContext context) {
     final count = context.watch<AppState>().linkedDevices.length;
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: LayoutBuilder(
-        builder: (context, box) {
-          final side = (box.maxWidth * 0.68).clamp(200.0, 320.0);
-          final window = Rect.fromCenter(center: Offset(box.maxWidth / 2, box.maxHeight * 0.40), width: side, height: side);
-          return Stack(
-            children: [
-              Positioned.fill(
-                child: MobileScanner(
-                  controller: _controller,
-                  scanWindow: window,
-                  onDetect: (c) => _handle(c.barcodes.isEmpty ? null : c.barcodes.first.rawValue),
-                  errorBuilder: (context, e) => _CameraError(error: e),
-                ),
-              ),
-              if (!_noCamera) ...[
+    return DarkScreen(
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: LayoutBuilder(
+          builder: (context, box) {
+            final side = (box.maxWidth * 0.68).clamp(200.0, 320.0);
+            final window = Rect.fromCenter(center: Offset(box.maxWidth / 2, box.maxHeight * 0.40), width: side, height: side);
+            return Stack(
+              children: [
                 Positioned.fill(
-                  child: IgnorePointer(child: CustomPaint(painter: _ScanFramePainter(window))),
+                  child: MobileScanner(
+                    controller: _controller,
+                    scanWindow: window,
+                    onDetect: (c) => _handle(c.barcodes.isEmpty ? null : c.barcodes.first.rawValue),
+                    errorBuilder: (context, e) => _CameraError(error: e),
+                  ),
                 ),
-                Positioned.fromRect(
-                  rect: window.deflate(14),
-                  child: IgnorePointer(
-                    child: AnimatedBuilder(
-                      animation: _line,
-                      builder: (_, _) => Align(
-                        alignment: Alignment(0, _line.value * 2 - 1),
-                        child: Container(
-                          height: 2.5,
-                          decoration: BoxDecoration(
-                            color: AppColors.primary,
-                            borderRadius: BorderRadius.circular(2),
-                            boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.7), blurRadius: 12)],
+                if (!_noCamera) ...[
+                  Positioned.fill(
+                    child: IgnorePointer(child: CustomPaint(painter: _ScanFramePainter(window))),
+                  ),
+                  Positioned.fromRect(
+                    rect: window.deflate(14),
+                    child: IgnorePointer(
+                      child: AnimatedBuilder(
+                        animation: _line,
+                        builder: (_, _) => Align(
+                          alignment: Alignment(0, _line.value * 2 - 1),
+                          child: Container(
+                            height: 2.5,
+                            decoration: BoxDecoration(
+                              color: AppColors.primary,
+                              borderRadius: BorderRadius.circular(2),
+                              boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.7), blurRadius: 12)],
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
-              // top bar
-              SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  child: Row(
-                    children: [
-                      _RoundBtn(icon: Icons.close_rounded, label: 'Close scanner', onTap: () => Navigator.pop(context)),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text('Link a Device', style: AppText.labelLg.copyWith(color: Colors.white, fontSize: 18)),
-                      ),
-                      if (!_noCamera)
-                        ValueListenableBuilder<MobileScannerState>(
-                          valueListenable: _controller,
-                          builder: (_, st, _) => _RoundBtn(
-                            icon: st.torchState == TorchState.on ? Icons.flash_on_rounded : Icons.flash_off_rounded,
-                            label: 'Torch',
-                            active: st.torchState == TorchState.on,
-                            onTap: st.torchState == TorchState.unavailable
-                                ? () => showToast(context, 'No torch on this camera', icon: Icons.flash_off_rounded)
-                                : () => _controller.toggleTorch(),
-                          ),
+                ],
+                // top bar
+                SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    child: Row(
+                      children: [
+                        _RoundBtn(icon: Icons.close_rounded, label: 'Close scanner', onTap: () => Navigator.pop(context)),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text('Link a Device', style: AppText.labelLg.copyWith(color: Colors.white, fontSize: 18)),
                         ),
-                      if (!_noCamera) ...[
-                        const SizedBox(width: 8),
-                        _RoundBtn(icon: Icons.cameraswitch_rounded, label: 'Switch camera', onTap: () => _controller.switchCamera()),
+                        if (!_noCamera)
+                          ValueListenableBuilder<MobileScannerState>(
+                            valueListenable: _controller,
+                            builder: (_, st, _) => _RoundBtn(
+                              icon: st.torchState == TorchState.on ? Icons.flash_on_rounded : Icons.flash_off_rounded,
+                              label: 'Torch',
+                              active: st.torchState == TorchState.on,
+                              onTap: st.torchState == TorchState.unavailable
+                                  ? () => showToast(context, 'No torch on this camera', icon: Icons.flash_off_rounded)
+                                  : () => _controller.toggleTorch(),
+                            ),
+                          ),
+                        if (!_noCamera) ...[
+                          const SizedBox(width: 8),
+                          _RoundBtn(icon: Icons.cameraswitch_rounded, label: 'Switch camera', onTap: () => _controller.switchCamera()),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
-              // hint under the frame
-              if (!_noCamera)
-                Positioned(
-                  left: 24,
-                  right: 24,
-                  top: window.bottom + 18,
-                  child: Text(
-                    _busy ? 'QR found ✓' : 'Point your phone at the QR code on your computer screen',
-                    textAlign: TextAlign.center,
-                    style: AppText.labelMd.copyWith(color: Colors.white),
+                // hint under the frame
+                if (!_noCamera)
+                  Positioned(
+                    left: 24,
+                    right: 24,
+                    top: window.bottom + 18,
+                    child: Text(
+                      _busy ? 'QR found ✓' : 'Point your phone at the QR code on your computer screen',
+                      textAlign: TextAlign.center,
+                      style: AppText.labelMd.copyWith(color: Colors.white),
+                    ),
                   ),
-                ),
-              // bottom card
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.fromLTRB(20, 18, 20, 18 + MediaQuery.paddingOf(context).bottom),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('How to link', style: AppText.labelLg),
-                      const SizedBox(height: 8),
-                      const _Step(n: 1, text: 'On your computer open web.indoochat.biz'),
-                      const _Step(n: 2, text: 'Choose "Log in with IndooChat Business"'),
-                      const _Step(n: 3, text: 'Scan the QR code shown there'),
-                      const SizedBox(height: 6),
-                      Text('$count of 4 devices linked · your phone doesn\'t need to stay online', style: AppText.labelXs.copyWith(color: AppColors.ink3)),
-                    ],
-                  ),
-                ),
-              ),
-              if (_linkingTo != null)
-                Positioned.fill(
+                // bottom card
+                Align(
+                  alignment: Alignment.bottomCenter,
                   child: Container(
-                    color: Colors.black.withValues(alpha: 0.75),
-                    alignment: Alignment.center,
+                    width: double.infinity,
+                    padding: EdgeInsets.fromLTRB(20, 18, 20, 18 + MediaQuery.paddingOf(context).bottom),
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                    ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const CircularProgressIndicator(color: Colors.white),
-                        const SizedBox(height: 18),
-                        Text('Logging in…', style: AppText.labelLg.copyWith(color: Colors.white, fontSize: 18)),
-                        const SizedBox(height: 4),
-                        Text(_linkingTo!, style: AppText.labelMd.copyWith(color: Colors.white70)),
+                        Text('How to link', style: AppText.labelLg),
+                        const SizedBox(height: 8),
+                        const _Step(n: 1, text: 'On your computer open web.indoochat.biz'),
+                        const _Step(n: 2, text: 'Choose "Log in with IndooChat Business"'),
+                        const _Step(n: 3, text: 'Scan the QR code shown there'),
+                        const SizedBox(height: 6),
+                        Text('$count of 4 devices linked · your phone doesn\'t need to stay online', style: AppText.labelXs.copyWith(color: AppColors.ink3)),
                       ],
                     ),
                   ),
                 ),
-            ],
-          );
-        },
+                if (_linkingTo != null)
+                  Positioned.fill(
+                    child: Container(
+                      color: Colors.black.withValues(alpha: 0.75),
+                      alignment: Alignment.center,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const CircularProgressIndicator(color: Colors.white),
+                          const SizedBox(height: 18),
+                          Text('Logging in…', style: AppText.labelLg.copyWith(color: Colors.white, fontSize: 18)),
+                          const SizedBox(height: 4),
+                          Text(_linkingTo!, style: AppText.labelMd.copyWith(color: Colors.white70)),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -342,7 +344,7 @@ class _CameraError extends StatelessWidget {
   Widget build(BuildContext context) {
     final denied = error.errorCode == MobileScannerErrorCode.permissionDenied;
     return Container(
-      color: const Color(0xFF111827),
+      color: const Color(0xFF0E161A),
       alignment: const Alignment(0, -0.35),
       padding: const EdgeInsets.symmetric(horizontal: 32),
       child: Column(

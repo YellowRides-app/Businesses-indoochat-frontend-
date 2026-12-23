@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/layout/adaptive.dart';
 import '../../core/theme/accent_scope.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -23,9 +24,10 @@ enum MessageAction { reply, copy, forward, star, delete }
 /// Reactions are applied here; the chosen action is returned to the chat.
 Future<MessageAction?> showMessageActions(BuildContext context, {required Message message, required Widget preview}) {
   // showGeneralDialog does not carry the chat's accent over by itself.
-  final themes = InheritedTheme.capture(from: context, to: Navigator.of(context, rootNavigator: true).context);
+  final themes = InheritedTheme.capture(from: context, to: Navigator.of(context).context);
   return showGeneralDialog<MessageAction>(
     context: context,
+    useRootNavigator: false, // over the chat only, not the chat list next to it
     barrierDismissible: true,
     barrierLabel: 'Close message menu',
     barrierColor: Colors.black.withValues(alpha: 0.45),
@@ -60,93 +62,98 @@ class _ActionsOverlay extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => Navigator.pop(context),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-            children: [
-              // reaction bar
-              GestureDetector(
-                onTap: () {}, // keep taps inside the bar from closing the menu
-                child: Material(
-                  color: AppColors.surface,
-                  elevation: 6,
-                  shadowColor: Colors.black26,
-                  borderRadius: BorderRadius.circular(32),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (final e in quickReactions) _EmojiBtn(emoji: e, selected: message.myReaction == e, onTap: () => react(e)),
-                        Semantics(
-                          button: true,
-                          label: 'More reactions',
-                          child: InkWell(
-                            customBorder: const CircleBorder(),
-                            onTap: () async {
-                              final e = await _pickMoreEmoji(context, message.myReaction);
-                              if (e != null) react(e);
-                            },
-                            child: Container(
-                              width: 38,
-                              height: 38,
-                              margin: const EdgeInsets.only(left: 2),
-                              decoration: BoxDecoration(color: AppColors.input, shape: BoxShape.circle),
-                              child: Icon(Icons.add_rounded, color: AppColors.ink2, size: 22),
+        child: Center(
+          child: SizedBox(
+            width: double.infinity,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                children: [
+                  // reaction bar
+                  GestureDetector(
+                    onTap: () {}, // keep taps inside the bar from closing the menu
+                    child: Material(
+                      color: AppColors.surface,
+                      elevation: 6,
+                      shadowColor: Colors.black26,
+                      borderRadius: BorderRadius.circular(32),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (final e in quickReactions) _EmojiBtn(emoji: e, selected: message.myReaction == e, onTap: () => react(e)),
+                            Semantics(
+                              button: true,
+                              label: 'More reactions',
+                              child: InkWell(
+                                customBorder: const CircleBorder(),
+                                onTap: () async {
+                                  final e = await _pickMoreEmoji(context, message.myReaction);
+                                  if (e != null) react(e);
+                                },
+                                child: Container(
+                                  width: 38,
+                                  height: 38,
+                                  margin: const EdgeInsets.only(left: 2),
+                                  decoration: BoxDecoration(color: AppColors.input, shape: BoxShape.circle),
+                                  child: Icon(Icons.add_rounded, color: AppColors.ink2, size: 22),
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.38),
-                child: SingleChildScrollView(
-                  child: IgnorePointer(
-                    child: Material(type: MaterialType.transparency, child: preview),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 4),
-              // action list
-              Material(
-                color: AppColors.surface,
-                elevation: 6,
-                shadowColor: Colors.black26,
-                borderRadius: BorderRadius.circular(18),
-                clipBehavior: Clip.antiAlias,
-                child: SizedBox(
-                  width: 230,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (message.myReaction != null)
-                        _ActionRow(icon: Icons.thumb_down_alt_outlined, label: 'Remove reaction ${message.myReaction}', onTap: () => react(null)),
-                      _ActionRow(icon: Icons.reply_rounded, label: 'Reply', onTap: () => Navigator.pop(context, MessageAction.reply)),
-                      if (canCopy) _ActionRow(icon: Icons.copy_rounded, label: 'Copy', onTap: () => Navigator.pop(context, MessageAction.copy)),
-                      _ActionRow(icon: Icons.shortcut_rounded, label: 'Forward', onTap: () => Navigator.pop(context, MessageAction.forward)),
-                      _ActionRow(
-                        icon: message.starred ? Icons.star_outline_rounded : Icons.star_rounded,
-                        label: message.starred ? 'Unstar' : 'Star',
-                        onTap: () => Navigator.pop(context, MessageAction.star),
+                  const SizedBox(height: 10),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.38),
+                    child: SingleChildScrollView(
+                      child: IgnorePointer(
+                        child: Material(type: MaterialType.transparency, child: preview),
                       ),
-                      _ActionRow(
-                        icon: Icons.delete_outline_rounded,
-                        label: 'Delete',
-                        color: AppColors.destructive,
-                        last: true,
-                        onTap: () => Navigator.pop(context, MessageAction.delete),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 4),
+                  // action list
+                  Material(
+                    color: AppColors.surface,
+                    elevation: 6,
+                    shadowColor: Colors.black26,
+                    borderRadius: BorderRadius.circular(18),
+                    clipBehavior: Clip.antiAlias,
+                    child: SizedBox(
+                      width: 230,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (message.myReaction != null)
+                            _ActionRow(icon: Icons.thumb_down_alt_outlined, label: 'Remove reaction ${message.myReaction}', onTap: () => react(null)),
+                          _ActionRow(icon: Icons.reply_rounded, label: 'Reply', onTap: () => Navigator.pop(context, MessageAction.reply)),
+                          if (canCopy) _ActionRow(icon: Icons.copy_rounded, label: 'Copy', onTap: () => Navigator.pop(context, MessageAction.copy)),
+                          _ActionRow(icon: Icons.shortcut_rounded, label: 'Forward', onTap: () => Navigator.pop(context, MessageAction.forward)),
+                          _ActionRow(
+                            icon: message.starred ? Icons.star_outline_rounded : Icons.star_rounded,
+                            label: message.starred ? 'Unstar' : 'Star',
+                            onTap: () => Navigator.pop(context, MessageAction.star),
+                          ),
+                          _ActionRow(
+                            icon: Icons.delete_outline_rounded,
+                            label: 'Delete',
+                            color: AppColors.destructive,
+                            last: true,
+                            onTap: () => Navigator.pop(context, MessageAction.delete),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -211,7 +218,7 @@ class _ActionRow extends StatelessWidget {
 }
 
 Future<String?> _pickMoreEmoji(BuildContext context, String? current) {
-  return showModalBottomSheet<String>(
+  return showAppSheet<String>(
     context: context,
     backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
@@ -224,8 +231,8 @@ Future<String?> _pickMoreEmoji(BuildContext context, String? current) {
           children: [
             Text('Choose a reaction', style: AppText.labelLg),
             const SizedBox(height: 12),
-            GridView.count(
-              crossAxisCount: 6,
+            GridView.extent(
+              maxCrossAxisExtent: 64,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               children: [
@@ -300,7 +307,7 @@ class Reactable extends StatelessWidget {
 void _showWhoReacted(BuildContext context, Message m) {
   final s = context.read<AppState>();
   final customer = s.conversationById(m.conversationId)?.customer.name ?? 'Customer';
-  showModalBottomSheet<void>(
+  showAppSheet<void>(
     context: context,
     backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
@@ -424,9 +431,9 @@ class ReplyBar extends StatelessWidget {
 Future<String?> pickForwardTarget(BuildContext context, String fromConvId) {
   final s = context.read<AppState>();
   final chats = s.conversations.where((c) => c.id != fromConvId).toList();
-  return showModalBottomSheet<String>(
+  return showAppSheet<String>(
     context: context,
-    isScrollControlled: true,
+    scroll: false,
     backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
     builder: (ctx) => SafeArea(

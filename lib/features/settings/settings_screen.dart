@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
@@ -26,7 +27,7 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
     final p = s.profile;
-    void push(Widget w) => Navigator.push(context, MaterialPageRoute(builder: (_) => w));
+    void push(Widget w) => openPage(context, w);
 
     final body = ListView(
       padding: const EdgeInsets.only(bottom: 24),
@@ -179,7 +180,7 @@ class SettingsScreen extends StatelessWidget {
     if (standalone) {
       return Scaffold(
         appBar: const TopBar(title: 'Settings'),
-        body: body,
+        body: PageWidth(child: body),
       );
     }
     return SafeArea(bottom: false, child: body);
@@ -189,7 +190,7 @@ class SettingsScreen extends StatelessWidget {
 /// QR code sheet for sharing the business chat link.
 void showBusinessQr(BuildContext context) {
   final p = context.read<AppState>().profile;
-  showModalBottomSheet<void>(
+  showAppSheet<void>(
     context: context,
     builder: (ctx) => SafeArea(
       child: Padding(
@@ -278,28 +279,30 @@ class _SettingsSearchScreenState extends State<SettingsSearchScreen> {
     final hits = q.isEmpty ? _entries : _entries.where((e) => '${e.$2} ${e.$3}'.toLowerCase().contains(q)).toList();
     return Scaffold(
       appBar: const TopBar(title: 'Search settings'),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: SearchField(hint: 'Search e.g. PIN, backup, ringtone', autofocus: true, onChanged: (v) => setState(() => _q = v)),
-          ),
-          Expanded(
-            child: hits.isEmpty
-                ? Center(child: Text('No settings match "$_q"', style: AppText.sub))
-                : ListView(
-                    children: [
-                      for (final e in hits)
-                        ListTile(
-                          leading: Icon(e.$1, color: AppColors.primary),
-                          title: Text(e.$2, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
-                          trailing: Icon(Icons.chevron_right_rounded, color: AppColors.ink3),
-                          onTap: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => e.$4())),
-                        ),
-                    ],
-                  ),
-          ),
-        ],
+      body: PageWidth(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: SearchField(hint: 'Search e.g. PIN, backup, ringtone', autofocus: true, onChanged: (v) => setState(() => _q = v)),
+            ),
+            Expanded(
+              child: hits.isEmpty
+                  ? Center(child: Text('No settings match "$_q"', style: AppText.sub))
+                  : ListView(
+                      children: [
+                        for (final e in hits)
+                          ListTile(
+                            leading: Icon(e.$1, color: AppColors.primary),
+                            title: Text(e.$2, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
+                            trailing: Icon(Icons.chevron_right_rounded, color: AppColors.ink3),
+                            onTap: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => e.$4())),
+                          ),
+                      ],
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }

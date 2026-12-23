@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
@@ -25,33 +26,35 @@ class LabelsScreen extends StatelessWidget {
           CircleIconBtn(icon: Icons.add_rounded, tooltip: 'Create label', bg: AppColors.primary, fg: Colors.white, onTap: () => showLabelEditor(context)),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          const _HowLabelsWork(),
-          const SizedBox(height: 18),
-          SmallCaps('Your labels (${labels.length})'),
-          const SizedBox(height: 8),
-          if (labels.isEmpty)
-            SectionCard(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                children: [
-                  Icon(Icons.label_outline_rounded, color: AppColors.ink3, size: 32),
-                  const SizedBox(height: 8),
-                  Text('No labels yet', style: AppText.labelLg.copyWith(fontSize: 15)),
-                  const SizedBox(height: 12),
-                  OutlineBtn(label: 'Create your first label', icon: Icons.add_rounded, onTap: () => showLabelEditor(context)),
-                ],
+      body: PageWidth(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            const _HowLabelsWork(),
+            const SizedBox(height: 18),
+            SmallCaps('Your labels (${labels.length})'),
+            const SizedBox(height: 8),
+            if (labels.isEmpty)
+              SectionCard(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  children: [
+                    Icon(Icons.label_outline_rounded, color: AppColors.ink3, size: 32),
+                    const SizedBox(height: 8),
+                    Text('No labels yet', style: AppText.labelLg.copyWith(fontSize: 15)),
+                    const SizedBox(height: 12),
+                    OutlineBtn(label: 'Create your first label', icon: Icons.add_rounded, onTap: () => showLabelEditor(context)),
+                  ],
+                ),
+              )
+            else
+              SectionCard(
+                child: Column(
+                  children: [for (var i = 0; i < labels.length; i++) _LabelRow(label: labels[i], last: i == labels.length - 1)],
+                ),
               ),
-            )
-          else
-            SectionCard(
-              child: Column(
-                children: [for (var i = 0; i < labels.length; i++) _LabelRow(label: labels[i], last: i == labels.length - 1)],
-              ),
-            ),
-        ],
+          ],
+        ),
       ),
       bottomNavigationBar: BottomCta(
         child: PrimaryButton(label: 'Create Label', icon: Icons.add_rounded, onPressed: () => showLabelEditor(context)),
@@ -69,7 +72,7 @@ class _LabelRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final n = label.conversationIds.length;
     return InkWell(
-      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LabelDetailScreen(labelId: label.id))),
+      onTap: () => openPage(context, LabelDetailScreen(labelId: label.id)),
       child: Container(
         padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
         decoration: BoxDecoration(
@@ -176,9 +179,9 @@ class LabelDetailScreen extends StatelessWidget {
   Future<void> _addChats(BuildContext context, ChatLabel label) async {
     final s = context.read<AppState>();
     final picked = Set<String>.of(label.conversationIds);
-    final ok = await showModalBottomSheet<bool>(
+    final ok = await showAppSheet<bool>(
       context: context,
-      isScrollControlled: true,
+      scroll: false,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) => SafeArea(
           child: ConstrainedBox(
@@ -253,50 +256,52 @@ class LabelDetailScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-            child: Row(
-              children: [
-                LabelChip(text: label.name, fg: label.color, bg: label.color.withValues(alpha: 0.12), dot: true),
-                const SizedBox(width: 10),
-                Text('${chats.length} chat${chats.length == 1 ? '' : 's'}', style: AppText.sub),
-              ],
-            ),
-          ),
-          const Divider(),
-          if (chats.isEmpty)
+      body: PageWidth(
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: 24),
+          children: [
             Padding(
-              padding: const EdgeInsets.all(28),
-              child: Column(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+              child: Row(
                 children: [
-                  Icon(Icons.forum_outlined, color: label.color, size: 36),
-                  const SizedBox(height: 10),
-                  Text('No chats in this label yet', style: AppText.labelLg.copyWith(fontSize: 15)),
-                  const SizedBox(height: 4),
-                  Text('Tap "Add chats" to choose customers or groups.', style: AppText.sub, textAlign: TextAlign.center),
+                  LabelChip(text: label.name, fg: label.color, bg: label.color.withValues(alpha: 0.12), dot: true),
+                  const SizedBox(width: 10),
+                  Text('${chats.length} chat${chats.length == 1 ? '' : 's'}', style: AppText.sub),
                 ],
               ),
             ),
-          for (final c in chats)
-            ListTile(
-              contentPadding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
-              leading: _ChatAvatar(c: c),
-              title: Text(c.customer.name, style: AppText.bodyLg.copyWith(fontWeight: FontWeight.w700, fontSize: 15.5)),
-              subtitle: Text(c.preview, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelXs.copyWith(fontSize: 13)),
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ChatScreen(conversationId: c.id))),
-              trailing: IconButton(
-                tooltip: 'Remove from label',
-                icon: Icon(Icons.remove_circle_outline_rounded, color: AppColors.ink3),
-                onPressed: () {
-                  s.setLabelChats(label.id, label.conversationIds.where((id) => id != c.id).toList());
-                  showToast(context, '${c.customer.name} removed from "${label.name}"');
-                },
+            const Divider(),
+            if (chats.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(28),
+                child: Column(
+                  children: [
+                    Icon(Icons.forum_outlined, color: label.color, size: 36),
+                    const SizedBox(height: 10),
+                    Text('No chats in this label yet', style: AppText.labelLg.copyWith(fontSize: 15)),
+                    const SizedBox(height: 4),
+                    Text('Tap "Add chats" to choose customers or groups.', style: AppText.sub, textAlign: TextAlign.center),
+                  ],
+                ),
               ),
-            ),
-        ],
+            for (final c in chats)
+              ListTile(
+                contentPadding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
+                leading: _ChatAvatar(c: c),
+                title: Text(c.customer.name, style: AppText.bodyLg.copyWith(fontWeight: FontWeight.w700, fontSize: 15.5)),
+                subtitle: Text(c.preview, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelXs.copyWith(fontSize: 13)),
+                onTap: () => openPage(context, ChatScreen(conversationId: c.id)),
+                trailing: IconButton(
+                  tooltip: 'Remove from label',
+                  icon: Icon(Icons.remove_circle_outline_rounded, color: AppColors.ink3),
+                  onPressed: () {
+                    s.setLabelChats(label.id, label.conversationIds.where((id) => id != c.id).toList());
+                    showToast(context, '${c.customer.name} removed from "${label.name}"');
+                  },
+                ),
+              ),
+          ],
+        ),
       ),
       bottomNavigationBar: BottomCta(
         child: PrimaryButton(label: 'Add chats', icon: Icons.playlist_add_rounded, onPressed: () => _addChats(context, label)),
@@ -318,9 +323,8 @@ Future<void> showLabelEditor(BuildContext context, {ChatLabel? existing}) async 
   final s = context.read<AppState>();
   final name = TextEditingController(text: existing?.name ?? '');
   var color = existing?.color ?? labelPalette[0];
-  final saved = await showModalBottomSheet<bool>(
+  final saved = await showAppSheet<bool>(
     context: context,
-    isScrollControlled: true,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setSheet) => Padding(
         padding: EdgeInsets.fromLTRB(20, 0, 20, 16 + MediaQuery.of(ctx).viewInsets.bottom),

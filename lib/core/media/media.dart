@@ -5,6 +5,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../layout/adaptive.dart';
+
 import '../theme/accent_scope.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
@@ -58,7 +60,7 @@ class PhotoChoice {
 
 /// Bottom sheet: Take photo · Choose from gallery · (Remove photo).
 Future<PhotoChoice?> choosePhoto(BuildContext context, {required String title, bool canRemove = false}) async {
-  final action = await showModalBottomSheet<String>(
+  final action = await showAppSheet<String>(
     context: context,
     builder: (ctx) => SafeArea(
       child: Column(

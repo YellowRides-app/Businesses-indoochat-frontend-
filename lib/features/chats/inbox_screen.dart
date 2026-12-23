@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
@@ -29,6 +30,15 @@ class InboxScreen extends StatefulWidget {
 class _InboxScreenState extends State<InboxScreen> {
   String _filter = 'all'; // all | unread
   String _query = '';
+  final _search = TextEditingController(); // keeps the text when the layout changes
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  final _menuButton = GlobalKey();
 
   void _openMenu() {
     final items = <(IconData, String, Widget Function())>[
@@ -40,9 +50,19 @@ class _InboxScreenState extends State<InboxScreen> {
       (Icons.event_outlined, 'Events', () => const EventsScreen()),
       (Icons.settings_outlined, 'Settings', () => const SettingsScreen(standalone: true)),
     ];
+    // Under the button, wherever the list pane is in the window.
+    final button = _menuButton.currentContext!.findRenderObject()! as RenderBox;
+    final overlay = Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromPoints(
+        button.localToGlobal(button.size.bottomLeft(const Offset(0, 6)), ancestor: overlay),
+        button.localToGlobal(button.size.bottomRight(const Offset(0, 6)), ancestor: overlay),
+      ),
+      Offset.zero & overlay.size,
+    );
     showMenu<int>(
       context: context,
-      position: const RelativeRect.fromLTRB(100, 96, 16, 0),
+      position: position,
       color: AppColors.surface,
       surfaceTintColor: Colors.transparent,
       elevation: 12,
@@ -68,7 +88,7 @@ class _InboxScreenState extends State<InboxScreen> {
       ],
     ).then((i) {
       if (i == null || !mounted) return;
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => items[i].$3()));
+      openPage(context, items[i].$3());
     });
   }
 
@@ -87,71 +107,91 @@ class _InboxScreenState extends State<InboxScreen> {
     }).toList();
     list.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
 
+    final short = Breakpoints.isShort(MediaQuery.sizeOf(context).height);
+    final top = <Widget>[
+      TabHeader(
+        title: 'Inbox',
+        actions: [
+          CircleIconBtn(icon: Icons.photo_camera_outlined, tooltip: 'Open camera', onTap: () => openFullScreen(context, const CameraScreen())),
+          CircleIconBtn(
+            key: _menuButton,
+            icon: Icons.add_rounded,
+            tooltip: 'Business quick actions',
+            bg: AppColors.primary,
+            fg: Colors.white,
+            onTap: _openMenu,
+          ),
+        ],
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+        child: SearchField(controller: _search, hint: 'Search customers, orders...', onChanged: (v) => setState(() => _query = v)),
+      ),
+      const Divider(),
+      SizedBox(
+        height: 54,
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          children: [
+            for (final f in [
+              ('all', 'All'),
+              ('unread', s.unreadThreads > 0 ? 'Unread ${s.unreadThreads}' : 'Unread'),
+              ('favourites', 'Favourites'),
+              ('groups', 'Groups'),
+            ]) ...[FilterPill(label: f.$2, compact: true, selected: _filter == f.$1, onTap: () => setState(() => _filter = f.$1)), const SizedBox(width: 6)],
+            _MoreFiltersButton(onTap: _openMoreFilters),
+          ],
+        ),
+      ),
+    ];
+    final Widget? empty = !s.loaded
+        ? const Center(child: CircularProgressIndicator())
+        : list.isEmpty
+        ? Center(
+            child: Text(
+              switch (_filter) {
+                'favourites' => 'No favourites yet.\nLong-press a chat to add it.',
+                'unread' => 'No unread chats',
+                'groups' => 'No groups yet',
+                _ => s.conversations.isEmpty ? 'No chats yet.\nCustomer chats will show up here.' : 'No chats match your search',
+              },
+              textAlign: TextAlign.center,
+              style: AppText.sub,
+            ),
+          )
+        : null;
+
     return SafeArea(
       bottom: false,
       child: Stack(
         children: [
-          Column(
-            children: [
-              TabHeader(
-                title: 'Inbox',
-                actions: [
-                  CircleIconBtn(
-                    icon: Icons.photo_camera_outlined,
-                    tooltip: 'Open camera',
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CameraScreen())),
-                  ),
-                  CircleIconBtn(icon: Icons.add_rounded, tooltip: 'Business quick actions', bg: AppColors.primary, fg: Colors.white, onTap: _openMenu),
+          if (short)
+            // Flip cover screen, phone on its side: the top scrolls away so the chats get the room.
+            SingleChildScrollView(
+              padding: const EdgeInsets.only(bottom: 76),
+              child: Column(
+                children: [
+                  ...top,
+                  if (empty != null) Padding(padding: const EdgeInsets.all(24), child: empty) else for (final c in list) _ConversationTile(c: c),
                 ],
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-                child: SearchField(hint: 'Search customers, orders...', onChanged: (v) => setState(() => _query = v)),
-              ),
-              const Divider(),
-              SizedBox(
-                height: 54,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  children: [
-                    for (final f in [
-                      ('all', 'All'),
-                      ('unread', s.unreadThreads > 0 ? 'Unread ${s.unreadThreads}' : 'Unread'),
-                      ('favourites', 'Favourites'),
-                      ('groups', 'Groups'),
-                    ]) ...[
-                      FilterPill(label: f.$2, compact: true, selected: _filter == f.$1, onTap: () => setState(() => _filter = f.$1)),
-                      const SizedBox(width: 6),
-                    ],
-                    _MoreFiltersButton(onTap: _openMoreFilters),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: !s.loaded
-                    ? const Center(child: CircularProgressIndicator())
-                    : list.isEmpty
-                    ? Center(
-                        child: Text(
-                          switch (_filter) {
-                            'favourites' => 'No favourites yet.\nLong-press a chat to add it.',
-                            'unread' => 'No unread chats',
-                            'groups' => 'No groups yet',
-                            _ => s.conversations.isEmpty ? 'No chats yet.\nCustomer chats will show up here.' : 'No chats match your search',
-                          },
-                          textAlign: TextAlign.center,
-                          style: AppText.sub,
-                        ),
-                      )
-                    : ListView.builder(
+            )
+          else
+            Column(
+              children: [
+                ...top,
+                Expanded(
+                  child:
+                      empty ??
+                      ListView.builder(
                         padding: const EdgeInsets.only(bottom: 90),
                         itemCount: list.length,
                         itemBuilder: (_, i) => _ConversationTile(c: list[i]),
                       ),
-              ),
-            ],
-          ),
+                ),
+              ],
+            ),
           Positioned(
             right: 16,
             bottom: 16,
@@ -159,6 +199,7 @@ class _InboxScreenState extends State<InboxScreen> {
               decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: AppColors.ctaShadow),
               child: FloatingActionButton(
                 heroTag: 'new-chat',
+                mini: short,
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
                 shape: const CircleBorder(),
@@ -176,11 +217,11 @@ class _InboxScreenState extends State<InboxScreen> {
 
   /// Inbox filter "+": opens the Labels page directly (the one place labels live).
   void _openMoreFilters() {
-    Navigator.push(context, MaterialPageRoute(builder: (_) => const LabelsScreen()));
+    openPage(context, const LabelsScreen());
   }
 
   void _newChatSheet(BuildContext context, AppState s) {
-    showModalBottomSheet<void>(
+    showAppSheet<void>(
       context: context,
       builder: (ctx) => SafeArea(
         child: Column(
@@ -198,7 +239,7 @@ class _InboxScreenState extends State<InboxScreen> {
               title: Text('New group', style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
               onTap: () {
                 Navigator.pop(ctx);
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const NewGroupScreen()));
+                openPage(context, const NewGroupScreen());
               },
             ),
             if (s.customerChats.isEmpty)
@@ -217,7 +258,7 @@ class _InboxScreenState extends State<InboxScreen> {
                 subtitle: Text(c.customer.phone, style: AppText.labelXs),
                 onTap: () {
                   Navigator.pop(ctx);
-                  Navigator.push(context, MaterialPageRoute(builder: (_) => ChatScreen(conversationId: c.id)));
+                  openPage(context, ChatScreen(conversationId: c.id));
                 },
               ),
           ],
@@ -235,10 +276,16 @@ class _ConversationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.read<AppState>();
     final hasUnread = c.unread > 0;
+    final page = TabPanes.openPageOf(context);
+    final open = page is ChatScreen && page.conversationId == c.id;
     return Material(
-      color: c.pinned ? AppColors.primaryWash : AppColors.surface,
+      color: open
+          ? Color.lerp(AppColors.primaryWash, AppColors.primaryTint, 0.55)
+          : c.pinned
+          ? AppColors.primaryWash
+          : AppColors.surface,
       child: InkWell(
-        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ChatScreen(conversationId: c.id))),
+        onTap: () => openPage(context, ChatScreen(conversationId: c.id)),
         onLongPress: () {
           s.toggleFavourite(c.id);
           showToast(
@@ -265,17 +312,23 @@ class _ConversationTile extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Flexible(
-                          child: Text(
-                            c.customer.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.bodyLg.copyWith(fontWeight: FontWeight.w700),
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  c.customer.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppText.bodyLg.copyWith(fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                              if (c.favourite) ...[const SizedBox(width: 6), const Icon(Icons.star_rounded, size: 16, color: AppColors.saffronGold)],
+                              if (c.pinned) ...[const SizedBox(width: 6), Icon(Icons.push_pin_outlined, size: 15, color: AppColors.ink3)],
+                            ],
                           ),
                         ),
-                        if (c.favourite) ...[const SizedBox(width: 6), const Icon(Icons.star_rounded, size: 16, color: Color(0xFFF5A623))],
-                        if (c.pinned) ...[const SizedBox(width: 6), Icon(Icons.push_pin_outlined, size: 15, color: AppColors.ink3)],
-                        const Spacer(),
+                        const SizedBox(width: 8),
                         Text(
                           c.time,
                           style: AppText.labelXs.copyWith(
@@ -327,8 +380,8 @@ class _ConversationTile extends StatelessWidget {
                             height: 22,
                             alignment: Alignment.center,
                             padding: const EdgeInsets.symmetric(horizontal: 6),
-                            decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                            child: Text('${c.unread}', style: AppText.labelSm.copyWith(color: Colors.white, fontSize: 11.5)),
+                            decoration: BoxDecoration(color: AppColors.badge, borderRadius: BorderRadius.circular(11)),
+                            child: Text('${c.unread}', style: AppText.labelSm.copyWith(color: AppColors.onBadge, fontSize: 11.5)),
                           ),
                       ],
                     ),

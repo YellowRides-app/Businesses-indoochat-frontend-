@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
@@ -53,7 +54,7 @@ class CallsScreen extends StatelessWidget {
                     ? 'Pick a customer and a time · they get it in chat'
                     : 'Next: ${s.upcomingCalls.first.customer.name} · ${s.upcomingCalls.first.countdown}',
                 showDivider: false,
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ScheduleCallScreen())),
+                onTap: () => openPage(context, const ScheduleCallScreen()),
               ),
             ),
           ),
@@ -71,12 +72,7 @@ class CallsScreen extends StatelessWidget {
               onTap: () {
                 final id = convFor(call.customer);
                 if (id != null) {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => ActiveCallScreen(conversationId: id, video: call.video),
-                    ),
-                  );
+                  openFullScreen(context, ActiveCallScreen(conversationId: id, video: call.video));
                 }
               },
               child: Padding(
@@ -128,12 +124,7 @@ class CallsScreen extends StatelessWidget {
                       onTap: () {
                         final id = convFor(call.customer);
                         if (id != null) {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => ActiveCallScreen(conversationId: id, video: call.video),
-                            ),
-                          );
+                          openFullScreen(context, ActiveCallScreen(conversationId: id, video: call.video));
                         }
                       },
                     ),
@@ -169,7 +160,7 @@ class _Badge extends StatelessWidget {
     alignment: Alignment.center,
     child: Text(
       '$count',
-      style: AppText.labelXs.copyWith(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800),
+      style: AppText.labelXs.copyWith(color: AppColors.onBadge, fontSize: 10, fontWeight: FontWeight.w800),
     ),
   );
 }

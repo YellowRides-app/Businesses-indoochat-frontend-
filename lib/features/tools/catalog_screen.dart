@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
@@ -35,7 +36,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
       return true;
     }).toList();
 
-    void edit([Product? p]) => Navigator.push(context, MaterialPageRoute(builder: (_) => EditProductScreen(product: p)));
+    void edit([Product? p]) => openPage(context, EditProductScreen(product: p));
 
     return Scaffold(
       appBar: TopBar(
@@ -49,61 +50,63 @@ class _CatalogScreenState extends State<CatalogScreen> {
           CircleIconBtn(icon: Icons.add_rounded, bg: AppColors.primary, fg: Colors.white, tooltip: 'Add product', onTap: edit),
         ],
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: SearchField(hint: 'Search ${all.length} products or SKU...', onChanged: (v) => setState(() => _q = v)),
-          ),
-          SizedBox(
-            height: 54,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-              children: [
-                for (final f in ['All', ...collections, 'Out of Stock']) ...[
-                  FilterPill(
-                    label: switch (f) {
-                      'All' => 'All (${all.length})',
-                      'Out of Stock' => 'Out of Stock (${all.where((p) => !p.inStock).length})',
-                      _ => '$f (${all.where((p) => p.collection == f).length})',
-                    },
-                    selected: _filter == f,
-                    onTap: () => setState(() => _filter = f),
-                  ),
-                  const SizedBox(width: 8),
-                ],
-              ],
+      body: PageWidth(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: SearchField(hint: 'Search ${all.length} products or SKU...', onChanged: (v) => setState(() => _q = v)),
             ),
-          ),
-          Expanded(
-            child: list.isEmpty
-                ? Center(
-                    child: Text(
-                      all.isEmpty ? 'No products yet.\nTap + to add your first product.' : 'No products',
-                      textAlign: TextAlign.center,
-                      style: AppText.sub,
+            SizedBox(
+              height: 54,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                children: [
+                  for (final f in ['All', ...collections, 'Out of Stock']) ...[
+                    FilterPill(
+                      label: switch (f) {
+                        'All' => 'All (${all.length})',
+                        'Out of Stock' => 'Out of Stock (${all.where((p) => !p.inStock).length})',
+                        _ => '$f (${all.where((p) => p.collection == f).length})',
+                      },
+                      selected: _filter == f,
+                      onTap: () => setState(() => _filter = f),
                     ),
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
-                    itemCount: list.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (_, i) => _ProductRow(
-                      p: list[i],
-                      onTap: () => edit(list[i]),
-                      onSend: list[i].inStock && widget.sendToConversationId != null
-                          ? () {
-                              final convId = widget.sendToConversationId!;
-                              s.sendProduct(convId, list[i]);
-                              showToast(context, 'Sent "${list[i].name}" to ${s.conversationById(convId)?.customer.name}', icon: Icons.send_rounded);
-                              Navigator.pop(context);
-                            }
-                          : null,
+                    const SizedBox(width: 8),
+                  ],
+                ],
+              ),
+            ),
+            Expanded(
+              child: list.isEmpty
+                  ? Center(
+                      child: Text(
+                        all.isEmpty ? 'No products yet.\nTap + to add your first product.' : 'No products',
+                        textAlign: TextAlign.center,
+                        style: AppText.sub,
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+                      itemCount: list.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 10),
+                      itemBuilder: (_, i) => _ProductRow(
+                        p: list[i],
+                        onTap: () => edit(list[i]),
+                        onSend: list[i].inStock && widget.sendToConversationId != null
+                            ? () {
+                                final convId = widget.sendToConversationId!;
+                                s.sendProduct(convId, list[i]);
+                                showToast(context, 'Sent "${list[i].name}" to ${s.conversationById(convId)?.customer.name}', icon: Icons.send_rounded);
+                                Navigator.pop(context);
+                              }
+                            : null,
+                      ),
                     ),
-                  ),
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -136,22 +139,33 @@ class _ProductRow extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text('${formatInr(p.price)} · ${p.sku}', style: AppText.sub),
                       const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          p.inStock
-                              ? LabelChip(text: 'In Stock (${p.stock})', fg: AppColors.paid, bg: AppColors.paidBg)
-                              : LabelChip(text: 'Out of Stock', fg: AppColors.oos, bg: AppColors.oosBg),
-                          if (!p.visible) ...[const SizedBox(width: 6), LabelChip(text: 'Hidden', fg: AppColors.ink2, bg: AppColors.input)],
-                          const Spacer(),
-                          if (onSend != null)
-                            GestureDetector(
-                              onTap: onSend,
-                              child: Text(
-                                'Send to Chat ↗',
-                                style: AppText.labelMd.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
-                              ),
+                      SizedBox(
+                        width: double.infinity,
+                        child: Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 8,
+                          runSpacing: 6,
+                          children: [
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                p.inStock
+                                    ? LabelChip(text: 'In Stock (${p.stock})', fg: AppColors.paid, bg: AppColors.paidBg)
+                                    : LabelChip(text: 'Out of Stock', fg: AppColors.oos, bg: AppColors.oosBg),
+                                if (!p.visible) ...[const SizedBox(width: 6), LabelChip(text: 'Hidden', fg: AppColors.ink2, bg: AppColors.input)],
+                              ],
                             ),
-                        ],
+                            if (onSend != null)
+                              GestureDetector(
+                                onTap: onSend,
+                                child: Text(
+                                  'Send to Chat ↗',
+                                  style: AppText.labelMd.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
                     ],
                   ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
@@ -21,7 +22,7 @@ class ToolsHubScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
-    void push(Widget w) => Navigator.push(context, MaterialPageRoute(builder: (_) => w));
+    void push(Widget w) => openPage(context, w);
     final rules = s.rules;
 
     return SafeArea(
@@ -37,7 +38,7 @@ class ToolsHubScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
             child: SectionCard(
-              color: AppColors.soft(const Color(0xFFF4F7FC)),
+              color: AppColors.soft(const Color(0xFFF1F5F6)),
               padding: const EdgeInsets.all(14),
               child: Column(
                 children: [
@@ -74,22 +75,25 @@ class ToolsHubScreen extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _FeatureCard(
-                    icon: Icons.storefront_outlined,
-                    title: 'Catalog',
-                    sub: 'Share products',
-                    highlight: true,
-                    onTap: () => push(const CatalogScreen()),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _FeatureCard(
+                      icon: Icons.storefront_outlined,
+                      title: 'Catalog',
+                      sub: 'Share products',
+                      highlight: true,
+                      onTap: () => push(const CatalogScreen()),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _FeatureCard(icon: Icons.campaign_outlined, title: 'Broadcast', sub: 'Send offers', onTap: () => push(const BroadcastScreen())),
-                ),
-              ],
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _FeatureCard(icon: Icons.campaign_outlined, title: 'Broadcast', sub: 'Send offers', onTap: () => push(const BroadcastScreen())),
+                  ),
+                ],
+              ),
             ),
           ),
           Padding(
@@ -161,7 +165,11 @@ class _Kpi extends StatelessWidget {
       children: [
         Text(value, style: AppText.titleXl.copyWith(color: color, fontSize: 21)),
         const SizedBox(height: 2),
-        Text(label, style: AppText.labelXs.copyWith(fontSize: 11.5, color: AppColors.ink2)),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: AppText.labelXs.copyWith(fontSize: 11.5, color: AppColors.ink2),
+        ),
       ],
     ),
   );

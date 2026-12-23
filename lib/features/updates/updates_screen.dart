@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
@@ -21,7 +22,7 @@ class UpdatesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    void push(Widget w) => Navigator.push(context, MaterialPageRoute(builder: (_) => w));
+    void push(Widget w) => openPage(context, w);
     final s = context.watch<AppState>();
     final mine = s.myStatuses;
     final collections = s.collections;
@@ -295,22 +296,18 @@ class MyStatusScreen extends StatelessWidget {
     return Scaffold(
       appBar: TopBar(
         title: 'My Business Status',
-        actions: [
-          CircleIconBtn(
-            icon: Icons.add_a_photo_outlined,
-            tooltip: 'Post new status',
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CameraScreen())),
-          ),
-        ],
+        actions: [CircleIconBtn(icon: Icons.add_a_photo_outlined, tooltip: 'Post new status', onTap: () => openFullScreen(context, const CameraScreen()))],
       ),
-      body: list.isEmpty
-          ? Center(child: Text('No status posted', style: AppText.sub))
-          : ListView.separated(
-              padding: const EdgeInsets.all(16),
-              itemCount: list.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemBuilder: (_, i) => _StatusCard(post: list[i]),
-            ),
+      body: PageWidth(
+        child: list.isEmpty
+            ? Center(child: Text('No status posted', style: AppText.sub))
+            : ListView.separated(
+                padding: const EdgeInsets.all(16),
+                itemCount: list.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 12),
+                itemBuilder: (_, i) => _StatusCard(post: list[i]),
+              ),
+      ),
     );
   }
 }
@@ -391,51 +388,53 @@ class _UpdatesSearchScreenState extends State<UpdatesSearchScreen> {
     final none = products.isEmpty && statuses.isEmpty && groups.isEmpty && !channel;
     return Scaffold(
       appBar: const TopBar(title: 'Search updates'),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: SearchField(hint: 'Products, status, groups…', autofocus: true, onChanged: (v) => setState(() => _q = v)),
-          ),
-          Expanded(
-            child: q.isEmpty
-                ? Center(child: Text('Type to search', style: AppText.sub))
-                : none
-                ? Center(child: Text('Nothing matches "$_q"', style: AppText.sub))
-                : ListView(
-                    children: [
-                      for (final p in products)
-                        ListTile(
-                          leading: PhotoOrIcon(path: p.imagePath, icon: p.icon, bg: p.tint, size: 40, radius: 10),
-                          title: Text(p.name),
-                          subtitle: Text('Catalog · ${formatInr(p.price)}'),
-                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CatalogScreen())),
-                        ),
-                      for (final x in statuses)
-                        ListTile(
-                          leading: Icon(Icons.amp_stories_outlined, color: AppColors.primary),
-                          title: Text(x.caption),
-                          subtitle: Text('Your status · ${x.time}'),
-                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MyStatusScreen())),
-                        ),
-                      if (channel)
-                        ListTile(
-                          leading: Icon(Icons.campaign_rounded, color: AppColors.primary),
-                          title: Text(channelName),
-                          subtitle: const Text('Channel'),
-                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BroadcastScreen())),
-                        ),
-                      for (final g in groups)
-                        ListTile(
-                          leading: PhotoOrIcon(path: g.photoPath, icon: Icons.groups_rounded, size: 40),
-                          title: Text(g.customer.name),
-                          subtitle: Text('Group · ${g.memberCount} members'),
-                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ChatScreen(conversationId: g.id))),
-                        ),
-                    ],
-                  ),
-          ),
-        ],
+      body: PageWidth(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: SearchField(hint: 'Products, status, groups…', autofocus: true, onChanged: (v) => setState(() => _q = v)),
+            ),
+            Expanded(
+              child: q.isEmpty
+                  ? Center(child: Text('Type to search', style: AppText.sub))
+                  : none
+                  ? Center(child: Text('Nothing matches "$_q"', style: AppText.sub))
+                  : ListView(
+                      children: [
+                        for (final p in products)
+                          ListTile(
+                            leading: PhotoOrIcon(path: p.imagePath, icon: p.icon, bg: p.tint, size: 40, radius: 10),
+                            title: Text(p.name),
+                            subtitle: Text('Catalog · ${formatInr(p.price)}'),
+                            onTap: () => openPage(context, const CatalogScreen()),
+                          ),
+                        for (final x in statuses)
+                          ListTile(
+                            leading: Icon(Icons.amp_stories_outlined, color: AppColors.primary),
+                            title: Text(x.caption),
+                            subtitle: Text('Your status · ${x.time}'),
+                            onTap: () => openPage(context, const MyStatusScreen()),
+                          ),
+                        if (channel)
+                          ListTile(
+                            leading: Icon(Icons.campaign_rounded, color: AppColors.primary),
+                            title: Text(channelName),
+                            subtitle: const Text('Channel'),
+                            onTap: () => openPage(context, const BroadcastScreen()),
+                          ),
+                        for (final g in groups)
+                          ListTile(
+                            leading: PhotoOrIcon(path: g.photoPath, icon: Icons.groups_rounded, size: 40),
+                            title: Text(g.customer.name),
+                            subtitle: Text('Group · ${g.memberCount} members'),
+                            onTap: () => openPage(context, ChatScreen(conversationId: g.id)),
+                          ),
+                      ],
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }

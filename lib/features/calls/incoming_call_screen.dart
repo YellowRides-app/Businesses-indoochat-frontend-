@@ -16,79 +16,119 @@ class IncomingCallScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
     final c = s.conversationById(conversationId)!;
-    return Scaffold(
-      backgroundColor: AppColors.callBg,
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(colors: [AppColors.callBg, AppColors.callBgDeep], begin: Alignment.topCenter, end: Alignment.bottomCenter),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              const SizedBox(height: 14),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: AppColors.callDock,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.callBorder),
+    return DarkScreen(
+      child: Scaffold(
+        backgroundColor: AppColors.callBg,
+        body: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(colors: [AppColors.callBg, AppColors.callBgDeep], begin: Alignment.topCenter, end: Alignment.bottomCenter),
+          ),
+          child: SafeArea(
+            child: Column(
+              children: [
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: AppColors.callDock,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppColors.callBorder),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.lock_rounded, size: 14, color: Colors.white70),
+                      const SizedBox(width: 6),
+                      Text('End-to-End Encrypted Business Call', style: AppText.labelXs.copyWith(color: Colors.white70, fontSize: 12)),
+                    ],
+                  ),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.lock_rounded, size: 14, color: Colors.white70),
-                    const SizedBox(width: 6),
-                    Text('End-to-End Encrypted Business Call', style: AppText.labelXs.copyWith(color: Colors.white70, fontSize: 12)),
-                  ],
-                ),
-              ),
-              const Spacer(),
-              const _PulseAvatar(initials: 'ZK'),
-              const SizedBox(height: 26),
-              Text(c.customer.name, style: AppText.headlineLg.copyWith(color: Colors.white, fontSize: 28)),
-              const SizedBox(height: 8),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 30),
-                child: Text(
-                  'IndooChat Business Voice Call${c.orderRef != null ? ' · ${c.orderRef}' : ''}',
-                  textAlign: TextAlign.center,
-                  style: AppText.bodyMd.copyWith(color: Colors.white70),
-                ),
-              ),
-              const Spacer(),
-              TextButton.icon(
-                onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => ChatScreen(conversationId: c.id))),
-                icon: const Icon(Icons.chat_bubble_outline_rounded, color: Colors.white),
-                label: Text('Message', style: AppText.labelLg.copyWith(color: Colors.white)),
-                style: TextButton.styleFrom(
-                  backgroundColor: AppColors.callDock,
-                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
-                  shape: const StadiumBorder(side: BorderSide(color: AppColors.callBorder)),
-                ),
-              ),
-              const SizedBox(height: 36),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  _RoundAction(
-                    icon: Icons.call_end_rounded,
-                    label: 'Decline',
-                    color: AppColors.destructive,
-                    onTap: () {
-                      Navigator.pop(context);
-                      showToast(context, 'Call declined · auto-reply sent', icon: Icons.call_end_rounded);
+                // Caller on the left and buttons on the right when the window is short.
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      final caller = Center(
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _PulseAvatar(initials: c.customer.initials),
+                              const SizedBox(height: 26),
+                              Text(c.customer.name, style: AppText.headlineLg.copyWith(color: Colors.white, fontSize: 28)),
+                              const SizedBox(height: 8),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 30),
+                                child: Text(
+                                  'IndooChat Business Voice Call${c.orderRef != null ? ' · ${c.orderRef}' : ''}',
+                                  textAlign: TextAlign.center,
+                                  style: AppText.bodyMd.copyWith(color: Colors.white70),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                      final actions = ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 420),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            TextButton.icon(
+                              onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => ChatScreen(conversationId: c.id))),
+                              icon: const Icon(Icons.chat_bubble_outline_rounded, color: Colors.white),
+                              label: Text('Message', style: AppText.labelLg.copyWith(color: Colors.white)),
+                              style: TextButton.styleFrom(
+                                backgroundColor: AppColors.callDock,
+                                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+                                shape: const StadiumBorder(side: BorderSide(color: AppColors.callBorder)),
+                              ),
+                            ),
+                            const SizedBox(height: 36),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: [
+                                _RoundAction(
+                                  icon: Icons.call_end_rounded,
+                                  label: 'Decline',
+                                  color: AppColors.destructive,
+                                  onTap: () {
+                                    Navigator.pop(context);
+                                    showToast(context, 'Call declined · auto-reply sent', icon: Icons.call_end_rounded);
+                                  },
+                                ),
+                                _RoundAction(
+                                  icon: Icons.call_rounded,
+                                  label: 'Accept',
+                                  color: AppColors.callAccept,
+                                  onTap: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => ActiveCallScreen(conversationId: c.id))),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      );
+                      if (box.maxHeight < 520 && box.maxWidth > box.maxHeight) {
+                        return Row(
+                          children: [
+                            Expanded(child: caller),
+                            Expanded(
+                              child: Center(child: SingleChildScrollView(child: actions)),
+                            ),
+                          ],
+                        );
+                      }
+                      return Column(
+                        children: [
+                          Expanded(child: caller),
+                          actions,
+                          const SizedBox(height: 40),
+                        ],
+                      );
                     },
                   ),
-                  _RoundAction(
-                    icon: Icons.call_rounded,
-                    label: 'Accept',
-                    color: AppColors.toggleOn,
-                    onTap: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => ActiveCallScreen(conversationId: c.id))),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 40),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

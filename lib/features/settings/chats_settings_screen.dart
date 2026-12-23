@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
@@ -60,209 +61,211 @@ class _ChatsSettingsScreenState extends State<ChatsSettingsScreen> {
 
     return Scaffold(
       appBar: TopBar(title: _id == null ? 'Chats' : 'Chat theme', subtitle: _id == null ? null : widget.chatName),
-      body: ListView(
-        padding: const EdgeInsets.only(top: 12, bottom: 40),
-        children: [
-          Padding(
-            padding: side,
-            child: ChatPreview(look: shown, conversationId: _id),
-          ),
-          if (_id != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-              child: Text(
-                a.hasOwnLook(_id!)
-                    ? 'This chat has its own look. Theme collection, wallpaper, dimming and bubble style apply only to this chat.'
-                    : 'This chat uses your app look. Theme collection, wallpaper, dimming and bubble style you pick here apply only to this chat.',
-                style: AppText.labelXs,
-              ),
-            ),
-
-          // ── Visual theme ──
-          ...[
-            header('Visual theme', wholeApp: true),
+      body: PageWidth(
+        child: ListView(
+          padding: const EdgeInsets.only(top: 12, bottom: 40),
+          children: [
             Padding(
               padding: side,
-              child: SectionCard(
-                child: Column(
-                  children: [
-                    for (final t in Appearance.themes)
-                      _RadioRow(
-                        title: Appearance.themeLabels[t]!,
-                        subtitle: Appearance.themeHints[t]!,
-                        icon: switch (t) {
-                          'light' => Icons.light_mode_outlined,
-                          'dark' => Icons.dark_mode_outlined,
-                          'schedule' => Icons.schedule_rounded,
-                          _ => Icons.brightness_auto_outlined,
-                        },
-                        selected: a.theme == t,
-                        last: t == Appearance.themes.last,
-                        onTap: () => a.setTheme(t),
-                      ),
-                  ],
+              child: ChatPreview(look: shown, conversationId: _id),
+            ),
+            if (_id != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                child: Text(
+                  a.hasOwnLook(_id!)
+                      ? 'This chat has its own look. Theme collection, wallpaper, dimming and bubble style apply only to this chat.'
+                      : 'This chat uses your app look. Theme collection, wallpaper, dimming and bubble style you pick here apply only to this chat.',
+                  style: AppText.labelXs,
                 ),
               ),
-            ),
 
-            // ── Theme collections ──
-            header('Theme collections · ${Appearance.collections.length}'),
-            SizedBox(
-              height: 150,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
+            // ── Visual theme ──
+            ...[
+              header('Visual theme', wholeApp: true),
+              Padding(
                 padding: side,
-                itemCount: Appearance.collections.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 12),
-                itemBuilder: (_, i) => _CollectionCard(
-                  collection: Appearance.collections[i],
-                  selected: selectedCollection == i,
-                  onTap: () => _id == null ? a.setCollection(i) : a.setLook(_id, look.copyWith(collection: i)),
-                ),
-              ),
-            ),
-          ],
-
-          // ── Wallpaper dimming ──
-          if (look.wallpaper != 'none') ...[
-            header('Wallpaper dimming'),
-            Padding(
-              padding: side,
-              child: SectionCard(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                child: Row(
-                  children: [
-                    Icon(Icons.wb_sunny_outlined, size: 18, color: AppColors.ink3),
-                    Expanded(
-                      child: Slider(
-                        value: (_dimDraft ?? look.dim).clamp(0.0, 0.8),
-                        max: 0.8,
-                        activeColor: AppColors.primary,
-                        inactiveColor: AppColors.border,
-                        onChanged: (v) => setState(() => _dimDraft = v),
-                        onChangeEnd: (v) {
-                          a.setLook(_id, look.copyWith(dim: v));
-                          setState(() => _dimDraft = null);
-                        },
-                      ),
-                    ),
-                    Icon(Icons.wb_sunny_rounded, size: 18, color: AppColors.ink3),
-                  ],
-                ),
-              ),
-            ),
-          ],
-
-          // ── Chat wallpaper ──
-          header('Chat wallpaper · ${Appearance.wallpapers.length}'),
-          Padding(
-            padding: side,
-            child: GridView(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 120,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 0.66,
-              ),
-              children: [
-                _WallpaperTile(
-                  label: look.wallpaper == 'image' ? 'Change photo' : 'Gallery',
-                  selected: look.wallpaper == 'image',
-                  onTap: () => _pickPhoto(a, look),
-                  preview: look.wallpaper == 'image'
-                      ? WallpaperView(look: look.copyWith(dim: 0))
-                      : ColoredBox(
-                          color: AppColors.input,
-                          child: Center(child: Icon(Icons.add_photo_alternate_outlined, color: AppColors.primary, size: 28)),
+                child: SectionCard(
+                  child: Column(
+                    children: [
+                      for (final t in Appearance.themes)
+                        _RadioRow(
+                          title: Appearance.themeLabels[t]!,
+                          subtitle: Appearance.themeHints[t]!,
+                          icon: switch (t) {
+                            'light' => Icons.light_mode_outlined,
+                            'dark' => Icons.dark_mode_outlined,
+                            'schedule' => Icons.schedule_rounded,
+                            _ => Icons.brightness_auto_outlined,
+                          },
+                          selected: a.theme == t,
+                          last: t == Appearance.themes.last,
+                          onTap: () => a.setTheme(t),
                         ),
-                ),
-                for (final w in Appearance.wallpapers)
-                  _WallpaperTile(
-                    label: w.name,
-                    selected: look.wallpaper == w.id,
-                    onTap: () => a.setLook(_id, look.copyWith(wallpaper: w.id, clearImage: true)),
-                    preview: WallpaperView(look: ChatLook(wallpaper: w.id)),
+                    ],
                   ),
-              ],
-            ),
-          ),
-
-          // ── Bubble style ──
-          header('Bubble style'),
-          SizedBox(
-            height: 82,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: side,
-              children: [
-                _BubbleTile(
-                  color: Appearance.bubbleOf(look.copyWith(clearBubble: true)),
-                  label: 'Theme',
-                  isTheme: true,
-                  selected: look.bubble == null,
-                  onTap: () => a.setLook(_id, look.copyWith(clearBubble: true)),
                 ),
-                for (final b in Appearance.bubbleColors)
-                  _BubbleTile(
-                    color: b.$2,
-                    label: b.$1,
-                    selected: look.bubble == b.$2,
-                    onTap: () => a.setLook(_id, look.copyWith(bubble: b.$2)),
-                  ),
-              ],
-            ),
-          ),
+              ),
 
-          // ── Font size ──
-          ...[
-            header('Font size', wholeApp: true),
+              // ── Theme collections ──
+              header('Theme collections · ${Appearance.collections.length}'),
+              SizedBox(
+                height: 150,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: side,
+                  itemCount: Appearance.collections.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 12),
+                  itemBuilder: (_, i) => _CollectionCard(
+                    collection: Appearance.collections[i],
+                    selected: selectedCollection == i,
+                    onTap: () => _id == null ? a.setCollection(i) : a.setLook(_id, look.copyWith(collection: i)),
+                  ),
+                ),
+              ),
+            ],
+
+            // ── Wallpaper dimming ──
+            if (look.wallpaper != 'none') ...[
+              header('Wallpaper dimming'),
+              Padding(
+                padding: side,
+                child: SectionCard(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  child: Row(
+                    children: [
+                      Icon(Icons.wb_sunny_outlined, size: 18, color: AppColors.ink3),
+                      Expanded(
+                        child: Slider(
+                          value: (_dimDraft ?? look.dim).clamp(0.0, 0.8),
+                          max: 0.8,
+                          activeColor: AppColors.primary,
+                          inactiveColor: AppColors.border,
+                          onChanged: (v) => setState(() => _dimDraft = v),
+                          onChangeEnd: (v) {
+                            a.setLook(_id, look.copyWith(dim: v));
+                            setState(() => _dimDraft = null);
+                          },
+                        ),
+                      ),
+                      Icon(Icons.wb_sunny_rounded, size: 18, color: AppColors.ink3),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+
+            // ── Chat wallpaper ──
+            header('Chat wallpaper · ${Appearance.wallpapers.length}'),
             Padding(
               padding: side,
-              child: Row(
+              child: GridView(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 120,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 0.66,
+                ),
                 children: [
-                  for (final f in Appearance.fontSizes) ...[
-                    Expanded(
-                      child: _Pill(
-                        label: Appearance.fontLabels[f]!,
-                        sample: 15.0 * (f == 'small' ? 0.9 : (f == 'large' ? 1.15 : 1.0)),
-                        selected: a.fontSize == f,
-                        onTap: () => a.setFontSize(f),
-                      ),
+                  _WallpaperTile(
+                    label: look.wallpaper == 'image' ? 'Change photo' : 'Gallery',
+                    selected: look.wallpaper == 'image',
+                    onTap: () => _pickPhoto(a, look),
+                    preview: look.wallpaper == 'image'
+                        ? WallpaperView(look: look.copyWith(dim: 0))
+                        : ColoredBox(
+                            color: AppColors.input,
+                            child: Center(child: Icon(Icons.add_photo_alternate_outlined, color: AppColors.primary, size: 28)),
+                          ),
+                  ),
+                  for (final w in Appearance.wallpapers)
+                    _WallpaperTile(
+                      label: w.name,
+                      selected: look.wallpaper == w.id,
+                      onTap: () => a.setLook(_id, look.copyWith(wallpaper: w.id, clearImage: true)),
+                      preview: WallpaperView(look: ChatLook(wallpaper: w.id)),
                     ),
-                    if (f != Appearance.fontSizes.last) const SizedBox(width: 10),
-                  ],
                 ],
               ),
             ),
-          ],
 
-          const SizedBox(height: 26),
-          Center(
-            child: _id == null
-                ? TextButton.icon(
-                    onPressed: () {
-                      a.resetChatLook();
-                      showToast(context, 'Wallpaper, bubble style and font size reset', icon: Icons.restart_alt_rounded);
-                    },
-                    icon: Icon(Icons.restart_alt_rounded, color: AppColors.ink2),
-                    label: Text('Reset chat look', style: AppText.labelMd.copyWith(color: AppColors.ink2)),
-                  )
-                : OutlinedButton.icon(
-                    onPressed: a.hasOwnLook(_id!)
-                        ? () {
-                            a.useAppDefault(_id!);
-                            showToast(context, 'This chat now uses your app look', icon: Icons.restart_alt_rounded);
-                          }
-                        : null,
-                    icon: const Icon(Icons.restart_alt_rounded),
-                    label: const Text('Use app default for this chat'),
+            // ── Bubble style ──
+            header('Bubble style'),
+            SizedBox(
+              height: 82,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: side,
+                children: [
+                  _BubbleTile(
+                    color: Appearance.bubbleOf(look.copyWith(clearBubble: true)),
+                    label: 'Theme',
+                    isTheme: true,
+                    selected: look.bubble == null,
+                    onTap: () => a.setLook(_id, look.copyWith(clearBubble: true)),
                   ),
-          ),
-          const SizedBox(height: 6),
-          Text('Saved on this phone only.', textAlign: TextAlign.center, style: AppText.labelXs),
-        ],
+                  for (final b in Appearance.bubbleColors)
+                    _BubbleTile(
+                      color: b.$2,
+                      label: b.$1,
+                      selected: look.bubble == b.$2,
+                      onTap: () => a.setLook(_id, look.copyWith(bubble: b.$2)),
+                    ),
+                ],
+              ),
+            ),
+
+            // ── Font size ──
+            ...[
+              header('Font size', wholeApp: true),
+              Padding(
+                padding: side,
+                child: Row(
+                  children: [
+                    for (final f in Appearance.fontSizes) ...[
+                      Expanded(
+                        child: _Pill(
+                          label: Appearance.fontLabels[f]!,
+                          sample: 15.0 * (f == 'small' ? 0.9 : (f == 'large' ? 1.15 : 1.0)),
+                          selected: a.fontSize == f,
+                          onTap: () => a.setFontSize(f),
+                        ),
+                      ),
+                      if (f != Appearance.fontSizes.last) const SizedBox(width: 10),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+
+            const SizedBox(height: 26),
+            Center(
+              child: _id == null
+                  ? TextButton.icon(
+                      onPressed: () {
+                        a.resetChatLook();
+                        showToast(context, 'Wallpaper, bubble style and font size reset', icon: Icons.restart_alt_rounded);
+                      },
+                      icon: Icon(Icons.restart_alt_rounded, color: AppColors.ink2),
+                      label: Text('Reset chat look', style: AppText.labelMd.copyWith(color: AppColors.ink2)),
+                    )
+                  : OutlinedButton.icon(
+                      onPressed: a.hasOwnLook(_id!)
+                          ? () {
+                              a.useAppDefault(_id!);
+                              showToast(context, 'This chat now uses your app look', icon: Icons.restart_alt_rounded);
+                            }
+                          : null,
+                      icon: const Icon(Icons.restart_alt_rounded),
+                      label: const Text('Use app default for this chat'),
+                    ),
+            ),
+            const SizedBox(height: 6),
+            Text('Saved on this phone only.', textAlign: TextAlign.center, style: AppText.labelXs),
+          ],
+        ),
       ),
     );
   }
@@ -308,7 +311,7 @@ class ChatPreview extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(time, style: AppText.labelXs.copyWith(color: mine ? Colors.white70 : AppColors.ink3, fontSize: 10.5)),
-                if (mine) ...[const SizedBox(width: 3), const Icon(Icons.done_all_rounded, size: 14, color: Color(0xFFA9F0FF))],
+                if (mine) ...[const SizedBox(width: 3), const Icon(Icons.done_all_rounded, size: 14, color: Color(0xFFFFD48A))],
               ],
             ),
           ],
@@ -401,11 +404,11 @@ class WallpaperView extends StatelessWidget {
       final night = parts.length > 2 && parts[2] == 'dark';
       final waves = kind == 'waves';
       return ColoredBox(
-        color: night ? const Color(0xFF111C2D) : const Color(0xFFF0F4F9),
+        color: night ? const Color(0xFF10191D) : const Color(0xFFEEF3F4),
         child: CustomPaint(
           painter: _PatternPainter(
             kind: kind,
-            color: (night ? const Color(0xFF93B4DD) : const Color(0xFF526C90)).withValues(alpha: night ? .14 : .10),
+            color: (night ? const Color(0xFF8ED8D1) : const Color(0xFF134E4A)).withValues(alpha: night ? .14 : .10),
             spacing: waves ? 28 : 22,
             size: waves ? 5 : 2,
           ),
@@ -418,7 +421,7 @@ class WallpaperView extends StatelessWidget {
       child: CustomPaint(
         painter: _PatternPainter(
           kind: 'dots',
-          color: (AppColors.dark ? glow : const Color(0xFF91A4BD)).withValues(alpha: AppColors.dark ? .06 : .10),
+          color: (AppColors.dark ? glow : const Color(0xFF0B6E69)).withValues(alpha: AppColors.dark ? .06 : .10),
           spacing: 18,
           size: 1.6,
         ),
@@ -560,7 +563,7 @@ class _CollectionCard extends StatelessWidget {
               Container(
                 width: 58,
                 height: 15,
-                decoration: BoxDecoration(color: dark ? const Color(0xFF1A2433) : Colors.white, borderRadius: BorderRadius.circular(8)),
+                decoration: BoxDecoration(color: dark ? const Color(0xFF1A262B) : Colors.white, borderRadius: BorderRadius.circular(8)),
               ),
               const SizedBox(height: 6),
               Align(
@@ -576,7 +579,7 @@ class _CollectionCard extends StatelessWidget {
                 collection.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppText.labelMd.copyWith(color: dark ? const Color(0xFFE8EDF5) : const Color(0xFF17243B), fontWeight: FontWeight.w700, fontSize: 12.5),
+                style: AppText.labelMd.copyWith(color: dark ? const Color(0xFFE8EEF0) : const Color(0xFF0E161A), fontWeight: FontWeight.w700, fontSize: 12.5),
               ),
             ],
           ),

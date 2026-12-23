@@ -8,6 +8,7 @@ import 'package:record/record.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../state/appearance.dart';
+import '../../core/layout/adaptive.dart';
 import '../../core/theme/accent_scope.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -81,7 +82,7 @@ class _ImageBody extends StatelessWidget {
     final path = message.mediaPath;
     final exists = path != null && File(path).existsSync();
     return GestureDetector(
-      onTap: exists ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => FullScreenImage(path: path))) : null,
+      onTap: exists ? () => openFullScreen(context, FullScreenImage(path: path)) : null,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(14),
         child: exists
@@ -104,11 +105,11 @@ class _VideoBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final path = message.mediaPath;
     return GestureDetector(
-      onTap: path == null ? null : () => Navigator.push(context, MaterialPageRoute(builder: (_) => VideoPlayerScreen(path: path))),
+      onTap: path == null ? null : () => openFullScreen(context, VideoPlayerScreen(path: path)),
       child: Container(
         width: 232,
         height: 150,
-        decoration: BoxDecoration(color: const Color(0xFF111827), borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(color: const Color(0xFF0E161A), borderRadius: BorderRadius.circular(14)),
         child: Stack(
           children: [
             const Center(child: Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: 54)),

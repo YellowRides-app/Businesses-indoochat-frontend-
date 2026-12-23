@@ -21,8 +21,12 @@ class ThemeCollection {
   /// Chat background in light mode.
   final Color canvas;
 
-  Color canvasFor(bool dark) => dark ? Color.lerp(ink, const Color(0xFF080F18), .93)! : canvas;
-  Color bubbleFor(bool dark) => dark ? Color.lerp(ink, Colors.black, .22)! : ink;
+  Color canvasFor(bool dark) => dark ? Color.lerp(ink, AppColors.night, .93)! : canvas;
+  Color bubbleFor(bool dark) => !dark
+      ? ink
+      : ink == AppColors.emeraldTeal
+      ? AppColors.mutedTeal
+      : Color.lerp(ink, Colors.black, .22)!;
   Color accentFor(bool dark) => dark ? glow : ink;
 }
 
@@ -105,7 +109,7 @@ class Appearance extends ChangeNotifier {
 
   // ─── theme collections ───
   static const collections = <ThemeCollection>[
-    ThemeCollection('Signature Blue', Color(0xFF245EDB), Color(0xFF4F82EC), Color(0xFFEFF3F8)),
+    ThemeCollection('IndooChat Teal', AppColors.emeraldTeal, AppColors.emeraldTealNight, AppColors.offWhite),
     ThemeCollection('Emerald', Color(0xFF087354), Color(0xFF65DBB3), Color(0xFFEDF7F2)),
     ThemeCollection('Violet', Color(0xFF6D38C5), Color(0xFFC6A3FF), Color(0xFFF4EFFB)),
     ThemeCollection('Rose', Color(0xFFB62E61), Color(0xFFFFA1C2), Color(0xFFFCF0F5)),
@@ -117,6 +121,7 @@ class Appearance extends ChangeNotifier {
     ThemeCollection('Graphite', Color(0xFF46566D), Color(0xFFB0C4DF), Color(0xFFF0F3F7)),
     ThemeCollection('Cocoa', Color(0xFF79513D), Color(0xFFE3BDA5), Color(0xFFF8F1EB)),
     ThemeCollection('Ocean', Color(0xFF146AAB), Color(0xFF8ACBFF), Color(0xFFEDF5FC)),
+    ThemeCollection('Signature Blue', Color(0xFF245EDB), Color(0xFF4F82EC), Color(0xFFEFF3F8)),
   ];
 
   // ─── wallpapers ───

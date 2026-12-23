@@ -52,7 +52,7 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.dark ? const Color(0xFF2A3547) : AppColors.ink,
+        backgroundColor: AppColors.dark ? const Color(0xFF22323A) : AppColors.ink,
         contentTextStyle: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),

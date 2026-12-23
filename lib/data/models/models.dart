@@ -73,7 +73,7 @@ class Product {
     this.visible = true,
     this.sizes = const [],
     this.icon = Icons.checkroom_rounded,
-    this.tint = const Color(0xFFDCE7FF),
+    this.tint = const Color(0xFFCFE3E1),
     List<String>? photos,
   }) : photos = photos ?? [];
 
@@ -361,12 +361,12 @@ class ChatLabel {
 
 /// Colours a business can pick for a label.
 const labelPalette = <Color>[
-  Color(0xFF245EDB), // blue
+  Color(0xFF0B6E69), // IndooChat teal
   Color(0xFF2E7D32), // green
   Color(0xFFE65100), // orange
   Color(0xFFC62828), // red
   Color(0xFF6A1B9A), // purple
-  Color(0xFF00838F), // teal
+  Color(0xFF1565C0), // blue
   Color(0xFFAD1457), // pink
   Color(0xFF8A6D00), // mustard
 ];

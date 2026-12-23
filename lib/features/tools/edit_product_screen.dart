@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
@@ -61,7 +62,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
   }
 
   Future<void> _photoOptions(int i) async {
-    final v = await showModalBottomSheet<String>(
+    final v = await showAppSheet<String>(
       context: context,
       builder: (ctx) => SafeArea(
         child: Column(
@@ -94,7 +95,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
       case 'remove':
         setState(() => _photos.removeAt(i));
       case 'view':
-        Navigator.push(context, MaterialPageRoute(builder: (_) => FullScreenImage(path: _photos[i])));
+        openFullScreen(context, FullScreenImage(path: _photos[i]));
     }
   }
 
@@ -149,181 +150,183 @@ class _EditProductScreenState extends State<EditProductScreen> {
         leading: const BackBtn(icon: Icons.close_rounded),
         actions: [if (!_isNew) CircleIconBtn(icon: Icons.delete_outline_rounded, fg: AppColors.destructive, onTap: _delete, tooltip: 'Delete product')],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-        children: [
-          SizedBox(
-            height: 96,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              children: [
-                if (_photos.isEmpty)
-                  Container(
-                    width: 96,
-                    margin: const EdgeInsets.only(right: 10),
-                    decoration: BoxDecoration(
-                      color: AppColors.soft(_p.tint),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Center(child: Icon(_p.icon, size: 42, color: AppColors.primary)),
-                  ),
-                for (var i = 0; i < _photos.length; i++)
-                  GestureDetector(
-                    onTap: () => _photoOptions(i),
-                    child: Container(
+      body: PageWidth(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          children: [
+            SizedBox(
+              height: 96,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  if (_photos.isEmpty)
+                    Container(
                       width: 96,
                       margin: const EdgeInsets.only(right: 10),
-                      clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
+                        color: AppColors.soft(_p.tint),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: i == 0 ? AppColors.primary : AppColors.border, width: i == 0 ? 2 : 1),
+                        border: Border.all(color: AppColors.border),
                       ),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          PhotoOrIcon(path: _photos[i], icon: _p.icon, bg: _p.tint, size: 96, radius: 14),
-                          if (i == 0)
-                            Positioned(
-                              left: 6,
-                              bottom: 6,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(6)),
-                                child: Text('Primary', style: AppText.labelSm.copyWith(color: Colors.white, fontSize: 10)),
+                      child: Center(child: Icon(_p.icon, size: 42, color: AppColors.primary)),
+                    ),
+                  for (var i = 0; i < _photos.length; i++)
+                    GestureDetector(
+                      onTap: () => _photoOptions(i),
+                      child: Container(
+                        width: 96,
+                        margin: const EdgeInsets.only(right: 10),
+                        clipBehavior: Clip.antiAlias,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: i == 0 ? AppColors.primary : AppColors.border, width: i == 0 ? 2 : 1),
+                        ),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            PhotoOrIcon(path: _photos[i], icon: _p.icon, bg: _p.tint, size: 96, radius: 14),
+                            if (i == 0)
+                              Positioned(
+                                left: 6,
+                                bottom: 6,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(6)),
+                                  child: Text('Primary', style: AppText.labelSm.copyWith(color: Colors.white, fontSize: 10)),
+                                ),
                               ),
-                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  GestureDetector(
+                    onTap: _addPhoto,
+                    child: Container(
+                      width: 96,
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryTint.withValues(alpha: 0.5),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppColors.primary.withValues(alpha: 0.4)),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.add_a_photo_outlined, color: AppColors.primary),
+                          const SizedBox(height: 4),
+                          Text('+ Photo', style: AppText.labelMd.copyWith(color: AppColors.primary)),
                         ],
                       ),
                     ),
                   ),
-                GestureDetector(
-                  onTap: _addPhoto,
-                  child: Container(
-                    width: 96,
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryTint.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppColors.primary.withValues(alpha: 0.4)),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.add_a_photo_outlined, color: AppColors.primary),
-                        const SizedBox(height: 4),
-                        Text('+ Photo', style: AppText.labelMd.copyWith(color: AppColors.primary)),
-                      ],
-                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            const FieldLabel('Product Name *'),
+            ScrollSafeField(
+              child: TextField(controller: _name, style: AppText.bodyLg.copyWith(fontSize: 15)),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const FieldLabel('Price (INR ₹) *'),
+                      ScrollSafeField(
+                        child: TextField(
+                          controller: _price,
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          style: AppText.bodyLg.copyWith(fontSize: 15),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const FieldLabel('SKU / Code'),
+                      ScrollSafeField(
+                        child: TextField(controller: _sku, style: AppText.bodyLg.copyWith(fontSize: 15)),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 16),
-          const FieldLabel('Product Name *'),
-          ScrollSafeField(
-            child: TextField(controller: _name, style: AppText.bodyLg.copyWith(fontSize: 15)),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const FieldLabel('Price (INR ₹) *'),
-                    ScrollSafeField(
-                      child: TextField(
-                        controller: _price,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        style: AppText.bodyLg.copyWith(fontSize: 15),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const FieldLabel('SKU / Code'),
-                    ScrollSafeField(
-                      child: TextField(controller: _sku, style: AppText.bodyLg.copyWith(fontSize: 15)),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          const FieldLabel('Collection'),
-          SelectBox(
-            text: _p.collection,
-            icon: Icons.expand_more_rounded,
-            onTap: () => showModalBottomSheet<void>(
-              context: context,
-              builder: (ctx) => SafeArea(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final c in {...s.collections, _p.collection})
+            const SizedBox(height: 10),
+            const FieldLabel('Collection'),
+            SelectBox(
+              text: _p.collection,
+              icon: Icons.expand_more_rounded,
+              onTap: () => showAppSheet<void>(
+                context: context,
+                builder: (ctx) => SafeArea(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final c in {...s.collections, _p.collection})
+                        ListTile(
+                          title: Text(c),
+                          trailing: c == _p.collection ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
+                          onTap: () {
+                            setState(() => _p.collection = c);
+                            Navigator.pop(ctx);
+                          },
+                        ),
                       ListTile(
-                        title: Text(c),
-                        trailing: c == _p.collection ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
-                        onTap: () {
-                          setState(() => _p.collection = c);
+                        leading: Icon(Icons.add_rounded, color: AppColors.primary),
+                        title: Text(
+                          'New collection',
+                          style: AppText.bodyMd.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600),
+                        ),
+                        onTap: () async {
                           Navigator.pop(ctx);
+                          final name = await _askCollectionName();
+                          if (name != null && name.isNotEmpty) setState(() => _p.collection = name);
                         },
                       ),
-                    ListTile(
-                      leading: Icon(Icons.add_rounded, color: AppColors.primary),
-                      title: Text(
-                        'New collection',
-                        style: AppText.bodyMd.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600),
-                      ),
-                      onTap: () async {
-                        Navigator.pop(ctx);
-                        final name = await _askCollectionName();
-                        if (name != null && name.isNotEmpty) setState(() => _p.collection = name);
-                      },
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: 10),
-          const FieldLabel('Description'),
-          ScrollSafeField(
-            child: TextField(controller: _desc, maxLines: 4, minLines: 3, style: AppText.bodyMd.copyWith(fontSize: 15)),
-          ),
-          const SizedBox(height: 10),
-          const FieldLabel('Stock Quantity'),
-          ScrollSafeField(
-            child: TextField(controller: _stock, keyboardType: TextInputType.number, style: AppText.bodyLg.copyWith(fontSize: 15)),
-          ),
-          const SizedBox(height: 14),
-          SectionCard(
-            child: Column(
-              children: [
-                _SwitchRow(
-                  title: 'In Stock',
-                  sub: "Show 'Create Order' CTA in chats",
-                  value: (int.tryParse(_stock.text) ?? 0) > 0,
-                  onChanged: (v) => setState(() => _stock.text = v ? (_p.stock > 0 ? '${_p.stock}' : '10') : '0'),
-                ),
-                const Divider(),
-                _SwitchRow(
-                  title: 'Visible in Storefront',
-                  sub: 'Customers can browse via store link',
-                  value: _p.visible,
-                  onChanged: (v) => setState(() => _p.visible = v),
-                ),
-              ],
+            const SizedBox(height: 10),
+            const FieldLabel('Description'),
+            ScrollSafeField(
+              child: TextField(controller: _desc, maxLines: 4, minLines: 3, style: AppText.bodyMd.copyWith(fontSize: 15)),
             ),
-          ),
-        ],
+            const SizedBox(height: 10),
+            const FieldLabel('Stock Quantity'),
+            ScrollSafeField(
+              child: TextField(controller: _stock, keyboardType: TextInputType.number, style: AppText.bodyLg.copyWith(fontSize: 15)),
+            ),
+            const SizedBox(height: 14),
+            SectionCard(
+              child: Column(
+                children: [
+                  _SwitchRow(
+                    title: 'In Stock',
+                    sub: "Show 'Create Order' CTA in chats",
+                    value: (int.tryParse(_stock.text) ?? 0) > 0,
+                    onChanged: (v) => setState(() => _stock.text = v ? (_p.stock > 0 ? '${_p.stock}' : '10') : '0'),
+                  ),
+                  const Divider(),
+                  _SwitchRow(
+                    title: 'Visible in Storefront',
+                    sub: 'Customers can browse via store link',
+                    value: _p.visible,
+                    onChanged: (v) => setState(() => _p.visible = v),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
       bottomNavigationBar: BottomCta(
         child: PrimaryButton(label: 'Save Product', loading: _saving, onPressed: _save),

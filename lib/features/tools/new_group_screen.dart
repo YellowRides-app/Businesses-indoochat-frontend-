@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
@@ -65,94 +66,96 @@ class _NewGroupScreenState extends State<NewGroupScreen> {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Row(
-            children: [
-              GestureDetector(
-                onTap: () async {
-                  final c = await choosePhoto(context, title: 'Group photo', canRemove: _photo != null);
-                  if (c != null) setState(() => _photo = c.removed ? null : c.path);
-                },
-                child: Tooltip(
-                  message: 'Add group photo',
-                  child: PhotoOrIcon(path: _photo, icon: Icons.add_a_photo_outlined, size: 64, iconSize: 26),
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const FieldLabel('Group Name'),
-                    ScrollSafeField(
-                      child: TextField(
-                        controller: _name,
-                        style: AppText.bodyLg.copyWith(fontSize: 15),
-                        decoration: InputDecoration(hintText: widget.community ? 'Community name' : 'Group name'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          SectionCard(
-            padding: const EdgeInsets.all(14),
-            child: Row(
+      body: PageWidth(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Row(
               children: [
-                Icon(Icons.campaign_outlined, color: AppColors.primary),
-                const SizedBox(width: 12),
+                GestureDetector(
+                  onTap: () async {
+                    final c = await choosePhoto(context, title: 'Group photo', canRemove: _photo != null);
+                    if (c != null) setState(() => _photo = c.removed ? null : c.path);
+                  },
+                  child: Tooltip(
+                    message: 'Add group photo',
+                    child: PhotoOrIcon(path: _photo, icon: Icons.add_a_photo_outlined, size: 64, iconSize: 26),
+                  ),
+                ),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Announcement-Only Mode', style: AppText.labelLg.copyWith(fontSize: 15)),
-                      Text('Only admins can send messages', style: AppText.sub),
+                      const FieldLabel('Group Name'),
+                      ScrollSafeField(
+                        child: TextField(
+                          controller: _name,
+                          style: AppText.bodyLg.copyWith(fontSize: 15),
+                          decoration: InputDecoration(hintText: widget.community ? 'Community name' : 'Group name'),
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                Toggle(value: _announce, onChanged: (v) => setState(() => _announce = v)),
               ],
             ),
-          ),
-          const SizedBox(height: 18),
-          SmallCaps('Add customers (${_members.length} selected)'),
-          const SizedBox(height: 8),
-          SectionCard(
-            child: Column(
-              children: [
-                for (final c in customers)
-                  InkWell(
-                    onTap: () => setState(() => _members.contains(c.id) ? _members.remove(c.id) : _members.add(c.id)),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                      child: Row(
-                        children: [
-                          Avatar(initials: c.initials, size: 42),
-                          const SizedBox(width: 12),
-                          Expanded(child: Text(c.name, style: AppText.labelLg.copyWith(fontSize: 15))),
-                          AnimatedContainer(
-                            duration: const Duration(milliseconds: 120),
-                            width: 24,
-                            height: 24,
-                            decoration: BoxDecoration(
-                              color: _members.contains(c.id) ? AppColors.primary : Colors.transparent,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: _members.contains(c.id) ? AppColors.primary : AppColors.ink3, width: 2),
-                            ),
-                            child: _members.contains(c.id) ? const Icon(Icons.check_rounded, size: 16, color: Colors.white) : null,
-                          ),
-                        ],
-                      ),
+            const SizedBox(height: 14),
+            SectionCard(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  Icon(Icons.campaign_outlined, color: AppColors.primary),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Announcement-Only Mode', style: AppText.labelLg.copyWith(fontSize: 15)),
+                        Text('Only admins can send messages', style: AppText.sub),
+                      ],
                     ),
                   ),
-              ],
+                  Toggle(value: _announce, onChanged: (v) => setState(() => _announce = v)),
+                ],
+              ),
             ),
-          ),
-        ],
+            const SizedBox(height: 18),
+            SmallCaps('Add customers (${_members.length} selected)'),
+            const SizedBox(height: 8),
+            SectionCard(
+              child: Column(
+                children: [
+                  for (final c in customers)
+                    InkWell(
+                      onTap: () => setState(() => _members.contains(c.id) ? _members.remove(c.id) : _members.add(c.id)),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        child: Row(
+                          children: [
+                            Avatar(initials: c.initials, size: 42),
+                            const SizedBox(width: 12),
+                            Expanded(child: Text(c.name, style: AppText.labelLg.copyWith(fontSize: 15))),
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 120),
+                              width: 24,
+                              height: 24,
+                              decoration: BoxDecoration(
+                                color: _members.contains(c.id) ? AppColors.primary : Colors.transparent,
+                                shape: BoxShape.circle,
+                                border: Border.all(color: _members.contains(c.id) ? AppColors.primary : AppColors.ink3, width: 2),
+                              ),
+                              child: _members.contains(c.id) ? const Icon(Icons.check_rounded, size: 16, color: Colors.white) : null,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
       bottomNavigationBar: BottomCta(
         child: PrimaryButton(

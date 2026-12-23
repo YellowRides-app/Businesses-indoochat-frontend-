@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/brand_logo.dart';
 import '../../core/widgets/widgets.dart';
 import '../../state/app_state.dart';
 import '../calls/calls_screen.dart';
@@ -11,7 +13,8 @@ import '../settings/settings_screen.dart';
 import '../tools/tools_hub_screen.dart';
 import '../updates/updates_screen.dart';
 
-/// 5 core bottom tabs: Chats · Updates · Calls · Tools · Settings
+/// 5 core tabs: Chats · Updates · Calls · Tools · Settings.
+/// Bottom bar on phones, rail on the left from [Breakpoints.rail]; list and page side by side from [Breakpoints.twoPane].
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, this.showWelcome = false, this.initialTab = 0});
   final bool showWelcome;
@@ -29,7 +32,21 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int get _tab => HomeShell.tab.value;
 
-  void select(int i) => HomeShell.tab.value = i;
+  static const _tabs = <(IconData, IconData, String, Widget, String)>[
+    (Icons.chat_bubble_rounded, Icons.chat_bubble_outline_rounded, 'Chats', InboxScreen(), 'Pick a chat to read and reply'),
+    (Icons.view_carousel_rounded, Icons.view_carousel_outlined, 'Updates', UpdatesScreen(), 'Status, catalog highlights and channels open here'),
+    (Icons.call_rounded, Icons.call_outlined, 'Calls', CallsScreen(), 'Plan a call with a customer'),
+    (Icons.business_center_rounded, Icons.business_center_outlined, 'Tools', ToolsHubScreen(), 'Pick a business tool to open it here'),
+    (Icons.settings_rounded, Icons.settings_outlined, 'Settings', SettingsScreen(), 'Pick a setting to change it here'),
+  ];
+  final _panes = [for (final _ in _tabs) GlobalKey<TabPanesState>()];
+  final _bodyKey = GlobalKey();
+
+  void _select(int i) {
+    // Tapping the open tab again goes back to its list.
+    if (i == _tab) _panes[i].currentState?.closePages();
+    HomeShell.tab.value = i;
+  }
 
   void _onTab() => setState(() {});
 
@@ -54,47 +71,102 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final unread = context.select<AppState, int>((s) => s.unreadThreads);
-    return Scaffold(
-      body: IndexedStack(index: _tab, children: const [InboxScreen(), UpdatesScreen(), CallsScreen(), ToolsHubScreen(), SettingsScreen()]),
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-          child: Container(
-            height: 66,
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(34),
-              border: Border.all(color: AppColors.border),
-              boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 18, offset: Offset(0, 6))],
-            ),
-            child: Row(
+    final width = MediaQuery.sizeOf(context).width;
+    final rail = width >= Breakpoints.rail;
+    final twoPane = width >= Breakpoints.twoPane;
+    final items = [
+      for (var i = 0; i < _tabs.length; i++)
+        _NavItem(icon: _tabs[i].$1, outline: _tabs[i].$2, label: _tabs[i].$3, selected: _tab == i, badge: i == 0 ? unread : 0, onTap: () => _select(i)),
+    ];
+
+    final body = IndexedStack(
+      key: _bodyKey, // keeps every tab as it was when the rail appears or goes away
+      index: _tab,
+      children: [
+        for (var i = 0; i < _tabs.length; i++)
+          TabPanes(
+            key: _panes[i],
+            list: _tabs[i].$4,
+            hint: _tabs[i].$5,
+            active: _tab == i,
+            twoPane: twoPane,
+            bottomBar: rail ? null : _BottomBar(items: items),
+          ),
+      ],
+    );
+    return Material(
+      color: AppColors.surface,
+      child: !rail
+          ? body
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _NavItem(
-                  icon: Icons.chat_bubble_rounded,
-                  outline: Icons.chat_bubble_outline_rounded,
-                  label: 'Chats',
-                  selected: _tab == 0,
-                  badge: unread,
-                  onTap: () => select(0),
+                _Rail(items: items),
+                VerticalDivider(width: 1, color: AppColors.border),
+                Expanded(
+                  child: MediaQuery.removePadding(context: context, removeLeft: true, child: body),
                 ),
-                _NavItem(
-                  icon: Icons.view_carousel_rounded,
-                  outline: Icons.view_carousel_outlined,
-                  label: 'Updates',
-                  selected: _tab == 1,
-                  onTap: () => select(1),
-                ),
-                _NavItem(icon: Icons.call_rounded, outline: Icons.call_outlined, label: 'Calls', selected: _tab == 2, onTap: () => select(2)),
-                _NavItem(
-                  icon: Icons.business_center_rounded,
-                  outline: Icons.business_center_outlined,
-                  label: 'Tools',
-                  selected: _tab == 3,
-                  onTap: () => select(3),
-                ),
-                _NavItem(icon: Icons.settings_rounded, outline: Icons.settings_outlined, label: 'Settings', selected: _tab == 4, onTap: () => select(4)),
+              ],
+            ),
+    );
+  }
+}
+
+/// Floating pill with the 5 tabs, on phones.
+class _BottomBar extends StatelessWidget {
+  const _BottomBar({required this.items});
+  final List<Widget> items;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+      child: Container(
+        // Lower, without the names, on a very short window such as a Flip's cover screen.
+        height: Breakpoints.isShort(MediaQuery.sizeOf(context).height) ? 48 : 66,
+        padding: EdgeInsets.all(Breakpoints.isShort(MediaQuery.sizeOf(context).height) ? 4 : 6),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(34),
+          border: Border.all(color: AppColors.border),
+          boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 18, offset: Offset(0, 6))],
+        ),
+        child: Row(children: [for (final i in items) Expanded(child: i)]),
+      ),
+    ),
+  );
+}
+
+/// The same 5 tabs down the left side, on tablets, unfolded phones and in landscape.
+class _Rail extends StatelessWidget {
+  const _Rail({required this.items});
+  final List<Widget> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final short = Breakpoints.isShort(MediaQuery.sizeOf(context).height);
+    return ColoredBox(
+      color: AppColors.surface,
+      child: SafeArea(
+        right: false,
+        child: SizedBox(
+          width: Breakpoints.railWidth,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            child: Column(
+              children: [
+                if (!short) ...[const SizedBox(height: 4), const BrandLogo(size: 44), const SizedBox(height: 18)],
+                for (final i in items)
+                  Flexible(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxHeight: 60),
+                        child: SizedBox.expand(child: i),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -116,7 +188,12 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = selected ? Colors.white : AppColors.ink2;
-    return Expanded(
+    final size = MediaQuery.sizeOf(context);
+    final iconOnly = Breakpoints.isShort(size.height) && size.width < Breakpoints.rail;
+    return Semantics(
+      button: true,
+      label: iconOnly ? label : null,
+      selected: selected,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
@@ -142,16 +219,18 @@ class _NavItem extends StatelessWidget {
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: selected ? AppColors.primary : AppColors.surface, width: 1.5),
                         ),
-                        child: Text('$badge', style: AppText.labelSm.copyWith(color: Colors.white, fontSize: 10)),
+                        child: Text('$badge', style: AppText.labelSm.copyWith(color: AppColors.onBadge, fontSize: 10)),
                       ),
                     ),
                 ],
               ),
-              const SizedBox(height: 2),
-              Text(
-                label,
-                style: AppText.labelXs.copyWith(color: fg, fontWeight: FontWeight.w600, fontSize: 11.5),
-              ),
+              if (!iconOnly) ...[
+                const SizedBox(height: 2),
+                Text(
+                  label,
+                  style: AppText.labelXs.copyWith(color: fg, fontWeight: FontWeight.w600, fontSize: 11.5),
+                ),
+              ],
             ],
           ),
         ),
