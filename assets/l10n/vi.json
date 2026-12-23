@@ -60,7 +60,7 @@
  "Security, Verification, Delete Account": "Bảo mật, xác minh, xóa tài khoản",
  "Privacy & E2EE": "Quyền riêng tư và E2EE",
  "Blocked Contacts, App Lock (Face ID)": "Liên hệ bị chặn, khóa ứng dụng (Face ID)",
- "Theme, wallpaper, bubble style, font size": "Chủ đề, hình nền, kiểu bong bóng, cỡ chữ",
+ "Theme, wallpaper, bubble style": "Chủ đề, hình nền, kiểu bong bóng",
  "Language Intelligence": "Trí tuệ ngôn ngữ",
  "Universal translation engine and voice layers": "Dịch mọi ngôn ngữ và giọng nói",
  "Translation plan": "Gói dịch",
@@ -157,5 +157,6 @@
  "Event": "Sự kiện",
  "Gallery": "Thư viện",
  "More options": "Tùy chọn khác",
- "Close": "Đóng"
+ "Close": "Đóng",
+ "Conversation Experience": "Trải nghiệm trò chuyện"
 }

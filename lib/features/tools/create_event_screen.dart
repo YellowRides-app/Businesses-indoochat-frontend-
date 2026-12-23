@@ -226,7 +226,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                       onChanged: (_) => setState(() => invited.contains(c.id) ? invited.remove(c.id) : invited.add(c.id)),
                       secondary: Avatar(initials: c.initials, size: 38),
                       title: Text(c.name, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
-                      subtitle: Text(leftToRight(c.phone), style: AppText.labelXs),
+                      subtitle: Text(c.phone, style: AppText.labelXs),
                     ),
                 ],
               ),

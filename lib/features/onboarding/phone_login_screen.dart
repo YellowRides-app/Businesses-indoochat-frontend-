@@ -98,7 +98,6 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                 border: Border.all(color: focused ? AppColors.primary : AppColors.border, width: focused ? 1.6 : 1),
               ),
               child: Row(
-                textDirection: TextDirection.ltr, // phone numbers read left to right in every language
                 children: [
                   InkWell(
                     onTap: _pickCountry,
@@ -106,15 +105,10 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       child: Row(
-                        textDirection: TextDirection.ltr,
                         children: [
                           Text(_flag, style: const TextStyle(fontSize: 18)),
                           const SizedBox(width: 4),
-                          Text(
-                            _code,
-                            textDirection: TextDirection.ltr,
-                            style: AppText.bodyLg.copyWith(fontWeight: FontWeight.w600),
-                          ),
+                          Text(_code, style: AppText.bodyLg.copyWith(fontWeight: FontWeight.w600)),
                           const SizedBox(width: 4),
                           Icon(Icons.expand_more_rounded, color: AppColors.ink3, size: 20),
                         ],
@@ -125,7 +119,6 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                   Expanded(
                     child: TextField(
                       controller: _phone,
-                      textDirection: TextDirection.ltr,
                       focusNode: _focus,
                       autofocus: false,
                       keyboardType: TextInputType.phone,

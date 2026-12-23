@@ -60,7 +60,7 @@
  "Security, Verification, Delete Account": "பாதுகாப்பு, சரிபார்ப்பு, கணக்கை நீக்கு",
  "Privacy & E2EE": "தனியுரிமை & E2EE",
  "Blocked Contacts, App Lock (Face ID)": "தடுத்த தொடர்புகள், ஆப் பூட்டு (Face ID)",
- "Theme, wallpaper, bubble style, font size": "தீம், வால்பேப்பர், குமிழி பாணி, எழுத்து அளவு",
+ "Theme, wallpaper, bubble style": "தீம், வால்பேப்பர், குமிழி பாணி",
  "Language Intelligence": "மொழி அறிவு",
  "Universal translation engine and voice layers": "எல்லா மொழிகளுக்கும் மொழிபெயர்ப்பும் குரலும்",
  "Translation plan": "மொழிபெயர்ப்புத் திட்டம்",
@@ -157,5 +157,6 @@
  "Event": "நிகழ்வு",
  "Gallery": "கேலரி",
  "More options": "மேலும் விருப்பங்கள்",
- "Close": "மூடு"
+ "Close": "மூடு",
+ "Conversation Experience": "உரையாடல் அனுபவம்"
 }

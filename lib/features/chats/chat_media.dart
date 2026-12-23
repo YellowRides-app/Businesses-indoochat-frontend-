@@ -67,7 +67,7 @@ class MediaBubble extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    Text(leftToRight(tr(message.time)), style: AppText.labelXs.copyWith(color: mine ? Colors.white70 : AppColors.ink3)),
+                    Text(tr(message.time), style: AppText.labelXs.copyWith(color: mine ? Colors.white70 : AppColors.ink3)),
                     if (mine) ...[const SizedBox(width: 4), ticks],
                   ],
                 ),

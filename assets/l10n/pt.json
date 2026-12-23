@@ -60,7 +60,7 @@
  "Security, Verification, Delete Account": "Segurança, verificação, eliminar conta",
  "Privacy & E2EE": "Privacidade e E2EE",
  "Blocked Contacts, App Lock (Face ID)": "Contactos bloqueados, bloqueio da app (Face ID)",
- "Theme, wallpaper, bubble style, font size": "Tema, fundo, estilo dos balões, tamanho da letra",
+ "Theme, wallpaper, bubble style": "Tema, fundo, estilo dos balões",
  "Language Intelligence": "Inteligência linguística",
  "Universal translation engine and voice layers": "Tradução universal e voz",
  "Translation plan": "Plano de tradução",
@@ -157,5 +157,6 @@
  "Event": "Evento",
  "Gallery": "Galeria",
  "More options": "Mais opções",
- "Close": "Fechar"
+ "Close": "Fechar",
+ "Conversation Experience": "Experiência de conversa"
 }

@@ -60,7 +60,7 @@
  "Security, Verification, Delete Account": "Zabezpečení, ověření, smazání účtu",
  "Privacy & E2EE": "Soukromí a E2EE",
  "Blocked Contacts, App Lock (Face ID)": "Blokované kontakty, zámek aplikace (Face ID)",
- "Theme, wallpaper, bubble style, font size": "Motiv, tapeta, styl bublin, velikost písma",
+ "Theme, wallpaper, bubble style": "Motiv, tapeta, styl bublin",
  "Language Intelligence": "Jazyková inteligence",
  "Universal translation engine and voice layers": "Překlad všech jazyků a hlas",
  "Translation plan": "Plán překladů",
@@ -157,5 +157,6 @@
  "Event": "Událost",
  "Gallery": "Galerie",
  "More options": "Další možnosti",
- "Close": "Zavřít"
+ "Close": "Zavřít",
+ "Conversation Experience": "Prostředí konverzace"
 }

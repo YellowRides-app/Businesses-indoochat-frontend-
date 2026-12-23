@@ -60,7 +60,7 @@
  "Security, Verification, Delete Account": "સુરક્ષા, ચકાસણી, એકાઉન્ટ ડિલીટ",
  "Privacy & E2EE": "ગોપનીયતા અને E2EE",
  "Blocked Contacts, App Lock (Face ID)": "બ્લૉક કરેલા સંપર્ક, ઍપ લૉક (Face ID)",
- "Theme, wallpaper, bubble style, font size": "થીમ, વૉલપેપર, બબલ સ્ટાઇલ, ફૉન્ટ સાઇઝ",
+ "Theme, wallpaper, bubble style": "થીમ, વૉલપેપર, બબલ સ્ટાઇલ",
  "Language Intelligence": "ભાષા ઇન્ટેલિજન્સ",
  "Universal translation engine and voice layers": "દરેક ભાષાનો અનુવાદ અને વૉઇસ",
  "Translation plan": "અનુવાદ પ્લાન",
@@ -157,5 +157,6 @@
  "Event": "ઇવેન્ટ",
  "Gallery": "ગૅલેરી",
  "More options": "વધુ વિકલ્પો",
- "Close": "બંધ કરો"
+ "Close": "બંધ કરો",
+ "Conversation Experience": "વાતચીતનો અનુભવ"
 }

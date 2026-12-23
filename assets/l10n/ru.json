@@ -60,7 +60,7 @@
  "Security, Verification, Delete Account": "Безопасность, проверка, удаление аккаунта",
  "Privacy & E2EE": "Конфиденциальность и E2EE",
  "Blocked Contacts, App Lock (Face ID)": "Заблокированные контакты, блокировка (Face ID)",
- "Theme, wallpaper, bubble style, font size": "Тема, обои, стиль сообщений, размер шрифта",
+ "Theme, wallpaper, bubble style": "Тема, обои, стиль сообщений",
  "Language Intelligence": "Языковой интеллект",
  "Universal translation engine and voice layers": "Перевод на все языки и голос",
  "Translation plan": "План перевода",
@@ -157,5 +157,6 @@
  "Event": "Событие",
  "Gallery": "Галерея",
  "More options": "Ещё",
- "Close": "Закрыть"
+ "Close": "Закрыть",
+ "Conversation Experience": "Оформление чатов"
 }

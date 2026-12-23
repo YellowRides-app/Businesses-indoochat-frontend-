@@ -94,7 +94,7 @@ class UpdatesScreen extends StatelessWidget {
                                   ? tr('Tap to post new arrival or offer')
                                   : tr('{0} · {1} · tap to view', [
                                       mine.length == 1 ? tr('1 update') : tr('{0} updates', [mine.length]),
-                                      leftToRight(mine.first.time),
+                                      mine.first.time,
                                     ]),
                               style: AppText.sub,
                             ),

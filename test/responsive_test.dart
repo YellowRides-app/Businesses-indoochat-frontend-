@@ -123,6 +123,7 @@ void main() {
       locale: AppLocale.instance.language.locale,
       supportedLocales: [for (final l in appLanguages) l.locale],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      builder: sameLayout,
       home: home,
     ),
   );

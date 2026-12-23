@@ -60,7 +60,7 @@
  "Security, Verification, Delete Account": "الأمان، التحقق، حذف الحساب",
  "Privacy & E2EE": "الخصوصية وE2EE",
  "Blocked Contacts, App Lock (Face ID)": "جهات محظورة، قفل التطبيق (Face ID)",
- "Theme, wallpaper, bubble style, font size": "السمة، الخلفية، شكل الفقاعة، حجم الخط",
+ "Theme, wallpaper, bubble style": "السمة، الخلفية، شكل الفقاعة",
  "Language Intelligence": "ذكاء اللغة",
  "Universal translation engine and voice layers": "ترجمة لكل اللغات والصوت",
  "Translation plan": "خطة الترجمة",
@@ -157,5 +157,6 @@
  "Event": "فعالية",
  "Gallery": "المعرض",
  "More options": "خيارات أخرى",
- "Close": "إغلاق"
+ "Close": "إغلاق",
+ "Conversation Experience": "تجربة المحادثة"
 }

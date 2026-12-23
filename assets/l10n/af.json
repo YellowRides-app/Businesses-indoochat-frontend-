@@ -60,7 +60,7 @@
  "Security, Verification, Delete Account": "Sekuriteit, verifikasie, skrap rekening",
  "Privacy & E2EE": "Privaatheid en E2EE",
  "Blocked Contacts, App Lock (Face ID)": "Geblokkeerde kontakte, programslot (Face ID)",
- "Theme, wallpaper, bubble style, font size": "Tema, muurpapier, borrelstyl, lettergrootte",
+ "Theme, wallpaper, bubble style": "Tema, muurpapier, borrelstyl",
  "Language Intelligence": "Taalintelligensie",
  "Universal translation engine and voice layers": "Vertaling vir alle tale en stem",
  "Translation plan": "Vertaalplan",
@@ -157,5 +157,6 @@
  "Event": "Geleentheid",
  "Gallery": "Galery",
  "More options": "Meer opsies",
- "Close": "Sluit"
+ "Close": "Sluit",
+ "Conversation Experience": "Gesprekservaring"
 }

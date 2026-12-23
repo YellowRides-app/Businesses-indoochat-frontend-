@@ -511,7 +511,6 @@ class _ChatViewState extends State<_ChatView> {
     final target = s.targetLanguageFor(c.id);
     final isTranslated = c.customer.language != target;
 
-    final fontScale = context.watch<Appearance>().fontScale;
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: _ChatAppBar(
@@ -532,38 +531,34 @@ class _ChatViewState extends State<_ChatView> {
           Expanded(
             child: ChatWallpaper(
               conversationId: c.id,
-              // Settings → Chats → Font size scales the message text only.
-              child: MediaQuery(
-                data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(MediaQuery.textScalerOf(context).scale(1) * fontScale)),
-                child: _loading
-                    ? const Center(child: CircularProgressIndicator())
-                    // From the newest message up: a long chat opens at the bottom without building the rest.
-                    // shrinkWrap keeps a short chat at the top.
-                    : Align(
-                        alignment: Alignment.topCenter,
-                        child: ListView.builder(
-                          reverse: true,
-                          shrinkWrap: true,
-                          controller: _scroll,
-                          padding: EdgeInsetsDirectional.fromSTEB(12 + MediaQuery.paddingOf(context).left, 14, 12 + MediaQuery.paddingOf(context).right, 14),
-                          itemCount: msgs.length + (_typing ? 1 : 0),
-                          // A new message moves every other one down a place: keep each row with its own message.
-                          findChildIndexCallback: (key) {
-                            final at = msgs.indexWhere((m) => m.id == (key as ValueKey<String>).value);
-                            return at < 0 ? null : msgs.length - 1 - at + (_typing ? 1 : 0);
-                          },
-                          itemBuilder: (_, i) {
-                            if (_typing && i == 0) return const _TypingBubble(key: ValueKey('typing'));
-                            final m = msgs[msgs.length - 1 - i + (_typing ? 1 : 0)];
-                            final key = ValueKey(m.id);
-                            if (m.kind == MessageKind.system) return KeyedSubtree(key: key, child: _bubble(m));
-                            // text bubbles handle their own long-press (translation pill keeps its own)
-                            final bubble = m.kind == MessageKind.text ? _bubble(m) : GestureDetector(onLongPress: () => _openActions(m), child: _bubble(m));
-                            return Reactable(key: key, message: m, child: bubble);
-                          },
-                        ),
+              child: _loading
+                  ? const Center(child: CircularProgressIndicator())
+                  // From the newest message up: a long chat opens at the bottom without building the rest.
+                  // shrinkWrap keeps a short chat at the top.
+                  : Align(
+                      alignment: Alignment.topCenter,
+                      child: ListView.builder(
+                        reverse: true,
+                        shrinkWrap: true,
+                        controller: _scroll,
+                        padding: EdgeInsetsDirectional.fromSTEB(12 + MediaQuery.paddingOf(context).left, 14, 12 + MediaQuery.paddingOf(context).right, 14),
+                        itemCount: msgs.length + (_typing ? 1 : 0),
+                        // A new message moves every other one down a place: keep each row with its own message.
+                        findChildIndexCallback: (key) {
+                          final at = msgs.indexWhere((m) => m.id == (key as ValueKey<String>).value);
+                          return at < 0 ? null : msgs.length - 1 - at + (_typing ? 1 : 0);
+                        },
+                        itemBuilder: (_, i) {
+                          if (_typing && i == 0) return const _TypingBubble(key: ValueKey('typing'));
+                          final m = msgs[msgs.length - 1 - i + (_typing ? 1 : 0)];
+                          final key = ValueKey(m.id);
+                          if (m.kind == MessageKind.system) return KeyedSubtree(key: key, child: _bubble(m));
+                          // text bubbles handle their own long-press (translation pill keeps its own)
+                          final bubble = m.kind == MessageKind.text ? _bubble(m) : GestureDetector(onLongPress: () => _openActions(m), child: _bubble(m));
+                          return Reactable(key: key, message: m, child: bubble);
+                        },
                       ),
-              ),
+                    ),
             ),
           ),
           // Only these two follow the typing; the messages above stay as they are.
@@ -748,7 +743,7 @@ class _TextBubble extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (message.starred) ...[Icon(Icons.star_rounded, size: 13, color: mine ? Colors.white70 : AppColors.ink3), const SizedBox(width: 4)],
-                      Text(leftToRight(tr(message.time)), style: AppText.labelXs.copyWith(color: mine ? Colors.white70 : AppColors.ink3)),
+                      Text(tr(message.time), style: AppText.labelXs.copyWith(color: mine ? Colors.white70 : AppColors.ink3)),
                       if (mine) ...[const SizedBox(width: 4), _Ticks(status: message.status, light: true)],
                     ],
                   ),
@@ -963,7 +958,7 @@ class _ProductBubble extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(leftToRight(tr(message.time)), style: AppText.labelXs),
+              Text(tr(message.time), style: AppText.labelXs),
               const SizedBox(width: 4),
               _Ticks(status: message.status),
             ],

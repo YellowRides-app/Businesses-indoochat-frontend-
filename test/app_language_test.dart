@@ -81,6 +81,7 @@ void main() {
             locale: locale.language.locale,
             supportedLocales: [for (final l in appLanguages) l.locale],
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            builder: sameLayout,
             home: home,
           ),
         ),
@@ -162,12 +163,11 @@ void main() {
 
   test('right to left: names, prices and messages keep their own direction', () async {
     expect(tr('Order {0}', ['#ORD-882']), 'Order #ORD-882');
-    expect(leftToRight('12:18 PM'), '12:18 PM');
     await locale.choose(language('ur'));
-    expect(tr('{0} days left', [27]), '\u206827\u2069 دن باقی');
-    expect(leftToRight('12:18 PM'), '\u206612:18 PM\u2069');
+    expect(tr('{0} days left', [27]), '\u2067\u206827\u2069 دن باقی\u2069');
     expect(forCustomer(() => tr('{0} days left', [27])), '27 days left');
-    expect(tr('No such text {0}\nwith two lines.', [1]), '\u2068No such text 1\u2069\n\u2068with two lines.\u2069');
+    expect(tr('No such text {0}\nwith two lines.', [1]), 'No such text 1\nwith two lines.');
+    expect(tr('✓✓ You: '), '✓✓ \u2067آپ:\u2069 ');
     expect(directionOf('👍 Is it in stock?'), TextDirection.ltr);
     expect(directionOf('2 کرتے چاہیے'), TextDirection.rtl);
     expect(directionOf('नमस्ते'), TextDirection.ltr);
@@ -179,6 +179,7 @@ void main() {
     expect(find.text('App Language'), findsOneWidget);
     expect(find.text('हिन्दी'), findsOneWidget);
     expect(find.text('HINDI'), findsOneWidget);
+    final back = tester.getTopLeft(find.byIcon(Icons.arrow_back_rounded));
     await tester.enterText(find.byType(TextField), 'urd');
     await tester.pump();
     expect(find.text('हिन्दी'), findsNothing);
@@ -189,8 +190,9 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(locale.language.code, 'ur');
-    expect(find.text('ایپ کی زبان'), findsOneWidget);
-    expect(Directionality.of(tester.element(find.byType(AppLanguageScreen))), TextDirection.rtl);
+    expect(find.text(tr('App Language')), findsOneWidget);
+    // Only the words change: the back button and the ticks stay where they were.
+    expect(tester.getTopLeft(find.byIcon(Icons.arrow_back_rounded)), back);
     await tester.enterText(find.byType(TextField), 'zzz');
     await tester.pump();
     expect(find.text(tr('No language matches "{0}"', ['zzz'])), findsOneWidget);

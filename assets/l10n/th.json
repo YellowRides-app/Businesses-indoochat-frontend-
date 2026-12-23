@@ -60,7 +60,7 @@
  "Security, Verification, Delete Account": "ความปลอดภัย การยืนยัน ลบบัญชี",
  "Privacy & E2EE": "ความเป็นส่วนตัวและ E2EE",
  "Blocked Contacts, App Lock (Face ID)": "ผู้ติดต่อที่บล็อก ล็อกแอป (Face ID)",
- "Theme, wallpaper, bubble style, font size": "ธีม วอลเปเปอร์ รูปแบบบับเบิล ขนาดตัวอักษร",
+ "Theme, wallpaper, bubble style": "ธีม วอลเปเปอร์ รูปแบบบับเบิล",
  "Language Intelligence": "ปัญญาด้านภาษา",
  "Universal translation engine and voice layers": "แปลได้ทุกภาษาพร้อมเสียง",
  "Translation plan": "แพ็กเกจแปลภาษา",
@@ -157,5 +157,6 @@
  "Event": "กิจกรรม",
  "Gallery": "คลังภาพ",
  "More options": "ตัวเลือกเพิ่มเติม",
- "Close": "ปิด"
+ "Close": "ปิด",
+ "Conversation Experience": "ประสบการณ์การสนทนา"
 }

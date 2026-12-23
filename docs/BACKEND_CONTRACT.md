@@ -104,7 +104,7 @@ lost when the app restarts.
 
 ### Not sent to the backend
 
-Theme, theme collection, chat wallpaper, dimming, bubble style, font size and per-chat looks are device settings.
+Theme, theme collection, chat wallpaper, dimming, bubble style and per-chat looks are device settings.
 The app saves them on the phone (`lib/state/appearance.dart`); no endpoint is needed.
 The translation mode, "Download on Wi-Fi only" and the downloaded languages are saved on the phone too (`lib/state/app_state.dart`).
 The App Language is saved on the phone (`lib/core/l10n/app_language.dart`). Texts the server writes itself (push notifications, SMS) need the language sent along later.

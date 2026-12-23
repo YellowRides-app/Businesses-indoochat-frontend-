@@ -427,7 +427,7 @@ class PrivacyScreen extends StatelessWidget {
               ListTile(
                 leading: Avatar(initials: options[i].initials, size: 40),
                 title: Text(options[i].name),
-                subtitle: Text(leftToRight(options[i].phone)),
+                subtitle: Text(options[i].phone),
                 onTap: () => Navigator.pop(ctx, i),
               ),
           ],

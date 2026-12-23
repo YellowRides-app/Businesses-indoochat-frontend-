@@ -60,7 +60,7 @@
  "Security, Verification, Delete Account": "安全、验证、删除账号",
  "Privacy & E2EE": "隐私与 E2EE",
  "Blocked Contacts, App Lock (Face ID)": "已屏蔽联系人、应用锁 (Face ID)",
- "Theme, wallpaper, bubble style, font size": "主题、壁纸、气泡样式、字体大小",
+ "Theme, wallpaper, bubble style": "主题、壁纸、气泡样式",
  "Language Intelligence": "语言智能",
  "Universal translation engine and voice layers": "通用翻译引擎与语音",
  "Translation plan": "翻译套餐",
@@ -157,5 +157,6 @@
  "Event": "活动",
  "Gallery": "相册",
  "More options": "更多选项",
- "Close": "关闭"
+ "Close": "关闭",
+ "Conversation Experience": "聊天体验"
 }

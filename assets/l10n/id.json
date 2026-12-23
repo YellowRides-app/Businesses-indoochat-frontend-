@@ -60,7 +60,7 @@
  "Security, Verification, Delete Account": "Keamanan, verifikasi, hapus akun",
  "Privacy & E2EE": "Privasi dan E2EE",
  "Blocked Contacts, App Lock (Face ID)": "Kontak diblokir, kunci aplikasi (Face ID)",
- "Theme, wallpaper, bubble style, font size": "Tema, wallpaper, gaya balon, ukuran huruf",
+ "Theme, wallpaper, bubble style": "Tema, wallpaper, gaya balon",
  "Language Intelligence": "Kecerdasan Bahasa",
  "Universal translation engine and voice layers": "Terjemahan semua bahasa dan suara",
  "Translation plan": "Paket terjemahan",
@@ -157,5 +157,6 @@
  "Event": "Acara",
  "Gallery": "Galeri",
  "More options": "Opsi lainnya",
- "Close": "Tutup"
+ "Close": "Tutup",
+ "Conversation Experience": "Pengalaman percakapan"
 }

@@ -60,7 +60,7 @@
  "Security, Verification, Delete Account": "Sécurité, vérification, suppression du compte",
  "Privacy & E2EE": "Confidentialité et E2EE",
  "Blocked Contacts, App Lock (Face ID)": "Contacts bloqués, verrouillage (Face ID)",
- "Theme, wallpaper, bubble style, font size": "Thème, fond d'écran, bulles, taille du texte",
+ "Theme, wallpaper, bubble style": "Thème, fond d'écran, bulles",
  "Language Intelligence": "Intelligence linguistique",
  "Universal translation engine and voice layers": "Traduction universelle et voix",
  "Translation plan": "Forfait traduction",
@@ -157,5 +157,6 @@
  "Event": "Événement",
  "Gallery": "Galerie",
  "More options": "Plus d'options",
- "Close": "Fermer"
+ "Close": "Fermer",
+ "Conversation Experience": "Expérience de conversation"
 }

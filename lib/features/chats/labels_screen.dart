@@ -218,7 +218,7 @@ class LabelDetailScreen extends StatelessWidget {
                           onChanged: (_) => setSheet(() => picked.contains(c.id) ? picked.remove(c.id) : picked.add(c.id)),
                           secondary: _ChatAvatar(c: c),
                           title: Text(c.customer.name, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
-                          subtitle: Text(c.isGroup ? tr('Group · {0} members', [c.memberCount]) : leftToRight(c.customer.phone), style: AppText.labelXs),
+                          subtitle: Text(c.isGroup ? tr('Group · {0} members', [c.memberCount]) : c.customer.phone, style: AppText.labelXs),
                         ),
                     ],
                   ),

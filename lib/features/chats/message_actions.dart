@@ -464,7 +464,7 @@ Future<String?> pickForwardTarget(BuildContext context, String fromConvId) {
                             )
                           : Avatar(initials: c.customer.initials, size: 40),
                       title: Text(c.customer.name),
-                      subtitle: Text(c.isGroup ? tr('{0} members', [c.memberCount]) : leftToRight(c.customer.phone), style: AppText.sub),
+                      subtitle: Text(c.isGroup ? tr('{0} members', [c.memberCount]) : c.customer.phone, style: AppText.sub),
                       trailing: Icon(Icons.send_rounded, color: AccentScope.of(ctx).primary, size: 20),
                       onTap: () => Navigator.pop(ctx, c.id),
                     ),

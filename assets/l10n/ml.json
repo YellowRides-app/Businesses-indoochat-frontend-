@@ -60,7 +60,7 @@
  "Security, Verification, Delete Account": "സുരക്ഷ, സ്ഥിരീകരണം, അക്കൗണ്ട് ഇല്ലാതാക്കൽ",
  "Privacy & E2EE": "സ്വകാര്യതയും E2EE-യും",
  "Blocked Contacts, App Lock (Face ID)": "ബ്ലോക്ക് ചെയ്ത കോൺടാക്റ്റുകൾ, ആപ്പ് ലോക്ക് (Face ID)",
- "Theme, wallpaper, bubble style, font size": "തീം, വാൾപേപ്പർ, ബബിൾ ശൈലി, ഫോണ്ട് വലുപ്പം",
+ "Theme, wallpaper, bubble style": "തീം, വാൾപേപ്പർ, ബബിൾ ശൈലി",
  "Language Intelligence": "ഭാഷാ ഇന്റലിജൻസ്",
  "Universal translation engine and voice layers": "എല്ലാ ഭാഷകളിലും വിവർത്തനവും ശബ്ദവും",
  "Translation plan": "വിവർത്തന പ്ലാൻ",
@@ -157,5 +157,6 @@
  "Event": "ഇവന്റ്",
  "Gallery": "ഗാലറി",
  "More options": "കൂടുതൽ ഓപ്ഷനുകൾ",
- "Close": "അടയ്ക്കുക"
+ "Close": "അടയ്ക്കുക",
+ "Conversation Experience": "സംഭാഷണ അനുഭവം"
 }

@@ -148,22 +148,25 @@ class AppLocale extends ChangeNotifier {
 bool _keepEnglish = false;
 final _slot = RegExp(r'\{(\d)\}');
 
+/// The ticks and spaces around a line, and its words.
+final _line = RegExp(r'^([✓ ]*)(\S.*?)( *)$', multiLine: true);
+
 /// [english] in the app's language. `{0}`, `{1}`… are replaced with [args], so a translation can put them
 /// where its grammar needs them. Call it while building, not in a `const` or `static final`, or the text
 /// will not follow a change of language.
 String tr(String english, [List<Object?> args = const []]) {
-  final rtl = !_keepEnglish && AppLocale.instance.language.rtl;
   final found = _keepEnglish ? null : AppLocale.instance._words[english];
+  final rtl = found != null && AppLocale.instance.language.rtl;
   var s = found ?? english;
   if (args.isNotEmpty) {
     s = s.replaceAllMapped(_slot, (m) {
       final i = int.parse(m[1]!);
       if (i >= args.length) return m[0]!;
-      return rtl && found != null ? ownDirection('${args[i]}') : '${args[i]}';
+      return rtl ? ownDirection('${args[i]}') : '${args[i]}';
     });
   }
-  // Text that stayed English still reads left to right on an Urdu, Arabic or Hebrew screen.
-  return rtl && found == null && s.isNotEmpty ? s.split('\n').map(ownDirection).join('\n') : s;
+  // The layout stays left to right; the words of an Urdu, Arabic or Hebrew sentence still read right to left.
+  return rtl ? s.replaceAllMapped(_line, (m) => '${m[1]}\u2067${m[2]}\u2069${m[3]}') : s;
 }
 
 final _joined = RegExp(r'[\u0590-\u1CFF]');
@@ -171,11 +174,8 @@ final _joined = RegExp(r'[\u0590-\u1CFF]');
 /// Letter spacing for small capital headings. Hindi, Tamil, Urdu, Thai… letters belong together, so they get none.
 double capsSpacing(String text, double spacing) => _joined.hasMatch(text) ? 0 : spacing;
 
-/// [s] keeps its own word order when it stands inside other text on a right-to-left screen.
+/// [s] keeps its own word order when it stands inside other text, in Urdu, Arabic and Hebrew.
 String ownDirection(String s) => AppLocale.instance.language.rtl ? '\u2068$s\u2069' : s;
-
-/// A time, price or order number: read left to right in every language, so "12:18 PM" does not become "PM 12:18".
-String leftToRight(String s) => AppLocale.instance.language.rtl ? '\u2066$s\u2069' : s;
 
 final _firstLetter = RegExp(r'([\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC])|[A-Za-z\u00C0-\u058F\u0900-\u1FFF\u3040-\uD7FF]');
 
@@ -184,6 +184,9 @@ TextDirection? directionOf(String message) {
   final m = _firstLetter.firstMatch(message);
   return m == null ? null : (m[1] != null ? TextDirection.rtl : TextDirection.ltr);
 }
+
+/// Icons, logo and buttons stay in the same place in every language: only the words change.
+Widget sameLayout(BuildContext context, Widget? child) => Directionality(textDirection: TextDirection.ltr, child: child!);
 
 /// For text that is sent to customers: they do not read the language this phone's menus are in.
 String forCustomer(String Function() text) {

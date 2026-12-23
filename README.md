@@ -74,7 +74,7 @@ rotation and split screen (`lib/core/layout/adaptive.dart`):
 
 ## Theme and chat look
 
-**Settings → Chats** sets the look for the whole app:
+**Settings → Conversation Experience** sets the look for the whole app:
 
 - **Visual theme:** Follow system, Vibrant light, Onyx dark, or Smart schedule (dark from 8 PM to 7 AM)
 - **Theme collections (13):** IndooChat Teal (the brand, default), Emerald, Violet, Rose, Signature Blue and more. Each sets the app's
@@ -83,10 +83,9 @@ rotation and split screen (`lib/core/layout/adaptive.dart`):
   or a photo from the gallery
 - **Wallpaper dimming:** darkens any wallpaper (0–80%)
 - **Bubble style:** follow the theme, or one of 9 colours for your sent messages
-- **Font size:** small, medium or large message text
 
 **⋯ → Chat theme** inside a chat shows the same page. There the theme collection, wallpaper, dimming
-and bubble style apply only to that chat; visual theme and font size still apply to the whole app.
+and bubble style apply only to that chat; the visual theme still applies to the whole app.
 A collection picked for a chat also colours the buttons, links and sheets inside that chat
 (`lib/core/theme/accent_scope.dart`). **Use app default for this chat** removes the chat's own look.
 
@@ -129,7 +128,7 @@ own menus have their own list (App Language, below). Once the backend is connect
 
 **Settings → App Language** changes the language of the app's own menus, buttons and dates. It has the same 42
 languages as IndooChat. The first start uses the phone's language when the app has it, otherwise English.
-The choice is saved on the phone. Urdu, Arabic and Hebrew turn the layout right to left.
+The choice is saved on the phone. Only the words change: icons, logo and buttons stay in the same place, in Urdu, Arabic and Hebrew too.
 
 - The words are in `assets/l10n/<code>.json`: English text → translation. Hindi covers nearly the whole app;
   the other languages cover the texts seen most (tabs, headings, settings, main buttons, the plan page).
@@ -158,7 +157,7 @@ lib/
   data/mock/                     empty in-memory store used until the backend exists
   data/backend_trace.dart        logs which store each call would hit
   state/app_state.dart           app state (ChangeNotifier + provider)
-  state/appearance.dart          theme, collections, wallpapers, bubble style, font size, per-chat looks (saved on the phone)
+  state/appearance.dart          theme, collections, wallpapers, bubble style, per-chat looks (saved on the phone)
   features/
     splash/                      logo + name while the app opens
     onboarding/                  phone login, OTP, language, profile setup

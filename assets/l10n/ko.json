@@ -60,7 +60,7 @@
  "Security, Verification, Delete Account": "보안, 인증, 계정 삭제",
  "Privacy & E2EE": "개인정보 및 E2EE",
  "Blocked Contacts, App Lock (Face ID)": "차단한 연락처, 앱 잠금 (Face ID)",
- "Theme, wallpaper, bubble style, font size": "테마, 배경화면, 말풍선, 글자 크기",
+ "Theme, wallpaper, bubble style": "테마, 배경화면, 말풍선",
  "Language Intelligence": "언어 인텔리전스",
  "Universal translation engine and voice layers": "모든 언어 번역 및 음성",
  "Translation plan": "번역 요금제",
@@ -157,5 +157,6 @@
  "Event": "이벤트",
  "Gallery": "갤러리",
  "More options": "옵션 더보기",
- "Close": "닫기"
+ "Close": "닫기",
+ "Conversation Experience": "대화 환경"
 }

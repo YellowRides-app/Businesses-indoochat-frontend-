@@ -60,7 +60,7 @@
  "Security, Verification, Delete Account": "Biztonság, ellenőrzés, fiók törlése",
  "Privacy & E2EE": "Adatvédelem és E2EE",
  "Blocked Contacts, App Lock (Face ID)": "Letiltott névjegyek, alkalmazászár (Face ID)",
- "Theme, wallpaper, bubble style, font size": "Téma, háttérkép, buborékstílus, betűméret",
+ "Theme, wallpaper, bubble style": "Téma, háttérkép, buborékstílus",
  "Language Intelligence": "Nyelvi intelligencia",
  "Universal translation engine and voice layers": "Fordítás minden nyelvre és hang",
  "Translation plan": "Fordítási csomag",
@@ -157,5 +157,6 @@
  "Event": "Esemény",
  "Gallery": "Galéria",
  "More options": "További lehetőségek",
- "Close": "Bezárás"
+ "Close": "Bezárás",
+ "Conversation Experience": "Beszélgetési élmény"
 }

@@ -60,7 +60,7 @@
  "Security, Verification, Delete Account": "אבטחה, אימות, מחיקת חשבון",
  "Privacy & E2EE": "פרטיות ו-E2EE",
  "Blocked Contacts, App Lock (Face ID)": "אנשי קשר חסומים, נעילת אפליקציה (Face ID)",
- "Theme, wallpaper, bubble style, font size": "ערכת נושא, טפט, סגנון בועות, גודל גופן",
+ "Theme, wallpaper, bubble style": "ערכת נושא, טפט, סגנון בועות",
  "Language Intelligence": "בינה לשונית",
  "Universal translation engine and voice layers": "תרגום לכל השפות וקול",
  "Translation plan": "תוכנית תרגום",
@@ -157,5 +157,6 @@
  "Event": "אירוע",
  "Gallery": "גלריה",
  "More options": "אפשרויות נוספות",
- "Close": "סגירה"
+ "Close": "סגירה",
+ "Conversation Experience": "חוויית השיחה"
 }

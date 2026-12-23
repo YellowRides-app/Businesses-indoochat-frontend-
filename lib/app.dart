@@ -71,7 +71,7 @@ class _IndooChatBusinessAppState extends State<IndooChatBusinessApp> with Widget
     _appearance.setPlatformBrightness(WidgetsBinding.instance.platformDispatcher.platformBrightness);
   }
 
-  /// Theme, chat colour, wallpaper or font size changed: switch the palette and
+  /// Theme, chat colour or wallpaper changed: switch the palette and
   /// rebuild every open screen so each one picks up the new colours at once.
   void _onAppearance() {
     _appearance.apply();
@@ -104,13 +104,13 @@ class _IndooChatBusinessAppState extends State<IndooChatBusinessApp> with Widget
         scrollBehavior: const _AnyPointerScrollBehavior(),
         locale: AppLocale.instance.language.locale,
         supportedLocales: [for (final l in appLanguages) l.locale],
-        // Date and time pickers, copy / paste menus, and right-to-left layout for Urdu, Arabic and Hebrew.
+        // Date and time pickers, copy / paste menus.
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         navigatorKey: appNavigatorKey,
         builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
           value: systemBarStyle(),
           child: _KeyboardDismisser(
-            child: CallReminderHost(navigatorKey: appNavigatorKey, child: child!),
+            child: CallReminderHost(navigatorKey: appNavigatorKey, child: sameLayout(context, child)),
           ),
         ),
         home: const SplashScreen(),

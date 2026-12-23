@@ -60,7 +60,7 @@
  "Security, Verification, Delete Account": "Ukuphepha, ukuqinisekisa, susa i-akhawunti",
  "Privacy & E2EE": "Ubumfihlo ne-E2EE",
  "Blocked Contacts, App Lock (Face ID)": "Abavinjiwe, ukukhiya uhlelo (Face ID)",
- "Theme, wallpaper, bubble style, font size": "Itimu, isithombe sangemuva, amabhamuza, usayizi wefonti",
+ "Theme, wallpaper, bubble style": "Itimu, isithombe sangemuva, amabhamuza",
  "Language Intelligence": "Ubuhlakani Bolimi",
  "Universal translation engine and voice layers": "Ukuhumusha izilimi zonke nezwi",
  "Translation plan": "Uhlelo lokuhumusha",
@@ -157,5 +157,6 @@
  "Event": "Umcimbi",
  "Gallery": "Igalari",
  "More options": "Okunye okukhethwa kukho",
- "Close": "Vala"
+ "Close": "Vala",
+ "Conversation Experience": "Isipiliyoni sengxoxo"
 }

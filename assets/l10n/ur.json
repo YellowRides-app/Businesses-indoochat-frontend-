@@ -60,7 +60,7 @@
  "Security, Verification, Delete Account": "سیکیورٹی، تصدیق، اکاؤنٹ حذف کریں",
  "Privacy & E2EE": "رازداری اور E2EE",
  "Blocked Contacts, App Lock (Face ID)": "بلاک شدہ رابطے، ایپ لاک (Face ID)",
- "Theme, wallpaper, bubble style, font size": "تھیم، وال پیپر، ببل اسٹائل، فونٹ سائز",
+ "Theme, wallpaper, bubble style": "تھیم، وال پیپر، ببل اسٹائل",
  "Language Intelligence": "زبان انٹیلیجنس",
  "Universal translation engine and voice layers": "ہر زبان کا ترجمہ اور آواز",
  "Translation plan": "ترجمہ پلان",
@@ -157,5 +157,6 @@
  "Event": "ایونٹ",
  "Gallery": "گیلری",
  "More options": "مزید اختیارات",
- "Close": "بند کریں"
+ "Close": "بند کریں",
+ "Conversation Experience": "گفتگو کا تجربہ"
 }

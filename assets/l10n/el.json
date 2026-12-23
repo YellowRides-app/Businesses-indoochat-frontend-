@@ -60,7 +60,7 @@
  "Security, Verification, Delete Account": "Ασφάλεια, επαλήθευση, διαγραφή λογαριασμού",
  "Privacy & E2EE": "Απόρρητο και E2EE",
  "Blocked Contacts, App Lock (Face ID)": "Αποκλεισμένες επαφές, κλείδωμα (Face ID)",
- "Theme, wallpaper, bubble style, font size": "Θέμα, ταπετσαρία, στυλ συννεφιού, μέγεθος γραμμάτων",
+ "Theme, wallpaper, bubble style": "Θέμα, ταπετσαρία, στυλ συννεφιού",
  "Language Intelligence": "Γλωσσική νοημοσύνη",
  "Universal translation engine and voice layers": "Μετάφραση όλων των γλωσσών και φωνή",
  "Translation plan": "Πρόγραμμα μετάφρασης",
@@ -157,5 +157,6 @@
  "Event": "Εκδήλωση",
  "Gallery": "Συλλογή",
  "More options": "Περισσότερες επιλογές",
- "Close": "Κλείσιμο"
+ "Close": "Κλείσιμο",
+ "Conversation Experience": "Εμπειρία συνομιλίας"
 }

@@ -87,7 +87,7 @@ class ChatLook {
   }
 }
 
-/// Settings → Chats: theme mode, theme collection, wallpaper, dimming, bubble style and font size,
+/// Settings → Conversation Experience: theme mode, theme collection, wallpaper, dimming and bubble style,
 /// for the whole app and (wallpaper, dimming, bubble) per chat.
 ///
 /// These are device settings: saved in appearance.json in the app's documents folder,
@@ -158,9 +158,12 @@ class Appearance extends ChangeNotifier {
     const WallpaperPreset('Minimal', 'none'),
     for (final e in solids.entries) WallpaperPreset(e.key, 'solid:${e.value.toRadixString(16).toUpperCase()}'),
     for (final name in gradients.keys) WallpaperPreset(name, 'gradient:$name'),
-    for (final pattern in ['dots', 'grid', 'waves'])
-      for (final night in [false, true])
-        WallpaperPreset('${night ? 'Night' : 'Soft'} ${pattern[0].toUpperCase()}${pattern.substring(1)}', 'pattern:$pattern:${night ? 'dark' : 'light'}'),
+    WallpaperPreset('Soft Dots', 'pattern:dots:light'),
+    WallpaperPreset('Night Dots', 'pattern:dots:dark'),
+    WallpaperPreset('Soft Grid', 'pattern:grid:light'),
+    WallpaperPreset('Night Grid', 'pattern:grid:dark'),
+    WallpaperPreset('Soft Waves', 'pattern:waves:light'),
+    WallpaperPreset('Night Waves', 'pattern:waves:dark'),
   ];
 
   static bool _knownWallpaper(String id) => id == 'image' || wallpapers.any((w) => w.id == id);
@@ -179,15 +182,9 @@ class Appearance extends ChangeNotifier {
     ('Slate', Color(0xFF455A64)),
   ];
 
-  // ─── font size ───
-  static const fontSizes = ['small', 'medium', 'large'];
-  static const fontLabels = {'small': 'Small', 'medium': 'Medium', 'large': 'Large'};
-  static const _fontScale = {'small': 0.9, 'medium': 1.0, 'large': 1.15};
-
   // ─── state ───
   String theme = 'system';
   int collection = 0;
-  String fontSize = 'medium';
   ChatLook global = const ChatLook();
   final Map<String, ChatLook> _perChat = {};
 
@@ -207,7 +204,6 @@ class Appearance extends ChangeNotifier {
   };
 
   ThemeCollection get currentCollection => collections[collection.clamp(0, collections.length - 1)];
-  double get fontScale => _fontScale[fontSize] ?? 1.0;
 
   bool hasOwnLook(String conversationId) => _perChat.containsKey(conversationId);
 
@@ -268,7 +264,6 @@ class Appearance extends ChangeNotifier {
 
   void setTheme(String v) => _set(() => theme = v);
   void setCollection(int v) => _set(() => collection = v);
-  void setFontSize(String v) => _set(() => fontSize = v);
 
   /// Changes the app-wide look, or one chat's look when [conversationId] is given.
   void setLook(String? conversationId, ChatLook look) => _set(() {
@@ -284,7 +279,6 @@ class Appearance extends ChangeNotifier {
 
   void resetChatLook() => _set(() {
     global = const ChatLook();
-    fontSize = 'medium';
   });
 
   /// Copies a picked photo into the app's own folder (the picker's file can be cleared by the OS).
@@ -318,7 +312,6 @@ class Appearance extends ChangeNotifier {
         final j = jsonDecode(await f.readAsString()) as Map<String, dynamic>;
         theme = themes.contains(j['theme']) ? j['theme'] as String : 'system';
         collection = ((j['collection'] as num?)?.toInt() ?? 0).clamp(0, collections.length - 1);
-        fontSize = fontSizes.contains(j['fontSize']) ? j['fontSize'] as String : 'medium';
         if (j['global'] is Map<String, dynamic>) global = ChatLook.fromJson(j['global'] as Map<String, dynamic>);
         final per = j['chats'];
         if (per is Map<String, dynamic>) {
@@ -341,7 +334,6 @@ class Appearance extends ChangeNotifier {
         jsonEncode({
           'theme': theme,
           'collection': collection,
-          'fontSize': fontSize,
           'global': global.toJson(),
           'chats': {for (final e in _perChat.entries) e.key: e.value.toJson()},
         }),

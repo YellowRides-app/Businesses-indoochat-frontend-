@@ -60,7 +60,7 @@
  "Security, Verification, Delete Account": "Güvenlik, doğrulama, hesabı silme",
  "Privacy & E2EE": "Gizlilik ve E2EE",
  "Blocked Contacts, App Lock (Face ID)": "Engellenen kişiler, uygulama kilidi (Face ID)",
- "Theme, wallpaper, bubble style, font size": "Tema, duvar kağıdı, balon stili, yazı boyutu",
+ "Theme, wallpaper, bubble style": "Tema, duvar kağıdı, balon stili",
  "Language Intelligence": "Dil Zekâsı",
  "Universal translation engine and voice layers": "Tüm diller için çeviri ve ses",
  "Translation plan": "Çeviri planı",
@@ -157,5 +157,6 @@
  "Event": "Etkinlik",
  "Gallery": "Galeri",
  "More options": "Diğer seçenekler",
- "Close": "Kapat"
+ "Close": "Kapat",
+ "Conversation Experience": "Sohbet deneyimi"
 }

@@ -105,8 +105,8 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 NavRow(
                   icon: Icons.chat_outlined,
-                  title: 'Chats',
-                  subtitle: 'Theme, wallpaper, bubble style, font size',
+                  title: 'Conversation Experience',
+                  subtitle: 'Theme, wallpaper, bubble style',
                   onTap: () => push(const ChatsSettingsScreen()),
                 ),
                 NavRow(
@@ -214,7 +214,7 @@ void showBusinessQr(BuildContext context) {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(p?.name ?? '', style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700)),
-            Text(leftToRight(p?.handle ?? ''), style: AppText.sub),
+            Text(p?.handle ?? '', style: AppText.sub),
             const SizedBox(height: 18),
             Container(
               padding: const EdgeInsets.all(14),
@@ -275,8 +275,8 @@ class _SettingsSearchScreenState extends State<SettingsSearchScreen> {
     ),
     (
       Icons.chat_outlined,
-      'Chats',
-      'theme dark mode light night schedule collection accent colour color wallpaper background dimming bubble style font size text',
+      'Conversation Experience',
+      'chats theme dark mode light night schedule collection accent colour color wallpaper background dimming bubble style',
       () => const ChatsSettingsScreen(),
     ),
     (

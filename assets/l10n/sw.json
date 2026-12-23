@@ -60,7 +60,7 @@
  "Security, Verification, Delete Account": "Usalama, uthibitishaji, futa akaunti",
  "Privacy & E2EE": "Faragha na E2EE",
  "Blocked Contacts, App Lock (Face ID)": "Anwani zilizozuiwa, kufunga programu (Face ID)",
- "Theme, wallpaper, bubble style, font size": "Mandhari, picha ya ukuta, viputo, ukubwa wa herufi",
+ "Theme, wallpaper, bubble style": "Mandhari, picha ya ukuta, viputo",
  "Language Intelligence": "Akili ya Lugha",
  "Universal translation engine and voice layers": "Tafsiri ya lugha zote na sauti",
  "Translation plan": "Mpango wa tafsiri",
@@ -157,5 +157,6 @@
  "Event": "Tukio",
  "Gallery": "Matunzio",
  "More options": "Chaguo zaidi",
- "Close": "Funga"
+ "Close": "Funga",
+ "Conversation Experience": "Mwonekano wa mazungumzo"
 }

@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Everything is built from the six brand colours ([emeraldTeal] … [offWhite]).
 /// Light mode uses them as they are; dark mode puts lifted teals on Deep Slate.
-/// [dark] and the accent (Settings → Chats → Theme collections) are set by
+/// [dark] and the accent (Settings → Conversation Experience → Theme collections) are set by
 /// state/appearance.dart; every getter then returns the colour for the active palette.
 class AppColors {
   AppColors._();
@@ -60,7 +60,7 @@ class AppColors {
   static Color get bubbleIn => _p(0xFFFFFFFF, 0xFF1A262B);
 
   /// Your own (sent) chat bubble in the theme's colour. A bubble style picked in
-  /// Settings → Chats replaces it (see Appearance.bubbleFor).
+  /// Settings → Conversation Experience replaces it (see Appearance.bubbleFor).
   static Color get bubbleOut => dark && _brand
       ? mutedTeal
       : dark
@@ -134,7 +134,7 @@ class AccentColors {
   /// [ink] is the accent in light mode, [glow] in dark mode.
   factory AccentColors(Color ink, Color glow) => AccentColors._(ink, glow, AppColors.dark);
 
-  /// The app's accent (Settings → Chats → Theme collections).
+  /// The app's accent (Settings → Conversation Experience → Theme collections).
   static AccentColors get app => AccentColors(AppColors.accentInk, AppColors.accentGlow);
 
   final Color ink;

@@ -14,9 +14,9 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
 import '../../state/appearance.dart';
 
-/// Settings → Chats (whole app) or ⋯ → Chat theme inside a chat ([conversationId] set).
+/// Settings → Conversation Experience (whole app) or ⋯ → Chat theme inside a chat ([conversationId] set).
 ///
-/// Whole app: visual theme, theme collection, wallpaper, dimming, bubble style, font size.
+/// Whole app: visual theme, theme collection, wallpaper, dimming, bubble style.
 /// One chat: its own wallpaper, dimming and bubble style, or back to the app default.
 class ChatsSettingsScreen extends StatefulWidget {
   const ChatsSettingsScreen({super.key, this.conversationId, this.chatName});
@@ -63,7 +63,7 @@ class _ChatsSettingsScreenState extends State<ChatsSettingsScreen> {
     final selectedCollection = _id == null ? a.collection : (look.collection ?? a.collection);
 
     return Scaffold(
-      appBar: TopBar(title: _id == null ? 'Chats' : 'Chat theme', subtitle: _id == null ? null : widget.chatName),
+      appBar: TopBar(title: _id == null ? 'Conversation Experience' : 'Chat theme', subtitle: _id == null ? null : widget.chatName),
       body: PageWidth(
         child: ListView(
           padding: const EdgeInsets.only(top: 12, bottom: 40),
@@ -220,36 +220,13 @@ class _ChatsSettingsScreenState extends State<ChatsSettingsScreen> {
               ),
             ),
 
-            // ── Font size ──
-            ...[
-              header('Font size', wholeApp: true),
-              Padding(
-                padding: side,
-                child: Row(
-                  children: [
-                    for (final f in Appearance.fontSizes) ...[
-                      Expanded(
-                        child: _Pill(
-                          label: Appearance.fontLabels[f]!,
-                          sample: 15.0 * (f == 'small' ? 0.9 : (f == 'large' ? 1.15 : 1.0)),
-                          selected: a.fontSize == f,
-                          onTap: () => a.setFontSize(f),
-                        ),
-                      ),
-                      if (f != Appearance.fontSizes.last) const SizedBox(width: 10),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-
             const SizedBox(height: 26),
             Center(
               child: _id == null
                   ? TextButton.icon(
                       onPressed: () {
                         a.resetChatLook();
-                        showToast(context, 'Wallpaper, bubble style and font size reset', icon: Icons.restart_alt_rounded);
+                        showToast(context, 'Wallpaper and bubble style reset', icon: Icons.restart_alt_rounded);
                       },
                       icon: Icon(Icons.restart_alt_rounded, color: AppColors.ink2),
                       label: Text(tr('Reset chat look'), style: AppText.labelMd.copyWith(color: AppColors.ink2)),
@@ -276,7 +253,7 @@ class _ChatsSettingsScreenState extends State<ChatsSettingsScreen> {
 
 // ───────────────────────────── preview + wallpaper ─────────────────────────────
 
-/// Small chat mock-up showing a look (wallpaper, dimming, bubble) with the current theme and font size.
+/// Small chat mock-up showing a look (wallpaper, dimming, bubble) with the current theme.
 class ChatPreview extends StatelessWidget {
   const ChatPreview({super.key, required this.look, this.conversationId});
   final ChatLook look;
@@ -284,7 +261,6 @@ class ChatPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final a = context.watch<Appearance>();
     final out = Appearance.bubbleOf(look);
     Widget bubble(String text, String time, bool mine) => Align(
       alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
@@ -305,10 +281,7 @@ class ChatPreview extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text(
-              tr(text),
-              style: AppText.bodyLg.copyWith(color: mine ? Colors.white : AppColors.ink, fontSize: 15.5 * a.fontScale, height: 1.3),
-            ),
+            Text(tr(text), style: AppText.bodyLg.copyWith(color: mine ? Colors.white : AppColors.ink, fontSize: 15.5, height: 1.3)),
             const SizedBox(height: 2),
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -706,45 +679,6 @@ class _BubbleTile extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(tr(label), style: AppText.labelXs.copyWith(fontSize: 11, color: selected ? AppColors.ink : AppColors.ink3)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Pill extends StatelessWidget {
-  const _Pill({required this.label, required this.sample, required this.selected, required this.onTap});
-  final String label;
-  final double sample;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: tr('{0} font size', [label]),
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.primaryTint : AppColors.surface,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 2 : 1),
-          ),
-          child: Column(
-            children: [
-              Text(
-                tr('Aa'),
-                style: AppText.titleLg.copyWith(fontSize: sample + 3, color: selected ? AppColors.primary : AppColors.ink),
-              ),
-              Text(tr(label), style: AppText.labelXs.copyWith(color: selected ? AppColors.primary : AppColors.ink2)),
             ],
           ),
         ),

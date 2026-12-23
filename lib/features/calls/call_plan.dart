@@ -382,7 +382,7 @@ class _ScheduleCallScreenState extends State<ScheduleCallScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(customers[i].name, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w700)),
-                                  Text(leftToRight(customers[i].phone), style: AppText.labelXs),
+                                  Text(customers[i].phone, style: AppText.labelXs),
                                 ],
                               ),
                             ),

@@ -106,7 +106,6 @@ class _OtpScreenState extends State<OtpScreen> {
                     ),
                   ),
                   Row(
-                    textDirection: TextDirection.ltr,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(4, (i) {
                       final filled = i < code.length;

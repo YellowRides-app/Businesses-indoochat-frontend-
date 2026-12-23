@@ -13,7 +13,7 @@ Future<void> main() async {
   // smoothly instead of in small jumps.
   GestureBinding.instance.resamplingEnabled = true;
   AppText.preload();
-  // Settings → Chats (theme, chat colour, wallpaper, font size) saved on this phone.
+  // Settings → Conversation Experience (theme, chat colour, wallpaper) saved on this phone.
   await Appearance.instance.load(WidgetsBinding.instance.platformDispatcher.platformBrightness);
   // Settings → App Language.
   await AppLocale.instance.load(WidgetsBinding.instance.platformDispatcher.locale);

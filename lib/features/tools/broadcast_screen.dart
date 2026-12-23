@@ -63,7 +63,7 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
                       onChanged: (_) => setState(() => selected.contains(customers[i].id) ? selected.remove(customers[i].id) : selected.add(customers[i].id)),
                       secondary: Avatar(initials: customers[i].initials, size: 38),
                       title: Text(customers[i].name, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
-                      subtitle: Text(leftToRight(customers[i].phone), style: AppText.labelXs),
+                      subtitle: Text(customers[i].phone, style: AppText.labelXs),
                     ),
                 ],
               ),

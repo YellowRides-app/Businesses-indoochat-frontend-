@@ -60,7 +60,7 @@
  "Security, Verification, Delete Account": "セキュリティ、認証、アカウント削除",
  "Privacy & E2EE": "プライバシーとE2EE",
  "Blocked Contacts, App Lock (Face ID)": "ブロックした連絡先、アプリロック（Face ID）",
- "Theme, wallpaper, bubble style, font size": "テーマ、壁紙、吹き出し、文字サイズ",
+ "Theme, wallpaper, bubble style": "テーマ、壁紙、吹き出し",
  "Language Intelligence": "言語インテリジェンス",
  "Universal translation engine and voice layers": "あらゆる言語の翻訳と音声",
  "Translation plan": "翻訳プラン",
@@ -157,5 +157,6 @@
  "Event": "イベント",
  "Gallery": "ギャラリー",
  "More options": "その他のオプション",
- "Close": "閉じる"
+ "Close": "閉じる",
+ "Conversation Experience": "会話の表示"
 }

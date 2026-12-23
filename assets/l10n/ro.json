@@ -60,7 +60,7 @@
  "Security, Verification, Delete Account": "Securitate, verificare, ștergerea contului",
  "Privacy & E2EE": "Confidențialitate și E2EE",
  "Blocked Contacts, App Lock (Face ID)": "Contacte blocate, blocarea aplicației (Face ID)",
- "Theme, wallpaper, bubble style, font size": "Temă, fundal, stil baloane, dimensiune text",
+ "Theme, wallpaper, bubble style": "Temă, fundal, stil baloane",
  "Language Intelligence": "Inteligență lingvistică",
  "Universal translation engine and voice layers": "Traducere universală și voce",
  "Translation plan": "Plan de traducere",
@@ -157,5 +157,6 @@
  "Event": "Eveniment",
  "Gallery": "Galerie",
  "More options": "Mai multe opțiuni",
- "Close": "Închide"
+ "Close": "Închide",
+ "Conversation Experience": "Experiența conversației"
 }

@@ -257,7 +257,7 @@ class _InboxScreenState extends State<InboxScreen> {
               ListTile(
                 leading: Avatar(initials: c.customer.initials, size: 40),
                 title: Text(c.customer.name, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
-                subtitle: Text(leftToRight(c.customer.phone), style: AppText.labelXs),
+                subtitle: Text(c.customer.phone, style: AppText.labelXs),
                 onTap: () {
                   Navigator.pop(ctx);
                   openPage(context, ChatScreen(conversationId: c.id));
@@ -333,7 +333,7 @@ class _ConversationTile extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          leftToRight(tr(c.time)),
+                          tr(c.time),
                           style: AppText.labelXs.copyWith(
                             color: hasUnread ? AppColors.primary : AppColors.ink3,
                             fontWeight: hasUnread ? FontWeight.w700 : FontWeight.w500,
@@ -374,7 +374,7 @@ class _ConversationTile extends StatelessWidget {
                           child: Wrap(
                             spacing: 6,
                             runSpacing: 4,
-                            children: [if (c.orderRef != null) LabelChip(text: leftToRight(c.orderRef!), fg: AppColors.primaryDeep, bg: AppColors.primaryTint)],
+                            children: [if (c.orderRef != null) LabelChip(text: c.orderRef!, fg: AppColors.primaryDeep, bg: AppColors.primaryTint)],
                           ),
                         ),
                         if (hasUnread)
