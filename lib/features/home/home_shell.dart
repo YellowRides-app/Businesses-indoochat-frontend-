@@ -42,6 +42,9 @@ class _HomeShellState extends State<HomeShell> {
   final _panes = [for (final _ in _tabs) GlobalKey<TabPanesState>()];
   final _bodyKey = GlobalKey();
 
+  /// Tabs opened so far. The others are built when they are first tapped.
+  final _opened = <int>{};
+
   void _select(int i) {
     // Tapping the open tab again goes back to its list.
     if (i == _tab) _panes[i].currentState?.closePages();
@@ -70,6 +73,7 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
+    _opened.add(_tab);
     final unread = context.select<AppState, int>((s) => s.unreadThreads);
     final width = MediaQuery.sizeOf(context).width;
     final rail = width >= Breakpoints.rail;
@@ -84,14 +88,20 @@ class _HomeShellState extends State<HomeShell> {
       index: _tab,
       children: [
         for (var i = 0; i < _tabs.length; i++)
-          TabPanes(
-            key: _panes[i],
-            list: _tabs[i].$4,
-            hint: _tabs[i].$5,
-            active: _tab == i,
-            twoPane: twoPane,
-            bottomBar: rail ? null : _BottomBar(items: items),
-          ),
+          if (!_opened.contains(i))
+            const SizedBox.shrink()
+          else
+            _QuietWhileHidden(
+              active: _tab == i,
+              child: TabPanes(
+                key: _panes[i],
+                list: _tabs[i].$4,
+                hint: _tabs[i].$5,
+                active: _tab == i,
+                twoPane: twoPane,
+                bottomBar: rail ? null : _BottomBar(items: items),
+              ),
+            ),
       ],
     );
     return Material(
@@ -110,6 +120,46 @@ class _HomeShellState extends State<HomeShell> {
             ),
     );
   }
+}
+
+/// Holds back [AppState] updates from a tab that is not on screen, and passes them on when it is shown.
+/// Without this every new message would rebuild all the open tabs.
+class _QuietWhileHidden extends StatefulWidget {
+  const _QuietWhileHidden({required this.active, required this.child});
+  final bool active;
+  final Widget child;
+
+  @override
+  State<_QuietWhileHidden> createState() => _QuietWhileHiddenState();
+}
+
+class _QuietWhileHiddenState extends State<_QuietWhileHidden> {
+  VoidCallback? _notify;
+  bool _missed = false;
+
+  @override
+  void didUpdateWidget(_QuietWhileHidden old) {
+    super.didUpdateWidget(old);
+    if (widget.active && _missed) {
+      _missed = false;
+      _notify?.call();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => InheritedProvider<AppState>.value(
+    value: context.read<AppState>(),
+    startListening: (e, state) {
+      void onChange() => widget.active ? e.markNeedsNotifyDependents() : _missed = true;
+      _notify = e.markNeedsNotifyDependents;
+      state.addListener(onChange);
+      return () {
+        state.removeListener(onChange);
+        _notify = null;
+      };
+    },
+    child: widget.child,
+  );
 }
 
 /// Floating pill with the 5 tabs, on phones.

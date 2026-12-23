@@ -13,6 +13,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
 import '../../data/models/models.dart';
+import '../../data/translation_plan.dart';
 import '../../state/app_state.dart';
 import '../../state/appearance.dart';
 import '../settings/chats_settings_screen.dart' show ChatWallpaper, ChatsSettingsScreen;
@@ -50,7 +51,7 @@ class _ChatViewState extends State<_ChatView> {
   final _input = TextEditingController();
   final _scroll = ScrollController();
   final Set<String> _showOriginal = {};
-  bool _loading = true;
+  late bool _loading;
   // Customer typing indicator: driven by the backend's typing events (Redis typing:{conv}) once connected.
   final bool _typing = false;
   int _lastCount = 0;
@@ -59,12 +60,11 @@ class _ChatViewState extends State<_ChatView> {
   @override
   void initState() {
     super.initState();
-    _input.addListener(() => setState(() {}));
-    context.read<AppState>().openConversation(widget.conversationId).then((_) {
-      if (mounted) {
-        setState(() => _loading = false);
-        _toBottom();
-      }
+    final s = context.read<AppState>();
+    // Opened before: show its messages at once and refresh them behind.
+    _loading = !s.hasMessages(widget.conversationId);
+    s.openConversation(widget.conversationId).then((_) {
+      if (mounted && _loading) setState(() => _loading = false);
     });
   }
 
@@ -77,8 +77,9 @@ class _ChatViewState extends State<_ChatView> {
 
   void _toBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scroll.hasClients) {
-        _scroll.animateTo(_scroll.position.maxScrollExtent + 200, duration: const Duration(milliseconds: 240), curve: Curves.easeOut);
+      // The list is built from the newest message up, so 0 is the bottom.
+      if (_scroll.hasClients && _scroll.offset != 0) {
+        _scroll.animateTo(0, duration: const Duration(milliseconds: 240), curve: Curves.easeOut);
       }
     });
   }
@@ -105,13 +106,15 @@ class _ChatViewState extends State<_ChatView> {
       case MessageAction.reply:
         setState(() => _replyTo = m);
       case MessageAction.copy:
-        await Clipboard.setData(ClipboardData(text: m.text));
+        await Clipboard.setData(ClipboardData(text: _shownText(s, m)));
         if (mounted) showToast(context, 'Message copied', icon: Icons.copy_rounded);
       case MessageAction.forward:
         final to = await pickForwardTarget(context, widget.conversationId);
         if (to == null || !mounted) return;
         await s.forwardMessage(m, to);
         if (mounted) showToast(context, 'Forwarded to ${s.conversationById(to)?.customer.name ?? 'chat'}', icon: Icons.shortcut_rounded);
+      case MessageAction.translate:
+        await showTranslationSheet(context, m);
       case MessageAction.star:
         s.toggleStar(m);
         showToast(context, m.starred ? 'Message starred ⭐' : 'Removed from starred', icon: m.starred ? Icons.star_rounded : Icons.star_outline_rounded);
@@ -143,6 +146,9 @@ class _ChatViewState extends State<_ChatView> {
     }
   }
 
+  /// What the bubble says: the translation when there is one, unless the original was asked for.
+  String _shownText(AppState s, Message m) => _showOriginal.contains(m.id) ? m.text : s.translationOf(m)?.text ?? m.text;
+
   Widget _bubble(Message m, {bool preview = false}) {
     final s = context.read<AppState>();
     final c = s.conversationById(widget.conversationId)!;
@@ -155,11 +161,15 @@ class _ChatViewState extends State<_ChatView> {
       ),
       MessageKind.text => _TextBubble(
         message: m,
+        text: _shownText(s, m),
+        translation: s.translationOf(m),
+        status: s.translationStatusOf(m),
+        canTranslate: s.canTranslate(m),
         showOriginal: _showOriginal.contains(m.id),
         onToggleOriginal: () => setState(() {
           _showOriginal.contains(m.id) ? _showOriginal.remove(m.id) : _showOriginal.add(m.id);
         }),
-        onTranslateSheet: () => showTranslationSheet(context, c.id, m),
+        onTranslate: preview ? () {} : () => showTranslationSheet(context, m),
         onActions: preview ? () {} : () => _openActions(m),
       ),
     };
@@ -497,8 +507,6 @@ class _ChatViewState extends State<_ChatView> {
       _lastCount = msgs.length;
       _toBottom();
     }
-    final slash = _input.text.startsWith('/');
-    final matches = slash ? s.matchingQuickReplies(_input.text) : const <QuickReply>[];
     final target = s.targetLanguageFor(c.id);
     final isTranslated = c.customer.language != target;
 
@@ -528,34 +536,56 @@ class _ChatViewState extends State<_ChatView> {
                 data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(MediaQuery.textScalerOf(context).scale(1) * fontScale)),
                 child: _loading
                     ? const Center(child: CircularProgressIndicator())
-                    : ListView.builder(
-                        controller: _scroll,
-                        padding: EdgeInsets.fromLTRB(12 + MediaQuery.paddingOf(context).left, 14, 12 + MediaQuery.paddingOf(context).right, 14),
-                        itemCount: msgs.length + (_typing ? 1 : 0),
-                        itemBuilder: (_, i) {
-                          if (i == msgs.length) return const _TypingBubble();
-                          final m = msgs[i];
-                          if (m.kind == MessageKind.system) return _bubble(m);
-                          // text bubbles handle their own long-press (translation pill keeps its own)
-                          final bubble = m.kind == MessageKind.text ? _bubble(m) : GestureDetector(onLongPress: () => _openActions(m), child: _bubble(m));
-                          return Reactable(message: m, child: bubble);
-                        },
+                    // From the newest message up: a long chat opens at the bottom without building the rest.
+                    // shrinkWrap keeps a short chat at the top.
+                    : Align(
+                        alignment: Alignment.topCenter,
+                        child: ListView.builder(
+                          reverse: true,
+                          shrinkWrap: true,
+                          controller: _scroll,
+                          padding: EdgeInsets.fromLTRB(12 + MediaQuery.paddingOf(context).left, 14, 12 + MediaQuery.paddingOf(context).right, 14),
+                          itemCount: msgs.length + (_typing ? 1 : 0),
+                          // A new message moves every other one down a place: keep each row with its own message.
+                          findChildIndexCallback: (key) {
+                            final at = msgs.indexWhere((m) => m.id == (key as ValueKey<String>).value);
+                            return at < 0 ? null : msgs.length - 1 - at + (_typing ? 1 : 0);
+                          },
+                          itemBuilder: (_, i) {
+                            if (_typing && i == 0) return const _TypingBubble(key: ValueKey('typing'));
+                            final m = msgs[msgs.length - 1 - i + (_typing ? 1 : 0)];
+                            final key = ValueKey(m.id);
+                            if (m.kind == MessageKind.system) return KeyedSubtree(key: key, child: _bubble(m));
+                            // text bubbles handle their own long-press (translation pill keeps its own)
+                            final bubble = m.kind == MessageKind.text ? _bubble(m) : GestureDetector(onLongPress: () => _openActions(m), child: _bubble(m));
+                            return Reactable(key: key, message: m, child: bubble);
+                          },
+                        ),
                       ),
               ),
             ),
           ),
-          if (slash) _QuickReplyPanel(query: _input.text, matches: matches, onPick: _insertQuickReply),
+          // Only these two follow the typing; the messages above stay as they are.
+          ValueListenableBuilder(
+            valueListenable: _input,
+            builder: (_, v, _) => v.text.startsWith('/')
+                ? _QuickReplyPanel(query: v.text, matches: s.matchingQuickReplies(v.text), onPick: _insertQuickReply)
+                : const SizedBox.shrink(),
+          ),
           if (_replyTo != null)
             ReplyBar(name: _replyTo!.fromMe ? 'yourself' : c.customer.name, text: s.messageSummary(_replyTo!), onClose: () => setState(() => _replyTo = null)),
-          _Composer(
-            controller: _input,
-            onAttach: _attachSheet,
-            onCatalog: _pickProduct,
-            onSend: _send,
-            onVoice: (path, secs) {
-              s.sendMedia(c.id, MessageKind.voice, path, durationSec: secs);
-              _toBottom();
-            },
+          ValueListenableBuilder(
+            valueListenable: _input,
+            builder: (_, _, _) => _Composer(
+              controller: _input,
+              onAttach: _attachSheet,
+              onCatalog: _pickProduct,
+              onSend: _send,
+              onVoice: (path, secs) {
+                s.sendMedia(c.id, MessageKind.voice, path, durationSec: secs);
+                _toBottom();
+              },
+            ),
           ),
         ],
       ),
@@ -627,21 +657,28 @@ class _ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
 class _TextBubble extends StatelessWidget {
   const _TextBubble({
     required this.message,
+    required this.text,
+    required this.translation,
+    required this.status,
+    required this.canTranslate,
     required this.showOriginal,
     required this.onToggleOriginal,
-    required this.onTranslateSheet,
+    required this.onTranslate,
     required this.onActions,
   });
   final Message message;
+  final String text;
+  final Translation? translation;
+  final TranslationStatus? status;
+  final bool canTranslate;
   final bool showOriginal;
   final VoidCallback onToggleOriginal;
-  final VoidCallback onTranslateSheet;
+  final VoidCallback onTranslate;
   final VoidCallback onActions;
 
   @override
   Widget build(BuildContext context) {
     final mine = message.fromMe;
-    final text = showOriginal && message.originalText != null ? message.originalText! : message.text;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Column(
@@ -649,7 +686,7 @@ class _TextBubble extends StatelessWidget {
         children: [
           GestureDetector(
             onLongPress: onActions,
-            onDoubleTap: message.originalText != null ? onTranslateSheet : null,
+            onTap: canTranslate && translation == null ? onTranslate : null,
             child: Container(
               constraints: BoxConstraints(maxWidth: math.min((MediaQuery.sizeOf(context).width - MediaQuery.paddingOf(context).horizontal) * 0.78, 520)),
               padding: const EdgeInsets.fromLTRB(14, 10, 12, 8),
@@ -714,38 +751,78 @@ class _TextBubble extends StatelessWidget {
               ),
             ),
           ),
-          if (message.originalText != null) ...[
+          if (canTranslate) ...[
             const SizedBox(height: 6),
-            GestureDetector(
-              onTap: onToggleOriginal,
-              onLongPress: onTranslateSheet,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: AppColors.translationBg,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.translationBorder),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.translate_rounded, size: 15, color: AppColors.translationText),
-                    const SizedBox(width: 6),
-                    Text(
-                      showOriginal ? 'Original ${message.originalLanguage} · Show translation' : 'Translated from ${message.originalLanguage} · Show original',
-                      style: AppText.labelMd.copyWith(color: AppColors.translationText, fontWeight: FontWeight.w500, fontSize: 12.5),
-                    ),
-                    const SizedBox(width: 6),
-                    GestureDetector(
-                      onTap: onTranslateSheet,
-                      child: Icon(Icons.tune_rounded, size: 15, color: AppColors.translationText),
-                    ),
-                  ],
-                ),
-              ),
+            _TranslationPill(
+              translation: translation,
+              status: status,
+              showOriginal: showOriginal,
+              onToggleOriginal: onToggleOriginal,
+              onTranslate: onTranslate,
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Under a message in another language: "Translate", then "Translated from Urdu · Show original".
+class _TranslationPill extends StatelessWidget {
+  const _TranslationPill({
+    required this.translation,
+    required this.status,
+    required this.showOriginal,
+    required this.onToggleOriginal,
+    required this.onTranslate,
+  });
+  final Translation? translation;
+  final TranslationStatus? status;
+  final bool showOriginal;
+  final VoidCallback onToggleOriginal;
+  final VoidCallback onTranslate;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = AppColors.translationText;
+    final (icon, text, action) = switch (status) {
+      _ when translation != null => (Icons.g_translate_rounded, 'Translated from ${translation!.from}', showOriginal ? 'Show translation' : 'Show original'),
+      TranslationStatus.working => (Icons.g_translate_rounded, 'Translating…', null),
+      TranslationStatus.failed => (Icons.error_outline_rounded, "Couldn't translate this message", 'Try again'),
+      TranslationStatus.unsupported => (Icons.g_translate_rounded, "This language can't be translated yet", null),
+      null => (Icons.g_translate_rounded, 'Translate', null),
+    };
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: translation != null ? onToggleOriginal : onTranslate,
+        onLongPress: onTranslate,
+        child: Container(
+          constraints: BoxConstraints(maxWidth: math.min((MediaQuery.sizeOf(context).width - MediaQuery.paddingOf(context).horizontal) * 0.84, 520)),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            color: AppColors.translationBg,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.translationBorder),
+          ),
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 6,
+            runSpacing: 2,
+            children: [
+              Icon(icon, size: 14, color: color),
+              Text(
+                text,
+                style: AppText.labelMd.copyWith(color: color, fontWeight: FontWeight.w500, fontSize: 12.5),
+              ),
+              if (action != null)
+                Text(
+                  '· $action',
+                  style: AppText.labelMd.copyWith(color: color, fontWeight: FontWeight.w700, fontSize: 12.5),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -928,7 +1005,7 @@ class _SystemBubble extends StatelessWidget {
 }
 
 class _TypingBubble extends StatelessWidget {
-  const _TypingBubble();
+  const _TypingBubble({super.key});
   @override
   Widget build(BuildContext context) => Align(
     alignment: Alignment.centerLeft,

@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import '../backend_trace.dart';
+import '../models/languages.dart';
 import '../models/models.dart';
 import '../repositories/repositories.dart';
+import '../translation_plan.dart';
 
 /// In-memory stand-in for the dedicated IndooChat Business backend.
 ///
@@ -18,6 +20,7 @@ class MockBackend
         QuickReplyRepository,
         AutomationRepository,
         MessageRepository,
+        TranslationRepository,
         CallRepository,
         EventRepository,
         BroadcastRepository {
@@ -250,6 +253,18 @@ class MockBackend
 
   @override
   Stream<Message> incoming() => _incoming.stream;
+
+  // ─────────────────────── Translation ───────────────────────
+
+  @override
+  Future<String?> translate(String text, {String? from, required String to, required TranslatedBy by}) async {
+    if (by == TranslatedBy.server) _trace.log('POST /translate', BackendStore.redis, 'GET translation:{hash}:${languageTag(to)} · one message only');
+    await _latency(600);
+    return null; // no translation service yet
+  }
+
+  @override
+  Future<void> downloadLanguage(String code) => _latency(900);
 
   @override
   Future<void> createGroup(Conversation group) async {

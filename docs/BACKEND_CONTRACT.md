@@ -52,6 +52,12 @@ In the running app, **Settings → Backend Trace (Dev)** lists every call and th
 |---|---|---|
 | GET | `/conversations/{id}/messages?limit=50` | ScyllaDB partition by conversation |
 | WS | `message.send` / `message.new` / `message.read` / `typing` | status fan-out |
+| POST | `/translate` `{message_id, text, from?, to}` | IndooChat's translation service; result cached in Redis. The app calls it only in Smart Mode, or after the user said yes for that one message |
+| GET | `/translate/languages` | languages the service knows (replaces `lib/data/models/languages.dart`) |
+
+`message.new` carries the text as the customer wrote it, plus `language` when their app knows it.
+Translations are made on the reader's side (`lib/data/translation_plan.dart`): on the phone when the
+language packs are there, otherwise as above.
 
 ### Calls, events, broadcast
 | GET | `/calls/history` | PostgreSQL `call_logs` |
@@ -99,6 +105,7 @@ lost when the app restarts.
 
 Theme, theme collection, chat wallpaper, dimming, bubble style, font size and per-chat looks are device settings.
 The app saves them on the phone (`lib/state/appearance.dart`); no endpoint is needed.
+The translation mode, "Download on Wi-Fi only" and the downloaded languages are saved on the phone too (`lib/state/app_state.dart`).
 
 ## Model → JSON
 

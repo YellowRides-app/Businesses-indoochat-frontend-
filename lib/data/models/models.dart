@@ -268,13 +268,12 @@ String formatClock(DateTime d) {
 }
 
 class LanguagePack {
-  LanguagePack({required this.code, required this.name, required this.native, this.sizeMb = 28, this.downloaded = false, this.isDefault = false});
+  LanguagePack({required this.code, required this.name, required this.native, this.sizeMb = 30, this.downloaded = false});
   final String code;
   final String name;
   final String native;
   final int sizeMb;
   bool downloaded;
-  bool isDefault;
 
   String get display => native == name ? name : '$native ($name)';
 }
@@ -321,7 +320,6 @@ class Conversation {
     this.pinned = false,
     this.orderRef,
     this.orderProductId,
-    this.translatedFrom,
     this.previewIsMine = false,
     this.favourite = false,
     this.isGroup = false,
@@ -338,7 +336,6 @@ class Conversation {
   bool pinned;
   String? orderRef;
   String? orderProductId; // product the open order is for
-  String? translatedFrom; // e.g. "UR" when auto-translated to business lang
   bool previewIsMine;
   bool favourite;
   final bool isGroup;
@@ -382,8 +379,7 @@ class Message {
     required this.fromMe,
     required this.time,
     this.text = '',
-    this.originalText,
-    this.originalLanguage,
+    this.language,
     this.kind = MessageKind.text,
     this.productId,
     this.status = MessageStatus.read,
@@ -402,9 +398,8 @@ class Message {
   final String conversationId;
   final bool fromMe;
   final String time;
-  String text;
-  String? originalText;
-  String? originalLanguage;
+  String text; // as it was written; translations are kept in AppState
+  String? language; // the language it was written in, when the sender's app or the user said so
   MessageKind kind;
   String? productId;
   MessageStatus status;
@@ -423,8 +418,7 @@ class Message {
     'conversation_id': conversationId,
     'from_me': fromMe,
     'text': text,
-    'original_text': originalText,
-    'original_language': originalLanguage,
+    'language': language,
     'kind': kind.name,
     'product_id': productId,
     'media_url': mediaPath,

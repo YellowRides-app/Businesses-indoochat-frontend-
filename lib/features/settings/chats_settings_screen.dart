@@ -1,11 +1,13 @@
-import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' show PointMode;
 
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/layout/adaptive.dart';
+import '../../core/media/local_photo.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
@@ -361,7 +363,8 @@ class WallpaperView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        Positioned.fill(child: _background()),
+        // Kept as its own layer: scrolling the chat does not draw the wallpaper again.
+        Positioned.fill(child: RepaintBoundary(child: _background(context))),
         if (look.dim > 0)
           Positioned.fill(
             child: ColoredBox(color: Colors.black.withValues(alpha: look.dim)),
@@ -371,21 +374,29 @@ class WallpaperView extends StatelessWidget {
     );
   }
 
-  Widget _background() {
+  Widget _background(BuildContext context) {
     final canvas = Appearance.canvasOf(look);
     final glow = look.collection == null ? AppColors.accentGlow : Appearance.collections[look.collection!].glow;
     final id = look.wallpaper;
     if (id == 'none') return ColoredBox(color: canvas);
     if (id == 'image') {
-      final path = look.image;
-      if (path != null) {
-        return Image.file(
-          File(path),
+      // Sized for the window, not for this box: the box shrinks when the keyboard opens.
+      final window = MediaQuery.sizeOf(context);
+      return SizedBox.expand(
+        child: FittedBox(
           fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => ColoredBox(color: canvas),
-        );
-      }
-      return ColoredBox(color: canvas);
+          clipBehavior: Clip.hardEdge,
+          child: LocalPhoto(
+            path: look.image,
+            width: window.width,
+            height: window.height,
+            fallback: ColoredBox(
+              color: canvas,
+              child: SizedBox.fromSize(size: window),
+            ),
+          ),
+        ),
+      );
     }
     if (id.startsWith('solid:')) {
       return ColoredBox(color: Color(int.tryParse(id.substring(6), radix: 16) ?? 0xFFEFF3F8));
@@ -462,11 +473,15 @@ class _PatternPainter extends CustomPainter {
           canvas.drawPath(path, paint);
         }
       default:
-        for (double y = step / 2; y < area.height; y += step) {
-          for (double x = step / 2; x < area.width; x += step) {
-            canvas.drawCircle(Offset(x, y), size / 2, paint);
-          }
-        }
+        // All dots in one call: a chat background has about a thousand.
+        final dots = <double>[
+          for (double y = step / 2; y < area.height; y += step)
+            for (double x = step / 2; x < area.width; x += step) ...[x, y],
+        ];
+        paint
+          ..strokeWidth = size
+          ..strokeCap = StrokeCap.round;
+        canvas.drawRawPoints(PointMode.points, Float32List.fromList(dots), paint);
     }
   }
 

@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
@@ -11,6 +9,7 @@ import '../theme/accent_scope.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../widgets/widgets.dart';
+import 'local_photo.dart';
 
 final _picker = ImagePicker();
 
@@ -123,9 +122,12 @@ class PhotoOrIcon extends StatelessWidget {
       height: size,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(color: bg, shape: shape, borderRadius: br),
-      child: path != null && File(path!).existsSync()
-          ? Image.file(File(path!), fit: BoxFit.cover, width: size, height: size)
-          : Icon(icon, color: fg, size: iconSize ?? size * 0.46),
+      child: LocalPhoto(
+        path: path,
+        width: size,
+        height: size,
+        fallback: Icon(icon, color: fg, size: iconSize ?? size * 0.46),
+      ),
     );
   }
 }
@@ -139,17 +141,18 @@ class BusinessLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (path != null && File(path!).existsSync()) {
-      return Container(
-        decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: shadow ? AppColors.ctaShadow : null),
-        child: PhotoOrIcon(path: path, icon: Icons.storefront_rounded, size: size),
-      );
-    }
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(gradient: AppColors.ctaGradient, shape: BoxShape.circle, boxShadow: shadow ? AppColors.ctaShadow : null),
-      child: Icon(Icons.storefront_rounded, color: Colors.white, size: size * 0.46),
+      child: ClipOval(
+        child: LocalPhoto(
+          path: path,
+          width: size,
+          height: size,
+          fallback: Icon(Icons.storefront_rounded, color: Colors.white, size: size * 0.46),
+        ),
+      ),
     );
   }
 }

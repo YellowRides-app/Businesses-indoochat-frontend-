@@ -1,11 +1,17 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart' show IconData;
+import 'package:material_ui/material_ui.dart' show IconData, Icons;
+import 'package:path_provider/path_provider.dart';
 
 import '../data/backend_trace.dart';
+import '../data/models/languages.dart';
 import '../data/models/models.dart';
 import '../data/repositories/repositories.dart';
+import '../data/translation_plan.dart';
 
 /// Single app-wide state holder. Screens read from it via
 /// `context.watch<AppState>()` and call its methods; it talks only to the
@@ -20,6 +26,7 @@ class AppState extends ChangeNotifier {
     required this.quickRepliesRepo,
     required this.automation,
     required this.messagesRepo,
+    required this.translator,
     required this.callsRepo,
     required this.eventsRepo,
     required this.broadcasts,
@@ -32,6 +39,7 @@ class AppState extends ChangeNotifier {
   final QuickReplyRepository quickRepliesRepo;
   final AutomationRepository automation;
   final MessageRepository messagesRepo;
+  final TranslationRepository translator;
   final CallRepository callsRepo;
   final EventRepository eventsRepo;
   final BroadcastRepository broadcasts;
@@ -55,18 +63,11 @@ class AppState extends ChangeNotifier {
 
   // ─── translation ───
   String translationMode = 'private'; // private | on_demand | smart
-  bool autoTranslate = true;
   bool wifiOnlyDownloads = true;
   final Map<String, String> chatTargetLanguage = {}; // convId → language
   final List<LanguagePack> languagePacks = [
-    LanguagePack(code: 'en', name: 'English', native: 'English', downloaded: true, isDefault: true),
-    LanguagePack(code: 'ur', name: 'Urdu', native: 'اردو', downloaded: true),
-    LanguagePack(code: 'hi', name: 'Hindi', native: 'हिन्दी', downloaded: true),
-    LanguagePack(code: 'ar', name: 'Arabic', native: 'العربية', downloaded: true),
-    LanguagePack(code: 'ta', name: 'Tamil', native: 'தமிழ்', sizeMb: 28),
-    LanguagePack(code: 'bn', name: 'Bengali', native: 'বাংলা', sizeMb: 29),
-    LanguagePack(code: 'pa', name: 'Punjabi', native: 'ਪੰਜਾਬੀ', sizeMb: 27),
-    LanguagePack(code: 'gu', name: 'Gujarati', native: 'ગુજરાતી', sizeMb: 26),
+    for (final l in languages)
+      if (l.offline) LanguagePack(code: l.code, name: l.name, native: l.native, downloaded: l.code == 'en'),
   ];
 
   final List<LinkedDevice> linkedDevices = [];
@@ -91,6 +92,13 @@ class AppState extends ChangeNotifier {
 
   void logout() {
     loggedIn = false;
+    // The next person to log in must not see these.
+    messages.clear();
+    _openedChats.clear();
+    _hiddenMessages.clear();
+    _translations.clear();
+    _translationStatus.clear();
+    chatTargetLanguage.clear();
     notifyListeners();
   }
 
@@ -120,6 +128,7 @@ class AppState extends ChangeNotifier {
 
     _incomingSub ??= messagesRepo.incoming().listen(_onIncoming);
     notifyListeners();
+    _translateAll();
   }
 
   // ─────────────────────────── profile ───────────────────────────
@@ -132,6 +141,7 @@ class AppState extends ChangeNotifier {
   void setBusinessLanguage(String lang) {
     profile?.translationLanguage = lang;
     notifyListeners();
+    _translateAll();
   }
 
   String get businessLanguage => profile?.translationLanguage ?? 'English';
@@ -154,11 +164,11 @@ class AppState extends ChangeNotifier {
   int get messagesReceivedCount => _allMessages.where((m) => !m.fromMe).length;
   int get ordersCreatedCount => conversations.where((c) => c.orderRef != null).length;
 
-  /// Share of received messages that arrived auto-translated, or null when none arrived yet.
-  int? get autoTranslatedPercent {
+  /// Share of received messages that were translated, or null when none arrived yet.
+  int? get translatedPercent {
     final received = _allMessages.where((m) => !m.fromMe).toList();
     if (received.isEmpty) return null;
-    return (received.where((m) => m.originalText != null).length * 100 / received.length).round();
+    return (received.where((m) => translationOf(m) != null).length * 100 / received.length).round();
   }
 
   List<String> get collections {
@@ -413,15 +423,34 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
+  final _openedChats = <String>{};
+  final _hiddenMessages = <String>{}; // "Delete for me"
+
+  /// True once a chat has been opened: its messages stay in memory, so opening it again needs no wait.
+  bool hasMessages(String convId) => _openedChats.contains(convId);
+
+  /// Loads a chat's messages, or refreshes the ones already in memory.
   Future<List<Message>> openConversation(String convId) async {
-    final list = await messagesRepo.listMessages(convId);
-    messages[convId] = list;
+    final loaded = await messagesRepo.listMessages(convId);
+    final known = messages[convId] ?? const <Message>[];
+    final ids = {for (final m in loaded) m.id};
+    final list = [
+      for (final m in loaded)
+        if (!_hiddenMessages.contains(m.id)) m,
+      // Still being sent: the backend does not have these yet.
+      for (final m in known)
+        if (m.status == MessageStatus.sending && !ids.contains(m.id)) m,
+    ];
     final c = conversationById(convId);
-    if (c != null && c.unread > 0) {
-      c.unread = 0;
+    final unread = (c?.unread ?? 0) > 0;
+    final changed = _openedChats.add(convId) || unread || !listEquals(list, known);
+    messages[convId] = list;
+    if (unread) {
+      c!.unread = 0;
       messagesRepo.markRead(convId);
     }
-    notifyListeners();
+    if (changed) notifyListeners(); // nothing new: leave the screens alone
+    _translateChat(convId);
     return list;
   }
 
@@ -469,7 +498,6 @@ class AppState extends ChangeNotifier {
       c.preview = preview ?? msg.text;
       c.previewIsMine = true;
       c.time = msg.time;
-      c.translatedFrom = null;
       conversations
         ..remove(c)
         ..insert(c.pinned ? 0 : conversations.where((x) => x.pinned).length, c);
@@ -487,10 +515,10 @@ class AppState extends ChangeNotifier {
       c.preview = m.text;
       c.previewIsMine = false;
       c.time = m.time;
-      c.translatedFrom = m.originalLanguage != null ? 'UR' : null;
       c.unread++;
     }
     notifyListeners();
+    if (_smart) translateMessage(m);
   }
 
   void toggleStar(Message m) {
@@ -528,7 +556,7 @@ class AppState extends ChangeNotifier {
         ..deleted = true
         ..kind = MessageKind.text
         ..text = 'You deleted this message'
-        ..originalText = null
+        ..language = null
         ..mediaPath = null
         ..productId = null
         ..starred = false
@@ -538,6 +566,7 @@ class AppState extends ChangeNotifier {
         ..replyToName = null;
     } else {
       list.remove(m);
+      _hiddenMessages.add(m.id);
     }
     final c = conversationById(m.conversationId);
     if (c != null && (list.isEmpty || list.last == m || !forEveryone)) {
@@ -574,7 +603,7 @@ class AppState extends ChangeNotifier {
       for (final m in entry.value) {
         if (m.starred && m.kind == MessageKind.text) {
           final c = conversationById(entry.key);
-          out.insert(0, StarredItem(customerName: c?.customer.name ?? '', when: m.time, text: m.text, conversationId: entry.key));
+          out.insert(0, StarredItem(customerName: c?.customer.name ?? '', when: m.time, text: translationOf(m)?.text ?? m.text, conversationId: entry.key));
         }
       }
     }
@@ -586,30 +615,197 @@ class AppState extends ChangeNotifier {
   void setChatTargetLanguage(String convId, String lang) {
     chatTargetLanguage[convId] = lang;
     notifyListeners();
+    _translateChat(convId);
   }
 
   // ─────────────────────────── translation ───────────────────────────
 
+  bool get _smart => translationMode == 'smart';
+
   void setTranslationMode(String mode) {
+    if (mode == translationMode) return;
     translationMode = mode;
     notifyListeners();
+    _saveTranslationSettings();
+    _translateAll();
   }
 
   String get translationModeLabel => switch (translationMode) {
-    'smart' => 'Smart Cloud AI',
-    'on_demand' => 'On-Demand',
-    _ => 'Private (On-Device)',
+    'smart' => 'Smart Mode',
+    'on_demand' => 'On-demand',
+    _ => 'Private Mode',
   };
 
-  Future<void> downloadPack(LanguagePack p) async {
-    await Future<void>.delayed(const Duration(milliseconds: 900));
+  IconData get translationModeIcon => switch (translationMode) {
+    'smart' => Icons.auto_awesome_outlined,
+    'on_demand' => Icons.touch_app_outlined,
+    _ => Icons.lock_outline_rounded,
+  };
+
+  // Kept by text and target language, so the chat list, the chat and a refreshed chat share one
+  // translation. In memory only; cleared at log out.
+  final _translations = <String, Translation>{};
+  final _translationStatus = <String, TranslationStatus>{};
+
+  String _key(String text, String to) => '$to|$text';
+  String _keyOf(Message m) => _key(m.text, targetLanguageFor(m.conversationId));
+
+  TranslationPlan _plan(String text, String to, String? from) =>
+      planTranslation(text, to, from: from, onPhone: (name) => languagePacks.any((p) => p.downloaded && p.name == name));
+
+  bool _isCustomerText(Message m) => !m.fromMe && !m.deleted && m.kind == MessageKind.text;
+
+  /// How [m] can be translated right now (route, language, packs to download first).
+  TranslationPlan translationPlan(Message m) => _plan(m.text, targetLanguageFor(m.conversationId), m.language);
+
+  /// A customer's text that is not in the language this chat is read in.
+  bool canTranslate(Message m) => _isCustomerText(m) && translationPlan(m).route != TranslationRoute.none;
+
+  Translation? translationOf(Message m) => _isCustomerText(m) ? _translations[_keyOf(m)] : null;
+  TranslationStatus? translationStatusOf(Message m) => _isCustomerText(m) ? _translationStatus[_keyOf(m)] : null;
+
+  /// Translation of the text shown under a chat's name in the chat list.
+  Translation? previewTranslation(Conversation c) => c.previewIsMine ? null : _translations[_key(c.preview, targetLanguageFor(c.id))];
+
+  /// The user says which language [m] is in; an earlier translation of it no longer counts.
+  void setMessageLanguage(Message m, String language) {
+    m.language = language;
+    _translations.remove(_keyOf(m));
+    _translationStatus.remove(_keyOf(m));
+    notifyListeners();
+  }
+
+  void forgetFailedTranslation(Message m) {
+    if (_translationStatus.remove(_keyOf(m)) != null) notifyListeners();
+  }
+
+  /// Translates one message, on the phone when possible. Its text goes to the server only in Smart Mode,
+  /// or when the user said yes for this message ([askedOnline]). Does nothing when neither is possible.
+  Future<void> translateMessage(Message m, {bool askedOnline = false}) async {
+    if (_isCustomerText(m)) await _translate(m.text, targetLanguageFor(m.conversationId), from: m.language, askedOnline: askedOnline);
+  }
+
+  Future<void> _translate(String text, String to, {String? from, bool askedOnline = false}) async {
+    final key = _key(text, to);
+    if (_translations.containsKey(key) || _translationStatus[key] == TranslationStatus.working) return;
+    final plan = _plan(text, to, from);
+    if (plan.route == TranslationRoute.none) return;
+    final online = _smart || askedOnline;
+    final ways = [
+      if (online && plan.prefersServer) TranslatedBy.server,
+      if (plan.route == TranslationRoute.onPhone) TranslatedBy.phone,
+      if (online && !plan.prefersServer) TranslatedBy.server,
+    ];
+    if (ways.isEmpty) return;
+
+    _translationStatus[key] = TranslationStatus.working;
+    notifyListeners();
+    Translation? done;
+    var result = TranslationStatus.unsupported;
+    for (final by in ways) {
+      // Smart Mode was switched off while the phone was trying: do not send it after all.
+      if (by == TranslatedBy.server && !_smart && !askedOnline) continue;
+      try {
+        final out = await translator.translate(text, from: plan.from, to: to, by: by);
+        if (out != null) {
+          done = Translation(text: out, language: plan.from, from: plan.fromLabel, by: by);
+          break;
+        }
+      } catch (_) {
+        result = TranslationStatus.failed;
+      }
+    }
+    // Logged out, or the user picked another source language, while waiting.
+    if (_translationStatus[key] != TranslationStatus.working) return;
+    if (done != null) {
+      _translations[key] = done;
+      _translationStatus.remove(key);
+    } else {
+      _translationStatus[key] = result;
+    }
+    notifyListeners();
+  }
+
+  /// Smart Mode: the chat's newest customer messages.
+  void _translateChat(String convId) {
+    if (!_smart) return;
+    final list = (messages[convId] ?? const <Message>[]).where(_isCustomerText).toList();
+    for (final m in list.skip(math.max(0, list.length - 50))) {
+      if (translationStatusOf(m) != TranslationStatus.unsupported) translateMessage(m);
+    }
+  }
+
+  /// Smart Mode: the chat list and every chat that is in memory.
+  void _translateAll() {
+    if (!_smart) return;
+    for (final c in conversations) {
+      _translateChat(c.id);
+      if (!c.previewIsMine) _translate(c.preview, targetLanguageFor(c.id));
+    }
+  }
+
+  void setWifiOnlyDownloads(bool on) {
+    wifiOnlyDownloads = on;
+    notifyListeners();
+    _saveTranslationSettings();
+  }
+
+  /// False when the download failed.
+  Future<bool> downloadPack(LanguagePack p) async {
+    try {
+      await translator.downloadLanguage(p.code);
+    } catch (_) {
+      return false;
+    }
     p.downloaded = true;
     notifyListeners();
+    _saveTranslationSettings();
+    return true;
   }
 
   void removePack(LanguagePack p) {
     p.downloaded = false;
     notifyListeners();
+    _saveTranslationSettings();
+  }
+
+  // Mode, Wi-Fi only and downloaded packs belong to this phone, so they are saved here.
+  static Future<File> _translationFile() async => File('${(await getApplicationDocumentsDirectory()).path}/translation.json');
+
+  Future<void> loadTranslationSettings() async {
+    try {
+      final f = await _translationFile();
+      if (!await f.exists()) return;
+      final j = jsonDecode(await f.readAsString()) as Map<String, dynamic>;
+      if (const {'private', 'on_demand', 'smart'}.contains(j['mode'])) translationMode = j['mode'] as String;
+      wifiOnlyDownloads = j['wifiOnly'] != false;
+      if (j['packs'] case final List<dynamic> codes) {
+        for (final p in languagePacks) {
+          p.downloaded = codes.contains(p.code);
+        }
+      }
+      notifyListeners();
+    } catch (_) {
+      // Unreadable: keep the defaults.
+    }
+  }
+
+  Future<void> _saveTranslationSettings() async {
+    try {
+      final f = await _translationFile();
+      await f.writeAsString(
+        jsonEncode({
+          'mode': translationMode,
+          'wifiOnly': wifiOnlyDownloads,
+          'packs': [
+            for (final p in languagePacks)
+              if (p.downloaded) p.code,
+          ],
+        }),
+      );
+    } catch (_) {
+      // Not saved: the choice still holds until the app closes.
+    }
   }
 
   void toggle(void Function() change) {

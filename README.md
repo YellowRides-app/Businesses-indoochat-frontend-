@@ -95,6 +95,36 @@ documents folder) and are not sent to the backend. Colours come from `lib/core/t
 where every token has a light and a dark value; the collections, wallpapers and bubble colours are
 listed in `lib/state/appearance.dart`.
 
+## Speed and cache
+
+- A chat that was opened before shows its messages at once and refreshes them behind
+  (`AppState.openConversation`). Messages stay in memory only, and logging out clears them.
+- Photos are decoded at the size they are shown (`core/media/local_photo.dart`), so many more
+  fit in Flutter's image cache.
+- Chats are built from the newest message up; older ones are built as you scroll.
+- A tab is built when it is first opened, and does not rebuild while another one is on screen.
+- Themes and text styles are built once and reused.
+
+## Language Intelligence
+
+Settings → Language Intelligence works like the same page in IndooChat:
+
+- **Private Mode** (default) and **On-demand**: nothing is translated on its own. Tapping a customer
+  message translates it on the phone, offers the missing language as a download, or asks before
+  sending that one message online.
+- **Smart Mode**: customer messages and the chat list are translated as they arrive.
+
+`lib/data/translation_plan.dart` decides the route before any text leaves the phone; `AppState` keeps
+the translations (in memory, cleared at log out) and calls the server only in Smart Mode or after a
+yes for that message. The mode, Wi-Fi only and downloaded languages are saved on the phone.
+
+`TranslationRepository` is where the real engines go: the phone's language packs (for example Google
+ML Kit) and `POST /translate`. Until then no text is really translated and no pack is really downloaded.
+
+`lib/data/models/languages.dart` holds 432 languages: the 42 IndooChat app languages first, then the
+rest of what Google Translate and MADLAD-400 support. 59 of them have a pack for the phone. The app's
+own menus are in English. Once the backend is connected, `GET /translate/languages` replaces the list.
+
 ## Structure
 
 ```
@@ -104,6 +134,7 @@ lib/
   core/layout/                   phone / tablet / foldable layout, page opening, bottom sheets
   core/widgets/                  shared UI (buttons, chips, toggles, rows…)
   data/models/                   domain models
+  data/translation_plan.dart     how a message can be translated: phone, download or online
   data/repositories/             backend contracts the UI depends on
   data/mock/                     empty in-memory store used until the backend exists
   data/backend_trace.dart        logs which store each call would hit
@@ -117,8 +148,10 @@ lib/
     updates/ calls/ camera/
     tools/                       catalog, quick replies, greeting/away,
                                  broadcast, events, groups, insights
-    settings/                    settings, chats (theme), profile hub, translation, packs, devices, trace
+    settings/                    settings, chats (theme), profile hub, language intelligence, devices, trace
 test/responsive_test.dart        every screen at every device size
+test/translation_test.dart       what each translation mode may do
+test/smooth_test.dart            chat list, message cache, hidden tabs, language list
 tool/make_icons.swift            redraws the app icons
 docs/BACKEND_CONTRACT.md         endpoints, stores and JSON the UI expects
 ```

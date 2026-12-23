@@ -11,6 +11,7 @@
 //   Redis      → Auth sessions/OTP, presence, caches, auto-reply cooldowns
 
 import '../models/models.dart';
+import '../translation_plan.dart';
 
 abstract class AuthRepository {
   /// POST /auth/send-otp  → Redis: SET otp:{phone} EX 300
@@ -83,6 +84,17 @@ abstract class MessageRepository {
 
   /// POST /business/groups → PostgreSQL `groups`, `group_members`
   Future<void> createGroup(Conversation group);
+}
+
+abstract class TranslationRepository {
+  /// [TranslatedBy.phone]: the language packs on this phone. [TranslatedBy.server]: POST /translate,
+  /// only called when the user allowed it (Smart Mode, or a yes for this one message).
+  /// [from] and [to] are language names. Null when this language pair is not supported; throws when it
+  /// could not be reached.
+  Future<String?> translate(String text, {String? from, required String to, required TranslatedBy by});
+
+  /// Downloads one language pack to the phone; throws when that fails.
+  Future<void> downloadLanguage(String code);
 }
 
 abstract class CallRepository {

@@ -14,9 +14,9 @@ import 'backend_trace_screen.dart';
 import 'business_profile_hub_screen.dart';
 import 'chats_settings_screen.dart';
 import 'linked_devices_screen.dart';
-import 'translation_modes_screen.dart';
+import 'language_intelligence_screen.dart';
 import 'settings_pages.dart';
-import 'offline_packs_screen.dart';
+import 'translation_languages_screen.dart';
 
 /// Tab 5 — Settings. `standalone` = pushed from the "+" menu (shows back).
 class SettingsScreen extends StatelessWidget {
@@ -110,9 +110,9 @@ class SettingsScreen extends StatelessWidget {
                   icon: Icons.language_rounded,
                   iconBg: AppColors.translationBg,
                   iconColor: AppColors.translationText,
-                  title: 'Auto-Translation',
-                  subtitle: '51 Languages · Translation modes',
-                  onTap: () => push(const TranslationModesScreen()),
+                  title: 'Language Intelligence',
+                  subtitle: 'Universal translation engine and voice layers',
+                  onTap: () => push(const LanguageIntelligenceScreen()),
                 ),
                 NavRow(
                   icon: Icons.devices_outlined,
@@ -264,8 +264,13 @@ class _SettingsSearchScreenState extends State<SettingsSearchScreen> {
       'theme dark mode light night schedule collection accent colour color wallpaper background dimming bubble style font size text',
       () => const ChatsSettingsScreen(),
     ),
-    (Icons.language_rounded, 'Auto-Translation', 'translate language mode', () => const TranslationModesScreen()),
-    (Icons.download_for_offline_outlined, 'Offline language packs', 'download translate offline', () => const OfflinePacksScreen()),
+    (
+      Icons.language_rounded,
+      'Language Intelligence',
+      'translation translate language mode private smart on-demand auto',
+      () => const LanguageIntelligenceScreen(),
+    ),
+    (Icons.download_for_offline_outlined, 'Translation languages', 'download translate offline language packs', () => const TranslationLanguagesScreen()),
     (Icons.devices_outlined, 'Linked Devices', 'desktop web indooweb devices lists', () => const LinkedDevicesScreen()),
     (Icons.notifications_none_rounded, 'Notifications', 'tone ringtone sound vibrate preview alerts orders', () => const NotificationsScreen()),
     (Icons.cloud_done_outlined, 'Storage & Cloud Backup', 'media storage backup download clear data', () => const StorageScreen()),

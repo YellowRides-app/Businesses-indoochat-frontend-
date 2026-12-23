@@ -10,6 +10,15 @@ class AppTheme {
   /// [primary] replaces the app accent (one chat's own theme).
   static ThemeData current({Color? primary}) {
     final accent = primary ?? AppColors.primary;
+    // Building a theme is slow (Flutter works out about 40 colours from the accent), so keep the last few.
+    final key = (accent, AppColors.dark);
+    if (_built.length > 8 && !_built.containsKey(key)) _built.clear();
+    return _built[key] ??= _build(accent);
+  }
+
+  static final _built = <(Color, bool), ThemeData>{};
+
+  static ThemeData _build(Color accent) {
     final family = GoogleFonts.plusJakartaSans().fontFamily;
     final base = ThemeData(
       useMaterial3: true,
@@ -75,7 +84,14 @@ class AppTheme {
 /// Typography shortcuts from the design system.
 class AppText {
   AppText._();
-  static TextStyle _s(double size, FontWeight w, [Color? c]) => GoogleFonts.plusJakartaSans(fontSize: size, fontWeight: w, color: c ?? AppColors.ink);
+  // One font lookup per size and weight, not one per text on every rebuild.
+  static final _fonts = <(double, FontWeight), TextStyle>{};
+  static TextStyle _s(double size, FontWeight w, [Color? c]) =>
+      (_fonts[(size, w)] ??= GoogleFonts.plusJakartaSans(fontSize: size, fontWeight: w)).copyWith(color: c ?? AppColors.ink);
+  static final _mono = GoogleFonts.jetBrainsMono(fontSize: 12.5, fontWeight: FontWeight.w600);
+
+  /// Starts reading the bundled fonts, so the first screen already has them.
+  static void preload() => [bodyLg, bodyMd, titleLg, labelLg, mono];
 
   static TextStyle get headlineLg => _s(24, FontWeight.w700).copyWith(height: 30 / 24, letterSpacing: -0.3);
   static TextStyle get titleXl => _s(22, FontWeight.w700).copyWith(letterSpacing: -0.2);
@@ -87,5 +103,5 @@ class AppText {
   static TextStyle get labelSm => _s(12, FontWeight.w700);
   static TextStyle get labelXs => _s(11, FontWeight.w500, AppColors.ink3);
   static TextStyle get sub => _s(12.5, FontWeight.w500, AppColors.ink2);
-  static TextStyle get mono => GoogleFonts.jetBrainsMono(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.primary);
+  static TextStyle get mono => _mono.copyWith(color: AppColors.primary);
 }

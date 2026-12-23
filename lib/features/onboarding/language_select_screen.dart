@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/language_picker.dart';
 import '../../core/widgets/widgets.dart';
+import '../../data/models/languages.dart';
 import '../../state/app_state.dart';
 import 'profile_setup_screen.dart';
 
@@ -16,25 +18,12 @@ class LanguageSelectScreen extends StatefulWidget {
 }
 
 class _LanguageSelectScreenState extends State<LanguageSelectScreen> {
-  static const _langs = [
-    ('English', 'English'),
-    ('हिन्दी (Hindi)', 'Hindi'),
-    ('اردو (Urdu)', 'Urdu'),
-    ('العربية (Arabic)', 'Arabic'),
-    ('தமிழ் (Tamil)', 'Tamil'),
-    ('ગુજરાતી (Gujarati)', 'Gujarati'),
-    ('বাংলা (Bengali)', 'Bengali'),
-    ('ਪੰਜਾਬੀ (Punjabi)', 'Punjabi'),
-    ('मराठी (Marathi)', 'Marathi'),
-    ('తెలుగు (Telugu)', 'Telugu'),
-  ];
-
   String _selected = 'English';
   String _query = '';
 
   @override
   Widget build(BuildContext context) {
-    final list = _langs.where((l) => l.$1.toLowerCase().contains(_query.toLowerCase())).toList();
+    final list = languageRows(_query);
     return Scaffold(
       appBar: const TopBar(title: 'Select Translation Language'),
       body: PageWidth(
@@ -48,11 +37,11 @@ class _LanguageSelectScreenState extends State<LanguageSelectScreen> {
                   const _StepPill(text: 'Step 1/2'),
                   const SizedBox(height: 12),
                   Text(
-                    'Incoming customer messages in any language will auto-translate to your chosen language.',
+                    'Customer messages in other languages can be translated to the language you choose.',
                     style: AppText.bodyMd.copyWith(color: AppColors.ink2),
                   ),
                   const SizedBox(height: 14),
-                  SearchField(hint: 'Search your language...', onChanged: (v) => setState(() => _query = v)),
+                  SearchField(hint: 'Search ${languages.length} languages...', onChanged: (v) => setState(() => _query = v)),
                   const SizedBox(height: 8),
                 ],
               ),
@@ -64,7 +53,8 @@ class _LanguageSelectScreenState extends State<LanguageSelectScreen> {
                 separatorBuilder: (_, _) => const SizedBox(height: 8),
                 itemBuilder: (_, i) {
                   final l = list[i];
-                  final sel = l.$2 == _selected;
+                  if (l is! Language) return Padding(padding: const EdgeInsets.only(top: 8), child: SmallCaps('$l'));
+                  final sel = l.name == _selected;
                   return Material(
                     color: sel ? AppColors.primaryWash : AppColors.surface,
                     shape: RoundedRectangleBorder(
@@ -73,13 +63,13 @@ class _LanguageSelectScreenState extends State<LanguageSelectScreen> {
                     ),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(14),
-                      onTap: () => setState(() => _selected = l.$2),
+                      onTap: () => setState(() => _selected = l.name),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                         child: Row(
                           children: [
                             Expanded(
-                              child: Text(l.$1, style: AppText.bodyLg.copyWith(fontWeight: sel ? FontWeight.w700 : FontWeight.w500)),
+                              child: Text(l.label, style: AppText.bodyLg.copyWith(fontWeight: sel ? FontWeight.w700 : FontWeight.w500)),
                             ),
                             if (sel) Icon(Icons.check_circle_rounded, color: AppColors.primary),
                           ],

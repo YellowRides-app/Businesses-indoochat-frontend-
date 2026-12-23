@@ -74,7 +74,7 @@ class DarkScreen extends StatelessWidget {
 /// Standard top bar: back button + centered/left title + actions,
 /// with a hairline border bottom.
 class TopBar extends StatelessWidget implements PreferredSizeWidget {
-  const TopBar({super.key, required this.title, this.leading, this.actions = const [], this.center = false, this.showBack = true, this.subtitle});
+  const TopBar({super.key, required this.title, this.leading, this.actions = const [], this.center = false, this.showBack = true, this.subtitle, this.color});
 
   final String title;
   final String? subtitle;
@@ -83,6 +83,9 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
   final bool center;
   final bool showBack;
 
+  /// Same colour as the page, for a bar without a line under it.
+  final Color? color;
+
   @override
   Size get preferredSize => const Size.fromHeight(60);
 
@@ -90,8 +93,8 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border(bottom: BorderSide(color: AppColors.border)),
+        color: color ?? AppColors.surface,
+        border: color != null ? null : Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: SafeArea(
         bottom: false,

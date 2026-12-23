@@ -34,6 +34,7 @@ class _IndooChatBusinessAppState extends State<IndooChatBusinessApp> with Widget
     quickRepliesRepo: _backend,
     automation: _backend,
     messagesRepo: _backend,
+    translator: _backend,
     callsRepo: _backend,
     eventsRepo: _backend,
     broadcasts: _backend,
@@ -45,6 +46,7 @@ class _IndooChatBusinessAppState extends State<IndooChatBusinessApp> with Widget
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _state.loadTranslationSettings();
     _appearance.addListener(_onAppearance);
     applySystemBars();
   }

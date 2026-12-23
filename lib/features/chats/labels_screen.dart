@@ -289,7 +289,12 @@ class LabelDetailScreen extends StatelessWidget {
                 contentPadding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
                 leading: _ChatAvatar(c: c),
                 title: Text(c.customer.name, style: AppText.bodyLg.copyWith(fontWeight: FontWeight.w700, fontSize: 15.5)),
-                subtitle: Text(c.preview, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelXs.copyWith(fontSize: 13)),
+                subtitle: Text(
+                  s.previewTranslation(c)?.text ?? c.preview,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.labelXs.copyWith(fontSize: 13),
+                ),
                 onTap: () => openPage(context, ChatScreen(conversationId: c.id)),
                 trailing: IconButton(
                   tooltip: 'Remove from label',

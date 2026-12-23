@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -7,6 +5,7 @@ import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
+import '../../core/media/local_photo.dart';
 import '../../core/media/media.dart';
 import '../../data/models/models.dart';
 import '../../state/app_state.dart';
@@ -318,21 +317,23 @@ class _StatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final img = post.imagePath != null && File(post.imagePath!).existsSync();
     return SectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ClipRRect(
             borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-            child: img
-                ? Image.file(File(post.imagePath!), height: 220, width: double.infinity, fit: BoxFit.cover)
-                : Container(
-                    height: 140,
-                    width: double.infinity,
-                    decoration: BoxDecoration(gradient: AppColors.ctaGradient),
-                    child: Icon(post.icon ?? Icons.storefront_rounded, color: Colors.white, size: 54),
-                  ),
+            child: LocalPhoto(
+              path: post.imagePath,
+              width: double.infinity,
+              height: 220,
+              fallback: Container(
+                height: 140,
+                width: double.infinity,
+                decoration: BoxDecoration(gradient: AppColors.ctaGradient),
+                child: Icon(post.icon ?? Icons.storefront_rounded, color: Colors.white, size: 54),
+              ),
+            ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),

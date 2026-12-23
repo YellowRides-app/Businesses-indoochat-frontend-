@@ -5,201 +5,295 @@ import '../../core/layout/adaptive.dart';
 import '../../core/theme/accent_scope.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/language_picker.dart';
 import '../../core/widgets/widgets.dart';
 import '../../data/models/models.dart';
+import '../../data/translation_plan.dart';
 import '../../state/app_state.dart';
-import '../settings/offline_packs_screen.dart';
-import '../settings/settings_pages.dart' show pickOne;
-import '../settings/translation_modes_screen.dart';
+import '../settings/language_intelligence_screen.dart';
+import '../settings/translation_languages_screen.dart';
 
-/// Per-message translation sheet (from / to, original + translated text).
-Future<void> showTranslationSheet(BuildContext context, String conversationId, Message m) {
+/// "Translation" sheet for one customer message. Translates on the phone when it can, offers the
+/// missing language as a download, and asks before sending the message online.
+Future<void> showTranslationSheet(BuildContext context, Message m) {
   return showAppSheet<void>(
     context: context,
-    builder: (ctx) => _TranslationSheet(conversationId: conversationId, message: m),
+    builder: (ctx) => _TranslationSheet(message: m),
   );
 }
 
-class _TranslationSheet extends StatelessWidget {
-  const _TranslationSheet({required this.conversationId, required this.message});
-  final String conversationId;
+class _TranslationSheet extends StatefulWidget {
+  const _TranslationSheet({required this.message});
   final Message message;
+
+  @override
+  State<_TranslationSheet> createState() => _TranslationSheetState();
+}
+
+class _TranslationSheetState extends State<_TranslationSheet> {
+  bool _downloading = false;
+  bool _wholeOriginal = false;
+  String? _downloadError;
+
+  Message get _m => widget.message;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _start());
+  }
+
+  /// Translates at once when that needs nothing from the user.
+  void _start() {
+    if (!mounted) return;
+    final s = context.read<AppState>();
+    if (s.translationOf(_m) == null) s.translateMessage(_m);
+  }
+
+  Future<void> _download(List<String> names) async {
+    final s = context.read<AppState>();
+    setState(() {
+      _downloading = true;
+      _downloadError = null;
+    });
+    var ok = true;
+    for (final p in s.languagePacks.where((p) => names.contains(p.name))) {
+      ok = ok && await s.downloadPack(p);
+    }
+    if (!mounted) return;
+    setState(() {
+      _downloading = false;
+      _downloadError = ok
+          ? null
+          : s.wifiOnlyDownloads
+          ? 'Download needs Wi-Fi. Connect to Wi-Fi or turn off "Download on Wi-Fi only".'
+          : 'Download failed. Check your connection and try again.';
+    });
+    if (ok) _start();
+  }
 
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
-    final target = s.targetLanguageFor(conversationId);
-    final from = message.originalLanguage ?? 'Auto';
+    final target = s.targetLanguageFor(_m.conversationId);
+    final plan = s.translationPlan(_m);
+    final done = s.translationOf(_m);
+    final accent = AccentScope.of(context).primary;
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
-                Expanded(child: Text('Translation', style: AppText.titleXl)),
-                CircleIconBtn(icon: Icons.close_rounded, size: 36, onTap: () => Navigator.pop(context)),
+                const SizedBox(width: 36),
+                Expanded(
+                  child: Text(
+                    'Translation',
+                    textAlign: TextAlign.center,
+                    style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                CircleIconBtn(icon: Icons.close_rounded, size: 36, tooltip: 'Close', onTap: () => Navigator.pop(context)),
+              ],
+            ),
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 4,
+              children: [
+                Icon(s.translationModeIcon, size: 16, color: AppColors.ink2),
+                Text('Mode: ${s.translationModeLabel}', style: AppText.sub),
+                TextButton(
+                  onPressed: () async {
+                    await showTranslationModeSheet(context);
+                    _start();
+                  },
+                  child: Text('Change', style: AppText.labelMd.copyWith(color: accent)),
+                ),
               ],
             ),
             const SizedBox(height: 4),
             Row(
               children: [
-                Text('Mode: ${s.translationModeLabel} · ', style: AppText.sub),
-                GestureDetector(
-                  onTap: () => openPage(context, const TranslationModesScreen()),
-                  child: Text('Change', style: AppText.labelMd.copyWith(color: AccentScope.of(context).primary)),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
                 Expanded(
-                  child: _LangBox(
-                    text: 'Translate from $from${message.originalLanguage == null ? ' (Detected)' : ''}',
+                  child: _LanguagePill(
+                    label: 'Translate from',
+                    value: plan.fromLabel,
                     onTap: () async {
-                      final v = await pickOne(context, title: 'Customer is writing in', options: [for (final l in s.languagePacks) l.name], current: from);
+                      final v = await pickLanguage(context, title: 'Customer is writing in', current: plan.from ?? '');
                       if (v == null) return;
-                      s.updateSettings(() => message.originalLanguage = v);
+                      s.setMessageLanguage(_m, v);
+                      _start();
                     },
                   ),
                 ),
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8),
-                  child: Icon(Icons.swap_horiz_rounded, color: AppColors.ink3),
+                  padding: const EdgeInsets.fromLTRB(8, 24, 8, 0),
+                  child: Icon(Icons.arrow_forward_rounded, size: 20, color: AppColors.ink3),
                 ),
                 Expanded(
-                  child: _LangBox(text: 'To $target', onTap: () => showTargetLanguagePicker(context, conversationId)),
+                  child: _LanguagePill(
+                    label: 'Translate to',
+                    value: target,
+                    onTap: () async {
+                      await showTargetLanguagePicker(context, _m.conversationId);
+                      _start();
+                    },
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 14),
-            _TextCard(title: 'Original · $from', text: message.originalText ?? message.text, bg: AppColors.input, fg: AppColors.ink),
-            const SizedBox(height: 10),
-            _TextCard(title: 'Translated · $target', text: message.text, bg: AppColors.translationBg, fg: AppColors.translationText),
             const SizedBox(height: 16),
-            PrimaryButton(
-              label: 'Apply to Chat',
-              onPressed: () {
-                Navigator.pop(context);
-                showToast(context, 'Translation language updated');
-              },
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(color: AppColors.input, borderRadius: BorderRadius.circular(20)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('Original message', style: AppText.sub),
+                  const SizedBox(height: 6),
+                  GestureDetector(
+                    onTap: () => setState(() => _wholeOriginal = !_wholeOriginal),
+                    child: Text(_m.text, maxLines: _wholeOriginal ? null : 3, overflow: _wholeOriginal ? null : TextOverflow.ellipsis, style: AppText.bodyLg),
+                  ),
+                  Divider(height: 28, color: AppColors.border),
+                  ..._body(s, plan, done, target),
+                ],
+              ),
             ),
-            const SizedBox(height: 10),
-            OutlineBtn(label: 'Download $from for Offline', icon: Icons.cloud_download_outlined, onTap: () => openPage(context, const OfflinePacksScreen())),
+            if (done != null) ...[
+              const SizedBox(height: 14),
+              Text(
+                done.by == TranslatedBy.server
+                    ? "This message was sent to IndooChat's translation service to translate it. Translations may not always be accurate."
+                    : 'Translated on your phone. Your messages stay end-to-end encrypted: no one outside this chat, not even IndooChat, can read them. Translations may not always be accurate.',
+                style: AppText.sub.copyWith(height: 1.4),
+              ),
+            ],
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: () => openPage(context, const TranslationLanguagesScreen()),
+                child: Text('Manage downloaded languages', style: AppText.labelMd.copyWith(color: accent)),
+              ),
+            ),
           ],
         ),
       ),
     );
   }
+
+  List<Widget> _body(AppState s, TranslationPlan plan, Translation? done, String target) {
+    if (_downloading) {
+      return [Text('Downloading language to your phone…', style: AppText.bodyMd), const SizedBox(height: 10), const LinearProgressIndicator()];
+    }
+    if (done != null) {
+      return [
+        Text('Translated message', style: AppText.sub),
+        const SizedBox(height: 6),
+        SelectableText(done.text, style: AppText.bodyLg.copyWith(fontSize: 17, height: 1.4)),
+      ];
+    }
+    final status = s.translationStatusOf(_m);
+    if (status == TranslationStatus.working) {
+      return [
+        Row(
+          children: [
+            const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+            const SizedBox(width: 10),
+            Expanded(child: Text('Translating…', style: AppText.bodyMd)),
+          ],
+        ),
+      ];
+    }
+    if (status == TranslationStatus.unsupported) {
+      return [Text("${plan.fromLabel} to $target can't be translated yet.", style: AppText.bodyMd)];
+    }
+    if (status == TranslationStatus.failed) {
+      return [
+        Text("Couldn't translate this message. Check your connection and try again.", style: AppText.bodyMd.copyWith(color: AppColors.error)),
+        const SizedBox(height: 10),
+        OutlineBtn(
+          label: 'Try again',
+          icon: Icons.refresh_rounded,
+          onTap: () {
+            s.forgetFailedTranslation(_m); // back to the first step, which may need the user's yes again
+            _start();
+          },
+        ),
+      ];
+    }
+    final names = plan.missing.join(' and ');
+    return switch (plan.route) {
+      TranslationRoute.none => [Text('This message is already in $target.', style: AppText.sub)],
+      TranslationRoute.onPhone => [Text('Translating…', style: AppText.bodyMd)],
+      TranslationRoute.needsDownload => [
+        Text('Download $names to translate on this phone', style: AppText.labelLg.copyWith(fontSize: 16)),
+        const SizedBox(height: 6),
+        Text('About ${plan.missing.length * 30} MB. Messages are translated on your phone and never leave it.', style: AppText.sub),
+        if (_downloadError != null) ...[const SizedBox(height: 8), Text(_downloadError!, style: AppText.sub.copyWith(color: AppColors.error))],
+        const SizedBox(height: 14),
+        PrimaryButton(label: 'Download $names', onPressed: () => _download(plan.missing)),
+      ],
+      TranslationRoute.onlineOnly => [
+        Text('Translate this message online?', style: AppText.labelLg.copyWith(fontSize: 16)),
+        const SizedBox(height: 6),
+        Text(plan.reason, style: AppText.bodyMd),
+        const SizedBox(height: 8),
+        Text(
+          "Your phone can't translate this message. If you continue, only this one message is processed by IndooChat's servers and may be sent to Google Translate. Your other messages are not sent.",
+          style: AppText.sub.copyWith(height: 1.4),
+        ),
+        const SizedBox(height: 14),
+        PrimaryButton(label: 'Translate this message online', icon: Icons.cloud_outlined, onPressed: () => s.translateMessage(_m, askedOnline: true)),
+        const SizedBox(height: 4),
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+      ],
+    };
+  }
 }
 
-class _LangBox extends StatelessWidget {
-  const _LangBox({required this.text, required this.onTap});
-  final String text;
+class _LanguagePill extends StatelessWidget {
+  const _LanguagePill({required this.label, required this.value, required this.onTap});
+  final String label;
+  final String value;
   final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) => Material(
-    color: AppColors.input,
-    borderRadius: BorderRadius.circular(14),
-    child: InkWell(
-      borderRadius: BorderRadius.circular(14),
-      onTap: onTap,
-      child: Container(
-        height: 54,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        alignment: Alignment.centerLeft,
-        child: Text(text, maxLines: 2, style: AppText.labelMd),
+  Widget build(BuildContext context) => Column(
+    children: [
+      Text(label, style: AppText.sub),
+      const SizedBox(height: 8),
+      Material(
+        color: AppColors.input,
+        shape: const StadiumBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            child: Text(
+              value,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600, fontSize: 15),
+            ),
+          ),
+        ),
       ),
-    ),
-  );
-}
-
-class _TextCard extends StatelessWidget {
-  const _TextCard({required this.title, required this.text, required this.bg, required this.fg});
-  final String title;
-  final String text;
-  final Color bg;
-  final Color fg;
-  @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SmallCaps(title, color: fg.withValues(alpha: 0.75)),
-        const SizedBox(height: 6),
-        Text(text, style: AppText.bodyLg.copyWith(color: fg, height: 1.4)),
-      ],
-    ),
+    ],
   );
 }
 
 /// "Translate Customer Chat To" picker (per conversation).
-Future<void> showTargetLanguagePicker(BuildContext context, String conversationId) {
-  return showAppSheet<void>(
-    context: context,
-    builder: (ctx) => _TargetPicker(conversationId: conversationId),
-  );
-}
-
-class _TargetPicker extends StatefulWidget {
-  const _TargetPicker({required this.conversationId});
-  final String conversationId;
-  @override
-  State<_TargetPicker> createState() => _TargetPickerState();
-}
-
-class _TargetPickerState extends State<_TargetPicker> {
-  static const langs = [
-    ('English', 'English'),
-    ('اردو — Urdu', 'Urdu'),
-    ('हिन्दी — Hindi', 'Hindi'),
-    ('العربية — Arabic', 'Arabic'),
-    ('தமிழ் — Tamil', 'Tamil'),
-    ('বাংলা — Bengali', 'Bengali'),
-    ('ગુજરાતી — Gujarati', 'Gujarati'),
-  ];
-  late String _sel = context.read<AppState>().targetLanguageFor(widget.conversationId);
-  String _q = '';
-
-  @override
-  Widget build(BuildContext context) {
-    final list = langs.where((l) => l.$1.toLowerCase().contains(_q.toLowerCase())).toList();
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Translate Customer Chat To', style: AppText.titleXl.copyWith(fontSize: 20)),
-            const SizedBox(height: 12),
-            SearchField(hint: 'Search language...', onChanged: (v) => setState(() => _q = v)),
-            const SizedBox(height: 8),
-            for (final l in list)
-              ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                title: Text(l.$1, style: AppText.bodyLg.copyWith(fontWeight: l.$2 == _sel ? FontWeight.w700 : FontWeight.w500)),
-                trailing: l.$2 == _sel ? Icon(Icons.check_rounded, color: AccentScope.of(context).primary) : null,
-                onTap: () => setState(() => _sel = l.$2),
-              ),
-            const SizedBox(height: 8),
-            PrimaryButton(
-              label: 'Save Language',
-              onPressed: () {
-                context.read<AppState>().setChatTargetLanguage(widget.conversationId, _sel);
-                Navigator.pop(context);
-                showToast(context, 'Chat will translate to $_sel');
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+Future<void> showTargetLanguagePicker(BuildContext context, String conversationId) async {
+  final s = context.read<AppState>();
+  final l = await pickLanguage(context, title: 'Translate Customer Chat To', current: s.targetLanguageFor(conversationId));
+  if (l == null) return;
+  s.setChatTargetLanguage(conversationId, l);
+  if (context.mounted) showToast(context, 'Chat will translate to $l');
 }

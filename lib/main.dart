@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart';
 
 import 'app.dart';
+import 'core/theme/app_theme.dart';
 import 'state/appearance.dart';
 
 Future<void> main() async {
@@ -10,6 +11,7 @@ Future<void> main() async {
   // Resampling lines them up with each screen frame, so dragging a list moves it
   // smoothly instead of in small jumps.
   GestureBinding.instance.resamplingEnabled = true;
+  AppText.preload();
   // Settings → Chats (theme, chat colour, wallpaper, font size) saved on this phone.
   await Appearance.instance.load(WidgetsBinding.instance.platformDispatcher.platformBrightness);
   runApp(const IndooChatBusinessApp());

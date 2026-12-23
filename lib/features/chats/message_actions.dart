@@ -18,7 +18,7 @@ const moreReactions = [
   '😅', '🤔', '😎', '🥳', '💯', '✅', '👌', '🙌', '💐', '🛍️', '📦', '🤝',
 ];
 
-enum MessageAction { reply, copy, forward, star, delete }
+enum MessageAction { reply, copy, translate, forward, star, delete }
 
 /// Long-press menu: reaction bar on top, the message itself, then actions.
 /// Reactions are applied here; the chosen action is returned to the chat.
@@ -134,6 +134,8 @@ class _ActionsOverlay extends StatelessWidget {
                             _ActionRow(icon: Icons.thumb_down_alt_outlined, label: 'Remove reaction ${message.myReaction}', onTap: () => react(null)),
                           _ActionRow(icon: Icons.reply_rounded, label: 'Reply', onTap: () => Navigator.pop(context, MessageAction.reply)),
                           if (canCopy) _ActionRow(icon: Icons.copy_rounded, label: 'Copy', onTap: () => Navigator.pop(context, MessageAction.copy)),
+                          if (s.canTranslate(message))
+                            _ActionRow(icon: Icons.translate_rounded, label: 'Translate', onTap: () => Navigator.pop(context, MessageAction.translate)),
                           _ActionRow(icon: Icons.shortcut_rounded, label: 'Forward', onTap: () => Navigator.pop(context, MessageAction.forward)),
                           _ActionRow(
                             icon: message.starred ? Icons.star_outline_rounded : Icons.star_rounded,

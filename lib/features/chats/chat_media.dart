@@ -9,6 +9,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../state/appearance.dart';
 import '../../core/layout/adaptive.dart';
+import '../../core/media/local_photo.dart';
 import '../../core/theme/accent_scope.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -80,19 +81,23 @@ class _ImageBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final path = message.mediaPath;
-    final exists = path != null && File(path).existsSync();
     return GestureDetector(
-      onTap: exists ? () => openFullScreen(context, FullScreenImage(path: path)) : null,
+      onTap: () {
+        if (path != null && File(path).existsSync()) openFullScreen(context, FullScreenImage(path: path));
+      },
       child: ClipRRect(
         borderRadius: BorderRadius.circular(14),
-        child: exists
-            ? Image.file(File(path), width: 232, height: 232, fit: BoxFit.cover)
-            : Container(
-                width: 232,
-                height: 160,
-                color: AppColors.input,
-                child: Icon(Icons.broken_image_outlined, color: AppColors.ink3),
-              ),
+        child: LocalPhoto(
+          path: path,
+          width: 232,
+          height: 232,
+          fallback: Container(
+            width: 232,
+            height: 160,
+            color: AppColors.input,
+            child: Icon(Icons.broken_image_outlined, color: AppColors.ink3),
+          ),
+        ),
       ),
     );
   }
@@ -141,24 +146,24 @@ class VoiceNotePlayer extends StatefulWidget {
 }
 
 class _VoiceNotePlayerState extends State<VoiceNotePlayer> {
-  final _player = AudioPlayer();
+  AudioPlayer? _player; // created on the first play, so scrolling past voice notes costs nothing
   Duration _pos = Duration.zero;
   bool _playing = false;
   final _subs = <StreamSubscription<dynamic>>[];
 
-  @override
-  void initState() {
-    super.initState();
+  AudioPlayer _open() {
+    final player = AudioPlayer();
     _subs
-      ..add(_player.onPositionChanged.listen((p) => setState(() => _pos = p)))
+      ..add(player.onPositionChanged.listen((p) => setState(() => _pos = p)))
       ..add(
-        _player.onPlayerComplete.listen(
+        player.onPlayerComplete.listen(
           (_) => setState(() {
             _playing = false;
             _pos = Duration.zero;
           }),
         ),
       );
+    return player;
   }
 
   @override
@@ -166,7 +171,7 @@ class _VoiceNotePlayerState extends State<VoiceNotePlayer> {
     for (final s in _subs) {
       s.cancel();
     }
-    _player.dispose();
+    _player?.dispose();
     super.dispose();
   }
 
@@ -176,14 +181,15 @@ class _VoiceNotePlayerState extends State<VoiceNotePlayer> {
       showToast(context, 'Voice note file not found', icon: Icons.error_outline_rounded);
       return;
     }
+    final player = _player ??= _open();
     if (_playing) {
-      await _player.pause();
+      await player.pause();
     } else if (_pos > Duration.zero) {
-      await _player.resume();
+      await player.resume();
     } else {
-      await _player.play(DeviceFileSource(path));
+      await player.play(DeviceFileSource(path));
     }
-    setState(() => _playing = !_playing);
+    if (mounted) setState(() => _playing = !_playing);
   }
 
   @override

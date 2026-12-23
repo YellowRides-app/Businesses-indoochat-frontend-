@@ -11,7 +11,7 @@ import 'settings_pages.dart';
 import '../onboarding/profile_setup_screen.dart';
 import 'linked_devices_screen.dart';
 import 'settings_screen.dart';
-import 'translation_modes_screen.dart';
+import 'language_intelligence_screen.dart';
 
 class BusinessProfileHubScreen extends StatelessWidget {
   const BusinessProfileHubScreen({super.key});
@@ -92,7 +92,7 @@ class BusinessProfileHubScreen extends StatelessWidget {
                 const SizedBox(width: 10),
                 _Stat(value: '${s.products.length}', label: 'Catalog Items'),
                 const SizedBox(width: 10),
-                _Stat(value: s.autoTranslatedPercent == null ? '—' : '${s.autoTranslatedPercent}%', label: 'Auto-Translated'),
+                _Stat(value: s.translatedPercent == null ? '—' : '${s.translatedPercent}%', label: 'Translated'),
               ],
             ),
             const SizedBox(height: 16),
@@ -119,9 +119,9 @@ class BusinessProfileHubScreen extends StatelessWidget {
                   ),
                   NavRow(
                     icon: Icons.translate_rounded,
-                    title: 'Auto-Translation',
+                    title: 'Language Intelligence',
                     subtitle: 'Translate to ${s.businessLanguage} · ${s.translationModeLabel}',
-                    onTap: () => push(const TranslationModesScreen()),
+                    onTap: () => push(const LanguageIntelligenceScreen()),
                   ),
                   NavRow(
                     icon: Icons.shield_outlined,

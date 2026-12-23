@@ -4,11 +4,11 @@ import 'package:provider/provider.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/language_picker.dart';
 import '../../core/widgets/widgets.dart';
 import '../../state/app_state.dart';
 import 'link_device_screen.dart';
-import 'settings_pages.dart' show pickOne;
-import 'translation_modes_screen.dart';
+import 'language_intelligence_screen.dart';
 
 class LinkedDevicesScreen extends StatelessWidget {
   const LinkedDevicesScreen({super.key});
@@ -101,12 +101,7 @@ class LinkedDevicesScreen extends StatelessWidget {
                 children: [
                   InkWell(
                     onTap: () async {
-                      final v = await pickOne(
-                        context,
-                        title: 'Default business language',
-                        options: [for (final l in s.languagePacks) l.name],
-                        current: s.businessLanguage,
-                      );
+                      final v = await pickLanguage(context, title: 'Default business language', current: s.businessLanguage);
                       if (v != null) s.setBusinessLanguage(v);
                     },
                     child: Row(
@@ -118,14 +113,16 @@ class LinkedDevicesScreen extends StatelessWidget {
                     ),
                   ),
                   const Divider(height: 24),
-                  Row(
-                    children: [
-                      Expanded(child: Text('Auto-Translate Customer Messages', style: AppText.labelLg.copyWith(fontSize: 15))),
-                      Toggle(value: s.autoTranslate, onChanged: (v) => s.toggle(() => s.autoTranslate = v)),
-                    ],
+                  InkWell(
+                    onTap: () => openPage(context, const LanguageIntelligenceScreen()),
+                    child: Row(
+                      children: [
+                        Expanded(child: Text('Language Intelligence', style: AppText.labelLg.copyWith(fontSize: 15))),
+                        Text(s.translationModeLabel, style: AppText.labelMd.copyWith(color: AppColors.primary)),
+                        Icon(Icons.chevron_right_rounded, color: AppColors.ink3, size: 20),
+                      ],
+                    ),
                   ),
-                  const Divider(height: 24),
-                  OutlineBtn(label: 'Translation Settings', icon: Icons.translate_rounded, onTap: () => openPage(context, const TranslationModesScreen())),
                 ],
               ),
             ),

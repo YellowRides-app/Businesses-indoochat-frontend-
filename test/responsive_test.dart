@@ -9,6 +9,7 @@ import 'package:indoochat_business/core/media/media.dart';
 import 'package:indoochat_business/core/theme/app_theme.dart';
 import 'package:indoochat_business/core/widgets/widgets.dart';
 import 'package:indoochat_business/data/mock/mock_backend.dart';
+import 'package:indoochat_business/data/models/models.dart';
 import 'package:indoochat_business/features/calls/active_call_screen.dart';
 import 'package:indoochat_business/features/calls/call_plan.dart';
 import 'package:indoochat_business/features/calls/incoming_call_screen.dart';
@@ -27,10 +28,10 @@ import 'package:indoochat_business/features/settings/backend_trace_screen.dart';
 import 'package:indoochat_business/features/settings/business_profile_hub_screen.dart';
 import 'package:indoochat_business/features/settings/chats_settings_screen.dart';
 import 'package:indoochat_business/features/settings/linked_devices_screen.dart';
-import 'package:indoochat_business/features/settings/offline_packs_screen.dart';
+import 'package:indoochat_business/features/settings/translation_languages_screen.dart';
 import 'package:indoochat_business/features/settings/settings_pages.dart';
 import 'package:indoochat_business/features/settings/settings_screen.dart';
-import 'package:indoochat_business/features/settings/translation_modes_screen.dart';
+import 'package:indoochat_business/features/settings/language_intelligence_screen.dart';
 import 'package:indoochat_business/features/splash/splash_screen.dart';
 import 'package:indoochat_business/features/tools/broadcast_screen.dart';
 import 'package:indoochat_business/features/tools/catalog_screen.dart';
@@ -79,6 +80,7 @@ AppState newState() {
     quickRepliesRepo: b,
     automation: b,
     messagesRepo: b,
+    translator: b,
     callsRepo: b,
     eventsRepo: b,
     broadcasts: b,
@@ -166,8 +168,8 @@ void main() {
     'settings': () => const SettingsScreen(standalone: true),
     'settings search': () => const SettingsSearchScreen(),
     'profile': () => const BusinessProfileHubScreen(),
-    'offline packs': () => const OfflinePacksScreen(),
-    'translation modes': () => const TranslationModesScreen(),
+    'translation languages': () => const TranslationLanguagesScreen(),
+    'language intelligence': () => const LanguageIntelligenceScreen(),
     'events': () => const EventsScreen(),
     'new event': () => const CreateEventScreen(),
     'greeting': () => const GreetingAwayScreen(),
@@ -210,6 +212,7 @@ void main() {
     });
   }
 
+  Message customerSays(String text) => Message(id: 'x', conversationId: '-', fromMe: false, time: '9:41 AM', text: text);
   final sheets = <String, void Function(BuildContext)>{
     'business QR': showBusinessQr,
     'call plan': showCallPlan,
@@ -217,6 +220,9 @@ void main() {
     'choose photo': (c) => choosePhoto(c, title: 'Product photo', canRemove: true),
     'pick one': (c) => pickOne(c, title: 'Pick', options: [for (var i = 0; i < 9; i++) 'Option $i'], current: 'Option 1'),
     'chat language': (c) => showTargetLanguagePicker(c, state.conversations.firstOrNull?.id ?? '-'),
+    'translate message: download first': (c) => showTranslationSheet(c, customerSays('Assalam-o-Alaikum! کیا شاہی نیلے رنگ کا کرتا دستیاب ہے؟')),
+    'translate message: ask first': (c) => showTranslationSheet(c, customerSays('Bhaiya kya ye kurta size M mein milega? Kal tak chahiye.')),
+    'translation mode': showTranslationModeSheet,
     'toast': (c) => showToast(c, 'A longer message that has to wrap on small phones without being cut off'),
   };
   for (final s in sheets.entries) {

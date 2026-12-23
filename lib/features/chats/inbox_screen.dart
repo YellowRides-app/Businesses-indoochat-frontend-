@@ -5,6 +5,7 @@ import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
+import '../../data/models/languages.dart';
 import '../../data/models/models.dart';
 import '../../state/app_state.dart';
 import '../camera/camera_screen.dart';
@@ -101,7 +102,7 @@ class _InboxScreenState extends State<InboxScreen> {
       if (_filter == 'groups' && !c.isGroup) return false;
       if (_query.isNotEmpty) {
         final q = _query.toLowerCase();
-        return '${c.customer.name} ${c.preview} ${c.orderRef ?? ''}'.toLowerCase().contains(q);
+        return '${c.customer.name} ${c.preview} ${s.previewTranslation(c)?.text ?? ''} ${c.orderRef ?? ''}'.toLowerCase().contains(q);
       }
       return true;
     }).toList();
@@ -276,6 +277,7 @@ class _ConversationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.read<AppState>();
     final hasUnread = c.unread > 0;
+    final translated = s.previewTranslation(c);
     final page = TabPanes.openPageOf(context);
     final open = page is ChatScreen && page.conversationId == c.id;
     return Material(
@@ -343,9 +345,9 @@ class _ConversationTile extends StatelessWidget {
                     Text.rich(
                       TextSpan(
                         children: [
-                          if (c.translatedFrom != null)
+                          if (translated != null)
                             TextSpan(
-                              text: '[${c.translatedFrom}→${_code(s.businessLanguage)}] ',
+                              text: '[${translated.language == null ? '' : languageTag(translated.language!)}→${languageTag(s.targetLanguageFor(c.id))}] ',
                               style: TextStyle(color: AppColors.translationText, fontWeight: FontWeight.w700),
                             ),
                           if (c.previewIsMine)
@@ -353,7 +355,7 @@ class _ConversationTile extends StatelessWidget {
                               text: '✓✓ You: ',
                               style: TextStyle(color: AppColors.primary),
                             ),
-                          TextSpan(text: c.preview),
+                          TextSpan(text: translated?.text ?? c.preview),
                         ],
                       ),
                       maxLines: 1,
@@ -394,16 +396,6 @@ class _ConversationTile extends StatelessWidget {
       ),
     );
   }
-
-  static String _code(String lang) => switch (lang) {
-    'Hindi' => 'HI',
-    'Urdu' => 'UR',
-    'Arabic' => 'AR',
-    'Tamil' => 'TA',
-    'Gujarati' => 'GU',
-    'Bengali' => 'BN',
-    _ => 'EN',
-  };
 }
 
 /// The "+" pill at the end of the inbox filters.

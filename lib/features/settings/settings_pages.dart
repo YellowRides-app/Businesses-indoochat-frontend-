@@ -792,8 +792,8 @@ class HelpScreen extends StatelessWidget {
       'Keep your business profile complete (logo, address, hours) and active for 30 days. Verification is reviewed automatically.',
     ),
     (
-      'How does auto-translation work?',
-      'Customer messages are translated into your chosen language. Your replies are translated back into the customer\'s language before they are sent.',
+      'How does translation work?',
+      'Settings → Language Intelligence. In Private Mode and On-demand, tap a customer message to translate it. In Smart Mode, new messages are translated as they arrive. Pick your language under Translate to.',
     ),
     ('Can customers see my personal IndooChat?', 'No. IndooChat Business is a separate account with its own number, chats and profile.'),
     ('How do I share my catalog?', 'Open Tools → Catalog and tap the link icon, or tap the shop icon in any chat to send a product card.'),
