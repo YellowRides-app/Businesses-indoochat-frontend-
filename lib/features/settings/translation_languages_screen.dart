@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -28,7 +29,7 @@ class _TranslationLanguagesScreenState extends State<TranslationLanguagesScreen>
     if (ok) return;
     showToast(
       context,
-      s.wifiOnlyDownloads ? 'Connect to Wi-Fi to download ${p.name}.' : "Couldn't download ${p.name}. Try again.",
+      s.wifiOnlyDownloads ? tr('Connect to Wi-Fi to download {0}.', [p.name]) : tr("Couldn't download {0}. Try again.", [p.name]),
       icon: Icons.error_outline_rounded,
     );
   }
@@ -39,13 +40,13 @@ class _TranslationLanguagesScreenState extends State<TranslationLanguagesScreen>
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surface,
-        title: Text('Remove ${p.name}?'),
-        content: const Text("Messages in this language won't be translated on your phone until you download it again."),
+        title: Text(tr('Remove {0}?', [p.name])),
+        content: Text(tr("Messages in this language won't be translated on your phone until you download it again.")),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text('Remove', style: TextStyle(color: AppColors.destructive)),
+            child: Text(tr('Remove'), style: TextStyle(color: AppColors.destructive)),
           ),
         ],
       ),
@@ -94,8 +95,8 @@ class _TranslationLanguagesScreenState extends State<TranslationLanguagesScreen>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Download on Wi-Fi only', style: AppText.bodyLg.copyWith(fontWeight: FontWeight.w600)),
-                                Text('Save mobile data', style: AppText.sub),
+                                Text(tr('Download on Wi-Fi only'), style: AppText.bodyLg.copyWith(fontWeight: FontWeight.w600)),
+                                Text(tr('Save mobile data'), style: AppText.sub),
                               ],
                             ),
                           ),
@@ -109,7 +110,7 @@ class _TranslationLanguagesScreenState extends State<TranslationLanguagesScreen>
                     onChanged: (v) => setState(() => _q = v),
                     style: AppText.bodyMd.copyWith(fontSize: 15),
                     decoration: InputDecoration(
-                      hintText: 'Search languages',
+                      hintText: tr('Search languages'),
                       prefixIcon: Icon(Icons.search_rounded, color: AppColors.ink2),
                       filled: true,
                       fillColor: AppColors.surface,
@@ -121,7 +122,7 @@ class _TranslationLanguagesScreenState extends State<TranslationLanguagesScreen>
                   ),
                   if (suggested.isNotEmpty) ...[const _Heading('Suggested for you'), _Card(child: row(suggested.first))],
                   if (mine.isNotEmpty) ...[
-                    _Heading('On this phone · ${mine.length}'),
+                    _Heading(tr('On this phone · {0}', [mine.length])),
                     _Card(
                       child: Column(
                         children: [
@@ -134,7 +135,7 @@ class _TranslationLanguagesScreenState extends State<TranslationLanguagesScreen>
                   if (mine.isEmpty && rest.isEmpty && suggested.isEmpty)
                     Padding(
                       padding: const EdgeInsets.all(24),
-                      child: Text('No language matches "$_q"', textAlign: TextAlign.center, style: AppText.sub),
+                      child: Text(tr('No language matches "{0}"', [_q]), textAlign: TextAlign.center, style: AppText.sub),
                     ),
                 ],
               ),
@@ -157,7 +158,7 @@ class _TranslationLanguagesScreenState extends State<TranslationLanguagesScreen>
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Other languages, and Hindi or other languages typed in Roman letters, can only be translated online, and only when you allow it.',
+                        tr('Other languages, and Hindi or other languages typed in Roman letters, can only be translated online, and only when you allow it.'),
                         style: AppText.sub.copyWith(color: AppColors.ink3, height: 1.4),
                       ),
                     ),
@@ -203,21 +204,21 @@ class _PhoneCard extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Align(
-                  alignment: Alignment.centerRight,
+                  alignment: AlignmentDirectional.centerEnd,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(20)),
-                    child: Text('$count on phone · ~$sizeMb MB', style: AppText.labelMd.copyWith(color: Colors.white)),
+                    child: Text(tr('{0} on phone · ~{1} MB', [count, sizeMb]), style: AppText.labelMd.copyWith(color: Colors.white)),
                   ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          Text('Translate on your phone', style: AppText.titleXl.copyWith(color: Colors.white, fontSize: 20)),
+          Text(tr('Translate on your phone'), style: AppText.titleXl.copyWith(color: Colors.white, fontSize: 20)),
           const SizedBox(height: 6),
           Text(
-            'Messages never leave your phone and stay end-to-end encrypted. Each language is about 30 MB.',
+            tr('Messages never leave your phone and stay end-to-end encrypted. Each language is about 30 MB.'),
             style: AppText.bodyMd.copyWith(color: Colors.white, fontSize: 13.5, height: 1.4),
           ),
         ],
@@ -238,7 +239,7 @@ class _PackRow extends StatelessWidget {
     final here = pack.downloaded;
     final tint = here ? AppColors.onlineText : AppColors.primary;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 12, 10),
       child: Row(
         children: [
           _Tile(
@@ -261,10 +262,10 @@ class _PackRow extends StatelessWidget {
                     Flexible(
                       child: Text(
                         downloading
-                            ? 'Downloading…'
+                            ? tr('Downloading…')
                             : here
-                            ? 'Ready offline'
-                            : '${pack.sizeMb} MB',
+                            ? tr('Ready offline')
+                            : tr('{0} MB', [pack.sizeMb]),
                         style: AppText.sub.copyWith(fontSize: 13),
                       ),
                     ),
@@ -280,13 +281,13 @@ class _PackRow extends StatelessWidget {
             )
           else if (here)
             IconButton(
-              tooltip: 'Remove ${pack.name}',
+              tooltip: tr('Remove {0}', [pack.name]),
               icon: Icon(Icons.delete_outline_rounded, color: AppColors.destructive),
               onPressed: onRemove,
             )
           else
             Semantics(
-              label: 'Get ${pack.name}',
+              label: tr('Get {0}', [pack.name]),
               button: true,
               excludeSemantics: true,
               onTap: onGet,
@@ -304,7 +305,7 @@ class _PackRow extends StatelessWidget {
                         Icon(Icons.file_download_outlined, size: 18, color: AppColors.primary),
                         const SizedBox(width: 6),
                         Text(
-                          'Get',
+                          tr('Get'),
                           style: AppText.bodyMd.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
                         ),
                       ],

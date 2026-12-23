@@ -5,6 +5,7 @@ import 'package:indoochat_business/data/mock/mock_backend.dart';
 import 'package:indoochat_business/data/models/models.dart';
 import 'package:indoochat_business/data/repositories/repositories.dart';
 import 'package:indoochat_business/data/translation_plan.dart';
+import 'package:indoochat_business/data/translation_subscription.dart';
 import 'package:indoochat_business/features/chats/chat_screen.dart';
 import 'package:indoochat_business/features/chats/inbox_screen.dart';
 import 'package:indoochat_business/features/settings/language_intelligence_screen.dart';
@@ -32,6 +33,9 @@ class FakeTranslator implements TranslationRepository {
   Future<void> downloadLanguage(String code) async {
     if (broken) throw Exception('no internet');
   }
+
+  @override
+  Future<TranslationSubscription> subscription() async => const TranslationSubscription(active: true, charLimit: 45000);
 }
 
 const urdu = 'کیا یہ دستیاب ہے؟';

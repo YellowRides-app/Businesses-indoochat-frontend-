@@ -54,6 +54,7 @@ In the running app, **Settings → Backend Trace (Dev)** lists every call and th
 | WS | `message.send` / `message.new` / `message.read` / `typing` | status fan-out |
 | POST | `/translate` `{message_id, text, from?, to}` | IndooChat's translation service; result cached in Redis. The app calls it only in Smart Mode, or after the user said yes for that one message |
 | GET | `/translate/languages` | languages the service knows (replaces `lib/data/models/languages.dart`) |
+| GET | `/subscription` | translation plan, PostgreSQL `translation_subscriptions`: `active`, `char_limit` (per 30 days), `chars_used`, `period_end`, `available` (sold in this country), `price`, `currency`. Buying a plan is not built yet |
 
 `message.new` carries the text as the customer wrote it, plus `language` when their app knows it.
 Translations are made on the reader's side (`lib/data/translation_plan.dart`): on the phone when the
@@ -106,6 +107,7 @@ lost when the app restarts.
 Theme, theme collection, chat wallpaper, dimming, bubble style, font size and per-chat looks are device settings.
 The app saves them on the phone (`lib/state/appearance.dart`); no endpoint is needed.
 The translation mode, "Download on Wi-Fi only" and the downloaded languages are saved on the phone too (`lib/state/app_state.dart`).
+The App Language is saved on the phone (`lib/core/l10n/app_language.dart`). Texts the server writes itself (push notifications, SMS) need the language sent along later.
 
 ## Model → JSON
 

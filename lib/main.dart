@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart';
 
 import 'app.dart';
+import 'core/l10n/app_language.dart';
 import 'core/theme/app_theme.dart';
 import 'state/appearance.dart';
 
@@ -14,5 +15,7 @@ Future<void> main() async {
   AppText.preload();
   // Settings → Chats (theme, chat colour, wallpaper, font size) saved on this phone.
   await Appearance.instance.load(WidgetsBinding.instance.platformDispatcher.platformBrightness);
+  // Settings → App Language.
+  await AppLocale.instance.load(WidgetsBinding.instance.platformDispatcher.locale);
   runApp(const IndooChatBusinessApp());
 }

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_language.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../widgets/brand_logo.dart';
@@ -302,7 +303,7 @@ class _DetailPlaceholder extends StatelessWidget {
               Text('IndooChat Business', style: AppText.titleXl.copyWith(fontSize: 20), textAlign: TextAlign.center),
               const SizedBox(height: 6),
               Text(
-                hint,
+                tr(hint),
                 style: AppText.bodyMd.copyWith(color: AppColors.ink2),
                 textAlign: TextAlign.center,
               ),

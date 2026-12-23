@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -10,6 +11,7 @@ import '../../state/app_state.dart';
 import '../../core/media/media.dart';
 import '../home/home_shell.dart';
 import '../onboarding/phone_login_screen.dart';
+import 'app_language_screen.dart';
 import 'backend_trace_screen.dart';
 import 'business_profile_hub_screen.dart';
 import 'chats_settings_screen.dart';
@@ -17,6 +19,7 @@ import 'linked_devices_screen.dart';
 import 'language_intelligence_screen.dart';
 import 'settings_pages.dart';
 import 'translation_languages_screen.dart';
+import 'translation_plan_screen.dart';
 
 /// Tab 5 — Settings. `standalone` = pushed from the "+" menu (shows back).
 class SettingsScreen extends StatelessWidget {
@@ -61,7 +64,7 @@ class SettingsScreen extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: 2),
-                          Text('${p?.phone ?? s.phone} · Open Now', style: AppText.sub),
+                          Text(tr('{0} · Open Now', [p?.phone ?? s.phone]), style: AppText.sub),
                         ],
                       ),
                     ),
@@ -115,9 +118,21 @@ class SettingsScreen extends StatelessWidget {
                   onTap: () => push(const LanguageIntelligenceScreen()),
                 ),
                 NavRow(
+                  icon: Icons.workspace_premium_outlined,
+                  title: 'Translation plan',
+                  subtitle: '45,000 characters / month',
+                  onTap: () => push(const TranslationPlanScreen()),
+                ),
+                NavRow(
+                  icon: Icons.public_rounded,
+                  title: 'App Language',
+                  subtitle: 'Change the language of the application',
+                  onTap: () => push(const AppLanguageScreen()),
+                ),
+                NavRow(
                   icon: Icons.devices_outlined,
                   title: 'Linked Devices & Lists',
-                  subtitle: 'IndooWeb Desktop (${s.linkedDevices.length} active)',
+                  subtitle: tr('IndooWeb Desktop ({0} active)', [s.linkedDevices.length]),
                   onTap: () => push(const LinkedDevicesScreen()),
                 ),
                 NavRow(
@@ -173,7 +188,7 @@ class SettingsScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        Center(child: Text('IndooChat Business · v0.1.0', style: AppText.labelXs)),
+        Center(child: Text(tr('IndooChat Business · v0.1.0'), style: AppText.labelXs)),
       ],
     );
 
@@ -199,7 +214,7 @@ void showBusinessQr(BuildContext context) {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(p?.name ?? '', style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700)),
-            Text(p?.handle ?? '', style: AppText.sub),
+            Text(leftToRight(p?.handle ?? ''), style: AppText.sub),
             const SizedBox(height: 18),
             Container(
               padding: const EdgeInsets.all(14),
@@ -210,7 +225,7 @@ void showBusinessQr(BuildContext context) {
               child: _BusinessQr(data: 'https://${p?.handle ?? 'indoo.biz'}', size: 190),
             ),
             const SizedBox(height: 14),
-            Text('Customers scan to start a chat with your business', style: AppText.sub, textAlign: TextAlign.center),
+            Text(tr('Customers scan to start a chat with your business'), style: AppText.sub, textAlign: TextAlign.center),
             const SizedBox(height: 16),
             PrimaryButton(
               label: 'Share Link',
@@ -271,6 +286,8 @@ class _SettingsSearchScreenState extends State<SettingsSearchScreen> {
       () => const LanguageIntelligenceScreen(),
     ),
     (Icons.download_for_offline_outlined, 'Translation languages', 'download translate offline language packs', () => const TranslationLanguagesScreen()),
+    (Icons.workspace_premium_outlined, 'Translation plan', 'premium characters price subscription translate', () => const TranslationPlanScreen()),
+    (Icons.public_rounded, 'App Language', 'menus language hindi urdu english change', () => const AppLanguageScreen()),
     (Icons.devices_outlined, 'Linked Devices', 'desktop web indooweb devices lists', () => const LinkedDevicesScreen()),
     (Icons.notifications_none_rounded, 'Notifications', 'tone ringtone sound vibrate preview alerts orders', () => const NotificationsScreen()),
     (Icons.cloud_done_outlined, 'Storage & Cloud Backup', 'media storage backup download clear data', () => const StorageScreen()),
@@ -281,7 +298,7 @@ class _SettingsSearchScreenState extends State<SettingsSearchScreen> {
   @override
   Widget build(BuildContext context) {
     final q = _q.trim().toLowerCase();
-    final hits = q.isEmpty ? _entries : _entries.where((e) => '${e.$2} ${e.$3}'.toLowerCase().contains(q)).toList();
+    final hits = q.isEmpty ? _entries : _entries.where((e) => '${e.$2} ${tr(e.$2)} ${e.$3}'.toLowerCase().contains(q)).toList();
     return Scaffold(
       appBar: const TopBar(title: 'Search settings'),
       body: PageWidth(
@@ -293,13 +310,13 @@ class _SettingsSearchScreenState extends State<SettingsSearchScreen> {
             ),
             Expanded(
               child: hits.isEmpty
-                  ? Center(child: Text('No settings match "$_q"', style: AppText.sub))
+                  ? Center(child: Text(tr('No settings match "{0}"', [_q]), style: AppText.sub))
                   : ListView(
                       children: [
                         for (final e in hits)
                           ListTile(
                             leading: Icon(e.$1, color: AppColors.primary),
-                            title: Text(e.$2, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
+                            title: Text(tr(e.$2), style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
                             trailing: Icon(Icons.chevron_right_rounded, color: AppColors.ink3),
                             onTap: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => e.$4())),
                           ),

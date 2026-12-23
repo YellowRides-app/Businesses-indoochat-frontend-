@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -41,7 +42,7 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
         actions: [
           TextButton(
             onPressed: () => setState(() => allSelected ? selected.clear() : selected.addAll(customers.map((c) => c.id))),
-            child: Text(allSelected ? 'Clear all' : 'Select all', style: AppText.labelMd.copyWith(color: AppColors.primary)),
+            child: Text(allSelected ? tr('Clear all') : tr('Select all'), style: AppText.labelMd.copyWith(color: AppColors.primary)),
           ),
         ],
       ),
@@ -49,7 +50,7 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            SmallCaps('Send to customers (${selected.length}/${customers.length})'),
+            SmallCaps(tr('Send to customers ({0}/{1})', [selected.length, customers.length])),
             const SizedBox(height: 8),
             SectionCard(
               child: Column(
@@ -62,7 +63,7 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
                       onChanged: (_) => setState(() => selected.contains(customers[i].id) ? selected.remove(customers[i].id) : selected.add(customers[i].id)),
                       secondary: Avatar(initials: customers[i].initials, size: 38),
                       title: Text(customers[i].name, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
-                      subtitle: Text(customers[i].phone, style: AppText.labelXs),
+                      subtitle: Text(leftToRight(customers[i].phone), style: AppText.labelXs),
                     ),
                 ],
               ),
@@ -80,7 +81,7 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
                       shrinkWrap: true,
                       children: [
                         ListTile(
-                          title: const Text('No product'),
+                          title: Text(tr('No product')),
                           onTap: () {
                             setState(() => _productId = null);
                             Navigator.pop(ctx);
@@ -114,7 +115,7 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          product == null ? 'Attach a catalog product' : '${product.name} (${formatInr(product.price)})',
+                          product == null ? tr('Attach a catalog product') : '${product.name} (${formatInr(product.price)})',
                           style: AppText.labelLg.copyWith(fontSize: 14),
                         ),
                       ),
@@ -133,17 +134,17 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
                 minLines: 4,
                 onChanged: (_) => setState(() {}),
                 style: AppText.bodyMd.copyWith(fontSize: 15),
-                decoration: const InputDecoration(hintText: 'Write your offer or update…'),
+                decoration: InputDecoration(hintText: tr('Write your offer or update…')),
               ),
             ),
             const SizedBox(height: 10),
-            Text('Customers receive this as a 1:1 message. Only customers who saved your number or messaged you get broadcasts.', style: AppText.labelXs),
+            Text(tr('Customers receive this as a 1:1 message. Only customers who saved your number or messaged you get broadcasts.'), style: AppText.labelXs),
           ],
         ),
       ),
       bottomNavigationBar: BottomCta(
         child: PrimaryButton(
-          label: 'Send Broadcast to $recipients Customers',
+          label: tr('Send Broadcast to {0} Customers', [recipients]),
           loading: _sending,
           onPressed: recipients == 0 || (_text.text.trim().isEmpty && _productId == null)
               ? null
@@ -152,7 +153,7 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
                   final n = await s.sendBroadcast(Broadcast(customerIds: selected.toList(), text: _text.text, productId: _productId));
                   if (!context.mounted) return;
                   Navigator.pop(context);
-                  showToast(context, 'Broadcast sent to $n customers');
+                  showToast(context, tr('Broadcast sent to {0} customers', [n]));
                 },
         ),
       ),

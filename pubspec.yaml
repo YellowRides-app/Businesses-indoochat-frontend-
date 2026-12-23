@@ -30,6 +30,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   material_ui: ^1.1.0
 
   # The following adds the Cupertino Icons font to your application.
@@ -73,6 +75,8 @@ flutter:
   # (google_fonts picks these up by file name). Both fonts: SIL Open Font License.
   assets:
     - assets/fonts/
+    # App Language: the app's menus in other languages.
+    - assets/l10n/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

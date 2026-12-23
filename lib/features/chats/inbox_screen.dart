@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -81,7 +82,7 @@ class _InboxScreenState extends State<InboxScreen> {
                 Icon(items[i].$1, color: AppColors.primary, size: 21),
                 const SizedBox(width: 14),
                 Expanded(
-                  child: Text(items[i].$2, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
+                  child: Text(tr(items[i].$2), style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
                 ),
               ],
             ),
@@ -137,7 +138,7 @@ class _InboxScreenState extends State<InboxScreen> {
           children: [
             for (final f in [
               ('all', 'All'),
-              ('unread', s.unreadThreads > 0 ? 'Unread ${s.unreadThreads}' : 'Unread'),
+              ('unread', s.unreadThreads > 0 ? tr('Unread {0}', [s.unreadThreads]) : 'Unread'),
               ('favourites', 'Favourites'),
               ('groups', 'Groups'),
             ]) ...[FilterPill(label: f.$2, compact: true, selected: _filter == f.$1, onTap: () => setState(() => _filter = f.$1)), const SizedBox(width: 6)],
@@ -151,12 +152,12 @@ class _InboxScreenState extends State<InboxScreen> {
         : list.isEmpty
         ? Center(
             child: Text(
-              switch (_filter) {
+              tr(switch (_filter) {
                 'favourites' => 'No favourites yet.\nLong-press a chat to add it.',
                 'unread' => 'No unread chats',
                 'groups' => 'No groups yet',
                 _ => s.conversations.isEmpty ? 'No chats yet.\nCustomer chats will show up here.' : 'No chats match your search',
-              },
+              }),
               textAlign: TextAlign.center,
               style: AppText.sub,
             ),
@@ -193,8 +194,8 @@ class _InboxScreenState extends State<InboxScreen> {
                 ),
               ],
             ),
-          Positioned(
-            right: 16,
+          PositionedDirectional(
+            end: 16,
             bottom: 16,
             child: Container(
               decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: AppColors.ctaShadow),
@@ -205,7 +206,7 @@ class _InboxScreenState extends State<InboxScreen> {
                 foregroundColor: Colors.white,
                 shape: const CircleBorder(),
                 elevation: 0,
-                tooltip: 'New message',
+                tooltip: tr('New message'),
                 onPressed: () => _newChatSheet(context, s),
                 child: const Icon(Icons.edit_square),
               ),
@@ -229,7 +230,7 @@ class _InboxScreenState extends State<InboxScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('New Message', style: AppText.titleLg, textAlign: TextAlign.center),
+            Text(tr('New Message'), style: AppText.titleLg, textAlign: TextAlign.center),
             const SizedBox(height: 8),
             ListTile(
               leading: CircleAvatar(
@@ -237,7 +238,7 @@ class _InboxScreenState extends State<InboxScreen> {
                 backgroundColor: AppColors.primaryTint,
                 child: Icon(Icons.group_add_rounded, color: AppColors.primary),
               ),
-              title: Text('New group', style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
+              title: Text(tr('New group'), style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
               onTap: () {
                 Navigator.pop(ctx);
                 openPage(context, const NewGroupScreen());
@@ -247,7 +248,7 @@ class _InboxScreenState extends State<InboxScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
                 child: Text(
-                  'No customers yet.\nCustomers who message your business will show up here.',
+                  tr('No customers yet.\nCustomers who message your business will show up here.'),
                   textAlign: TextAlign.center,
                   style: AppText.bodyMd.copyWith(color: AppColors.ink2),
                 ),
@@ -256,7 +257,7 @@ class _InboxScreenState extends State<InboxScreen> {
               ListTile(
                 leading: Avatar(initials: c.customer.initials, size: 40),
                 title: Text(c.customer.name, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
-                subtitle: Text(c.customer.phone, style: AppText.labelXs),
+                subtitle: Text(leftToRight(c.customer.phone), style: AppText.labelXs),
                 onTap: () {
                   Navigator.pop(ctx);
                   openPage(context, ChatScreen(conversationId: c.id));
@@ -292,7 +293,7 @@ class _ConversationTile extends StatelessWidget {
           s.toggleFavourite(c.id);
           showToast(
             context,
-            c.favourite ? '${c.customer.name} added to Favourites' : '${c.customer.name} removed from Favourites',
+            c.favourite ? tr('{0} added to Favourites', [c.customer.name]) : tr('{0} removed from Favourites', [c.customer.name]),
             icon: c.favourite ? Icons.star_rounded : Icons.star_outline_rounded,
           );
         },
@@ -332,7 +333,7 @@ class _ConversationTile extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          c.time,
+                          leftToRight(tr(c.time)),
                           style: AppText.labelXs.copyWith(
                             color: hasUnread ? AppColors.primary : AppColors.ink3,
                             fontWeight: hasUnread ? FontWeight.w700 : FontWeight.w500,
@@ -352,10 +353,10 @@ class _ConversationTile extends StatelessWidget {
                             ),
                           if (c.previewIsMine)
                             TextSpan(
-                              text: '✓✓ You: ',
+                              text: tr('✓✓ You: '),
                               style: TextStyle(color: AppColors.primary),
                             ),
-                          TextSpan(text: translated?.text ?? c.preview),
+                          TextSpan(text: ownDirection(translated?.text ?? c.preview)),
                         ],
                       ),
                       maxLines: 1,
@@ -373,7 +374,7 @@ class _ConversationTile extends StatelessWidget {
                           child: Wrap(
                             spacing: 6,
                             runSpacing: 4,
-                            children: [if (c.orderRef != null) LabelChip(text: c.orderRef!, fg: AppColors.primaryDeep, bg: AppColors.primaryTint)],
+                            children: [if (c.orderRef != null) LabelChip(text: leftToRight(c.orderRef!), fg: AppColors.primaryDeep, bg: AppColors.primaryTint)],
                           ),
                         ),
                         if (hasUnread)
@@ -415,7 +416,7 @@ class _MoreFiltersButton extends StatelessWidget {
           width: 34,
           height: 34,
           child: Tooltip(
-            message: 'Labels',
+            message: tr('Labels'),
             child: Icon(Icons.add_rounded, size: 20, color: AppColors.ink2),
           ),
         ),

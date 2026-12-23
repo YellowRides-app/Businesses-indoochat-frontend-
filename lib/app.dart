@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import 'core/l10n/app_language.dart';
 import 'core/layout/adaptive.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
@@ -48,12 +49,14 @@ class _IndooChatBusinessAppState extends State<IndooChatBusinessApp> with Widget
     WidgetsBinding.instance.addObserver(this);
     _state.loadTranslationSettings();
     _appearance.addListener(_onAppearance);
+    AppLocale.instance.addListener(_rebuildAll);
     applySystemBars();
   }
 
   @override
   void dispose() {
     _appearance.removeListener(_onAppearance);
+    AppLocale.instance.removeListener(_rebuildAll);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -73,6 +76,11 @@ class _IndooChatBusinessAppState extends State<IndooChatBusinessApp> with Widget
   void _onAppearance() {
     _appearance.apply();
     applySystemBars();
+    _rebuildAll();
+  }
+
+  /// Also when the app language changed: every open screen picks up the new words.
+  void _rebuildAll() {
     setState(() {});
     void rebuild(Element e) {
       e.markNeedsBuild();
@@ -94,6 +102,10 @@ class _IndooChatBusinessAppState extends State<IndooChatBusinessApp> with Widget
         debugShowCheckedModeBanner: false,
         theme: AppTheme.current(),
         scrollBehavior: const _AnyPointerScrollBehavior(),
+        locale: AppLocale.instance.language.locale,
+        supportedLocales: [for (final l in appLanguages) l.locale],
+        // Date and time pickers, copy / paste menus, and right-to-left layout for Urdu, Arabic and Hebrew.
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         navigatorKey: appNavigatorKey,
         builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
           value: systemBarStyle(),

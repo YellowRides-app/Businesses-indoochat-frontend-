@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -42,8 +43,8 @@ class BusinessProfileHubScreen extends StatelessWidget {
                 child: Stack(
                   children: [
                     BusinessLogo(path: p?.logoPath, size: 96, shadow: true),
-                    Positioned(
-                      right: 0,
+                    PositionedDirectional(
+                      end: 0,
                       bottom: 0,
                       child: Container(
                         padding: const EdgeInsets.all(7),
@@ -70,7 +71,7 @@ class BusinessProfileHubScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 4),
-            Text('${p?.category.split(' ').take(3).join(' ') ?? ''} · Open Now', style: AppText.sub, textAlign: TextAlign.center),
+            Text(tr('{0} · Open Now', [p?.category.split(' ').take(3).join(' ') ?? '']), style: AppText.sub, textAlign: TextAlign.center),
             const SizedBox(height: 4),
             Text(
               p?.handle ?? '',
@@ -102,7 +103,7 @@ class BusinessProfileHubScreen extends StatelessWidget {
                   NavRow(
                     icon: Icons.schedule_rounded,
                     title: 'Operating Hours',
-                    subtitle: p?.hours ?? '',
+                    subtitle: tr(p?.hours ?? ''),
                     onTap: () => push(const ProfileSetupScreen(editMode: true)),
                   ),
                   NavRow(
@@ -114,13 +115,13 @@ class BusinessProfileHubScreen extends StatelessWidget {
                   NavRow(
                     icon: Icons.devices_outlined,
                     title: 'Linked Devices (IndooWeb)',
-                    subtitle: '${s.linkedDevices.length} desktop sessions active',
+                    subtitle: tr('{0} desktop sessions active', [s.linkedDevices.length]),
                     onTap: () => push(const LinkedDevicesScreen()),
                   ),
                   NavRow(
                     icon: Icons.translate_rounded,
                     title: 'Language Intelligence',
-                    subtitle: 'Translate to ${s.businessLanguage} · ${s.translationModeLabel}',
+                    subtitle: tr('Translate to {0} · {1}', [tr(s.businessLanguage), tr(s.translationModeLabel)]),
                     onTap: () => push(const LanguageIntelligenceScreen()),
                   ),
                   NavRow(
@@ -153,7 +154,7 @@ class _Stat extends StatelessWidget {
         children: [
           Text(value, style: AppText.titleXl.copyWith(color: AppColors.primary, fontSize: 20)),
           const SizedBox(height: 2),
-          Text(label, style: AppText.labelXs.copyWith(fontSize: 11.5)),
+          Text(tr(label), style: AppText.labelXs.copyWith(fontSize: 11.5)),
         ],
       ),
     ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -242,7 +243,7 @@ class _NavItem extends StatelessWidget {
     final iconOnly = Breakpoints.isShort(size.height) && size.width < Breakpoints.rail;
     return Semantics(
       button: true,
-      label: iconOnly ? label : null,
+      label: iconOnly ? tr(label) : null,
       selected: selected,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -259,8 +260,8 @@ class _NavItem extends StatelessWidget {
                 children: [
                   Icon(selected ? icon : outline, color: fg, size: 22),
                   if (badge > 0)
-                    Positioned(
-                      right: -9,
+                    PositionedDirectional(
+                      end: -9,
                       top: -6,
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
@@ -276,9 +277,17 @@ class _NavItem extends StatelessWidget {
               ),
               if (!iconOnly) ...[
                 const SizedBox(height: 2),
-                Text(
-                  label,
-                  style: AppText.labelXs.copyWith(color: fg, fontWeight: FontWeight.w600, fontSize: 11.5),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  // One line: a long word such as "Einstellungen" gets smaller instead.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      tr(label),
+                      maxLines: 1,
+                      style: AppText.labelXs.copyWith(color: fg, fontWeight: FontWeight.w600, fontSize: 11.5),
+                    ),
+                  ),
                 ),
               ],
             ],

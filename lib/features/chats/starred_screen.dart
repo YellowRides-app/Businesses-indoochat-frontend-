@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -48,7 +49,7 @@ class _StarredScreenState extends State<StarredScreen> {
               Expanded(
                 child: Center(
                   child: Text(
-                    q.isEmpty ? 'No starred messages yet.\nLong-press a message to star it.' : 'No starred messages match "$_q"',
+                    q.isEmpty ? tr('No starred messages yet.\nLong-press a message to star it.') : tr('No starred messages match "{0}"', [_q]),
                     textAlign: TextAlign.center,
                     style: AppText.sub,
                   ),
@@ -81,7 +82,7 @@ class _StarredScreenState extends State<StarredScreen> {
                                       ],
                                     ),
                                     const SizedBox(height: 6),
-                                    Text(it.text, style: AppText.bodyMd.copyWith(fontSize: 15)),
+                                    Text(it.text, textDirection: directionOf(it.text), style: AppText.bodyMd.copyWith(fontSize: 15)),
                                   ],
                                 ),
                               ),

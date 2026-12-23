@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -31,11 +32,11 @@ class LinkedDevicesScreen extends StatelessWidget {
                     children: [
                       Icon(Icons.devices_rounded, color: AppColors.primary),
                       const SizedBox(width: 10),
-                      Text('Linked Devices (${s.linkedDevices.length}/4 Active)', style: AppText.labelLg),
+                      Text(tr('Linked Devices ({0}/4 Active)', [s.linkedDevices.length]), style: AppText.labelLg),
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text('Use IndooChat Business on desktop browsers with E2EE sync.', style: AppText.sub),
+                  Text(tr('Use IndooChat Business on desktop browsers with E2EE sync.'), style: AppText.sub),
                   const SizedBox(height: 14),
                   PrimaryButton(
                     label: 'Link a Device (Scan QR)',
@@ -52,7 +53,7 @@ class LinkedDevicesScreen extends StatelessWidget {
                   if (s.linkedDevices.isEmpty)
                     Padding(
                       padding: const EdgeInsets.all(16),
-                      child: Text('No devices linked yet. Tap "Link a Device" and scan the QR on web.indoochat.biz.', style: AppText.sub),
+                      child: Text(tr('No devices linked yet. Tap "Link a Device" and scan the QR on web.indoochat.biz.'), style: AppText.sub),
                     ),
                   for (final d in s.linkedDevices)
                     ListTile(
@@ -63,29 +64,32 @@ class LinkedDevicesScreen extends StatelessWidget {
                         child: Icon(d.icon, color: AppColors.ink2),
                       ),
                       title: Text(d.name, style: AppText.labelLg.copyWith(fontSize: 15)),
-                      subtitle: Text(d.status, style: AppText.labelXs.copyWith(color: d.status.startsWith('Active') ? AppColors.onlineText : AppColors.ink3)),
+                      subtitle: Text(
+                        tr(d.status),
+                        style: AppText.labelXs.copyWith(color: d.status.startsWith('Active') ? AppColors.onlineText : AppColors.ink3),
+                      ),
                       trailing: IconButton(
-                        tooltip: 'Log out device',
+                        tooltip: tr('Log out device'),
                         icon: Icon(Icons.logout_rounded, color: AppColors.ink3),
                         onPressed: () async {
                           final ok = await showDialog<bool>(
                             context: context,
                             builder: (ctx) => AlertDialog(
                               backgroundColor: AppColors.surface,
-                              title: const Text('Log out device?'),
-                              content: Text('${d.name} will stop receiving business chats.'),
+                              title: Text(tr('Log out device?')),
+                              content: Text(tr('{0} will stop receiving business chats.', [d.name])),
                               actions: [
-                                TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+                                TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
                                 TextButton(
                                   onPressed: () => Navigator.pop(ctx, true),
-                                  child: Text('Log out', style: TextStyle(color: AppColors.destructive)),
+                                  child: Text(tr('Log out'), style: TextStyle(color: AppColors.destructive)),
                                 ),
                               ],
                             ),
                           );
                           if (ok == true && context.mounted) {
                             s.toggle(() => s.linkedDevices.remove(d));
-                            showToast(context, 'Logged out ${d.name}', icon: Icons.logout_rounded);
+                            showToast(context, tr('Logged out {0}', [d.name]), icon: Icons.logout_rounded);
                           }
                         },
                       ),
@@ -106,8 +110,8 @@ class LinkedDevicesScreen extends StatelessWidget {
                     },
                     child: Row(
                       children: [
-                        Expanded(child: Text('Default Business Language', style: AppText.labelLg.copyWith(fontSize: 15))),
-                        Text(s.businessLanguage, style: AppText.labelMd.copyWith(color: AppColors.primary)),
+                        Expanded(child: Text(tr('Default Business Language'), style: AppText.labelLg.copyWith(fontSize: 15))),
+                        Text(tr(s.businessLanguage), style: AppText.labelMd.copyWith(color: AppColors.primary)),
                         Icon(Icons.chevron_right_rounded, color: AppColors.ink3, size: 20),
                       ],
                     ),
@@ -117,8 +121,8 @@ class LinkedDevicesScreen extends StatelessWidget {
                     onTap: () => openPage(context, const LanguageIntelligenceScreen()),
                     child: Row(
                       children: [
-                        Expanded(child: Text('Language Intelligence', style: AppText.labelLg.copyWith(fontSize: 15))),
-                        Text(s.translationModeLabel, style: AppText.labelMd.copyWith(color: AppColors.primary)),
+                        Expanded(child: Text(tr('Language Intelligence'), style: AppText.labelLg.copyWith(fontSize: 15))),
+                        Text(tr(s.translationModeLabel), style: AppText.labelMd.copyWith(color: AppColors.primary)),
                         Icon(Icons.chevron_right_rounded, color: AppColors.ink3, size: 20),
                       ],
                     ),

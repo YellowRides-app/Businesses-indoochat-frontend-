@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -71,17 +72,17 @@ class _EditProductScreenState extends State<EditProductScreen> {
             if (i != 0)
               ListTile(
                 leading: Icon(Icons.star_outline_rounded, color: AppColors.primary),
-                title: const Text('Make primary photo'),
+                title: Text(tr('Make primary photo')),
                 onTap: () => Navigator.pop(ctx, 'primary'),
               ),
             ListTile(
               leading: Icon(Icons.zoom_in_rounded, color: AppColors.primary),
-              title: const Text('View photo'),
+              title: Text(tr('View photo')),
               onTap: () => Navigator.pop(ctx, 'view'),
             ),
             ListTile(
               leading: Icon(Icons.delete_outline_rounded, color: AppColors.destructive),
-              title: Text('Remove photo', style: TextStyle(color: AppColors.destructive)),
+              title: Text(tr('Remove photo'), style: TextStyle(color: AppColors.destructive)),
               onTap: () => Navigator.pop(ctx, 'remove'),
             ),
           ],
@@ -123,13 +124,13 @@ class _EditProductScreenState extends State<EditProductScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete product?'),
-        content: Text('"${_p.name}" will be removed from your catalog.'),
+        title: Text(tr('Delete product?')),
+        content: Text(tr('"{0}" will be removed from your catalog.', [_p.name])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text('Delete', style: TextStyle(color: AppColors.destructive)),
+            child: Text(tr('Delete'), style: TextStyle(color: AppColors.destructive)),
           ),
         ],
       ),
@@ -162,7 +163,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                   if (_photos.isEmpty)
                     Container(
                       width: 96,
-                      margin: const EdgeInsets.only(right: 10),
+                      margin: const EdgeInsetsDirectional.only(end: 10),
                       decoration: BoxDecoration(
                         color: AppColors.soft(_p.tint),
                         borderRadius: BorderRadius.circular(16),
@@ -175,7 +176,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                       onTap: () => _photoOptions(i),
                       child: Container(
                         width: 96,
-                        margin: const EdgeInsets.only(right: 10),
+                        margin: const EdgeInsetsDirectional.only(end: 10),
                         clipBehavior: Clip.antiAlias,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(16),
@@ -186,13 +187,13 @@ class _EditProductScreenState extends State<EditProductScreen> {
                           children: [
                             PhotoOrIcon(path: _photos[i], icon: _p.icon, bg: _p.tint, size: 96, radius: 14),
                             if (i == 0)
-                              Positioned(
-                                left: 6,
+                              PositionedDirectional(
+                                start: 6,
                                 bottom: 6,
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(6)),
-                                  child: Text('Primary', style: AppText.labelSm.copyWith(color: Colors.white, fontSize: 10)),
+                                  child: Text(tr('Primary'), style: AppText.labelSm.copyWith(color: Colors.white, fontSize: 10)),
                                 ),
                               ),
                           ],
@@ -213,7 +214,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                         children: [
                           Icon(Icons.add_a_photo_outlined, color: AppColors.primary),
                           const SizedBox(height: 4),
-                          Text('+ Photo', style: AppText.labelMd.copyWith(color: AppColors.primary)),
+                          Text(tr('+ Photo'), style: AppText.labelMd.copyWith(color: AppColors.primary)),
                         ],
                       ),
                     ),
@@ -271,7 +272,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                     children: [
                       for (final c in {...s.collections, _p.collection})
                         ListTile(
-                          title: Text(c),
+                          title: Text(tr(c)),
                           trailing: c == _p.collection ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
                           onTap: () {
                             setState(() => _p.collection = c);
@@ -281,7 +282,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                       ListTile(
                         leading: Icon(Icons.add_rounded, color: AppColors.primary),
                         title: Text(
-                          'New collection',
+                          tr('New collection'),
                           style: AppText.bodyMd.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600),
                         ),
                         onTap: () async {
@@ -350,8 +351,8 @@ class _SwitchRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: AppText.labelLg.copyWith(fontSize: 15)),
-              Text(sub, style: AppText.sub),
+              Text(tr(title), style: AppText.labelLg.copyWith(fontSize: 15)),
+              Text(tr(sub), style: AppText.sub),
             ],
           ),
         ),
@@ -384,17 +385,17 @@ class _NewCollectionDialogState extends State<_NewCollectionDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('New collection'),
+    title: Text(tr('New collection')),
     content: TextField(
       controller: _ctrl,
       autofocus: true,
       textCapitalization: TextCapitalization.words,
-      decoration: const InputDecoration(hintText: 'e.g. Summer Collection'),
+      decoration: InputDecoration(hintText: tr('e.g. Summer Collection')),
       onSubmitted: (v) => Navigator.pop(context, v.trim()),
     ),
     actions: [
-      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-      TextButton(onPressed: () => Navigator.pop(context, _ctrl.text.trim()), child: const Text('Add')),
+      TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
+      TextButton(onPressed: () => Navigator.pop(context, _ctrl.text.trim()), child: Text(tr('Add'))),
     ],
   );
 }

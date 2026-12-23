@@ -3,6 +3,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_language.dart';
 import '../layout/adaptive.dart';
 
 import '../theme/accent_scope.dart';
@@ -68,22 +69,22 @@ Future<PhotoChoice?> choosePhoto(BuildContext context, {required String title, b
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
-            child: Text(title, style: AppText.titleLg),
+            child: Text(tr(title), style: AppText.titleLg),
           ),
           ListTile(
             leading: Icon(Icons.photo_camera_outlined, color: AppColors.primary),
-            title: const Text('Take photo'),
+            title: Text(tr('Take photo')),
             onTap: () => Navigator.pop(ctx, 'camera'),
           ),
           ListTile(
             leading: Icon(Icons.photo_library_outlined, color: AppColors.primary),
-            title: const Text('Choose from gallery'),
+            title: Text(tr('Choose from gallery')),
             onTap: () => Navigator.pop(ctx, 'gallery'),
           ),
           if (canRemove)
             ListTile(
               leading: Icon(Icons.delete_outline_rounded, color: AppColors.destructive),
-              title: Text('Remove photo', style: TextStyle(color: AppColors.destructive)),
+              title: Text(tr('Remove photo'), style: TextStyle(color: AppColors.destructive)),
               onTap: () => Navigator.pop(ctx, 'remove'),
             ),
           const SizedBox(height: 8),
@@ -166,6 +167,6 @@ Future<void> shareLink(BuildContext context, String text, {String? subject}) asy
       ShareParams(text: text, subject: subject, sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size),
     );
   } catch (_) {
-    if (context.mounted) showToast(context, 'Link copied: $text', icon: Icons.link_rounded);
+    if (context.mounted) showToast(context, tr('Link copied: {0}', [text]), icon: Icons.link_rounded);
   }
 }

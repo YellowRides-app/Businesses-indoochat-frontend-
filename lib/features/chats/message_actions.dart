@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/accent_scope.dart';
 import '../../core/theme/app_colors.dart';
@@ -87,7 +88,7 @@ class _ActionsOverlay extends StatelessWidget {
                             for (final e in quickReactions) _EmojiBtn(emoji: e, selected: message.myReaction == e, onTap: () => react(e)),
                             Semantics(
                               button: true,
-                              label: 'More reactions',
+                              label: tr('More reactions'),
                               child: InkWell(
                                 customBorder: const CircleBorder(),
                                 onTap: () async {
@@ -97,7 +98,7 @@ class _ActionsOverlay extends StatelessWidget {
                                 child: Container(
                                   width: 38,
                                   height: 38,
-                                  margin: const EdgeInsets.only(left: 2),
+                                  margin: const EdgeInsetsDirectional.only(start: 2),
                                   decoration: BoxDecoration(color: AppColors.input, shape: BoxShape.circle),
                                   child: Icon(Icons.add_rounded, color: AppColors.ink2, size: 22),
                                 ),
@@ -131,7 +132,7 @@ class _ActionsOverlay extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (message.myReaction != null)
-                            _ActionRow(icon: Icons.thumb_down_alt_outlined, label: 'Remove reaction ${message.myReaction}', onTap: () => react(null)),
+                            _ActionRow(icon: Icons.thumb_down_alt_outlined, label: tr('Remove reaction {0}', [message.myReaction]), onTap: () => react(null)),
                           _ActionRow(icon: Icons.reply_rounded, label: 'Reply', onTap: () => Navigator.pop(context, MessageAction.reply)),
                           if (canCopy) _ActionRow(icon: Icons.copy_rounded, label: 'Copy', onTap: () => Navigator.pop(context, MessageAction.copy)),
                           if (s.canTranslate(message))
@@ -173,7 +174,7 @@ class _EmojiBtn extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     selected: selected,
-    label: 'React $emoji',
+    label: tr('React {0}', [emoji]),
     child: InkWell(
       customBorder: const CircleBorder(),
       onTap: onTap,
@@ -209,7 +210,7 @@ class _ActionRow extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Text(label, style: AppText.bodyMd.copyWith(color: color, fontSize: 15)),
+              child: Text(tr(label), style: AppText.bodyMd.copyWith(color: color, fontSize: 15)),
             ),
             Icon(icon, size: 20, color: color),
           ],
@@ -231,7 +232,7 @@ Future<String?> _pickMoreEmoji(BuildContext context, String? current) {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Choose a reaction', style: AppText.labelLg),
+            Text(tr('Choose a reaction'), style: AppText.labelLg),
             const SizedBox(height: 12),
             GridView.extent(
               maxCrossAxisExtent: 64,
@@ -275,7 +276,7 @@ class Reactable extends StatelessWidget {
         Transform.translate(
           offset: const Offset(0, -16),
           child: Padding(
-            padding: EdgeInsets.only(left: mine ? 0 : 12, right: mine ? 12 : 0),
+            padding: EdgeInsetsDirectional.only(start: mine ? 0 : 12, end: mine ? 12 : 0),
             child: GestureDetector(
               onTap: () => _showWhoReacted(context, message),
               child: Container(
@@ -322,7 +323,7 @@ void _showWhoReacted(BuildContext context, Message m) {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Text('Reactions', style: AppText.labelLg),
+              child: Text(tr('Reactions'), style: AppText.labelLg),
             ),
             const SizedBox(height: 6),
             if (m.myReaction != null)
@@ -331,8 +332,8 @@ void _showWhoReacted(BuildContext context, Message m) {
                   backgroundColor: AccentScope.of(ctx).tint,
                   child: Icon(Icons.storefront_rounded, color: AccentScope.of(ctx).primary),
                 ),
-                title: const Text('You'),
-                subtitle: const Text('Tap to remove'),
+                title: Text(tr('You')),
+                subtitle: Text(tr('Tap to remove')),
                 trailing: Text(m.myReaction!, style: const TextStyle(fontSize: 24)),
                 onTap: () {
                   s.setReaction(m, null);
@@ -370,7 +371,7 @@ class ReplyQuote extends StatelessWidget {
     decoration: BoxDecoration(
       color: mine ? Colors.white.withValues(alpha: 0.16) : AppColors.input,
       borderRadius: BorderRadius.circular(10),
-      border: Border(left: BorderSide(color: mine ? Colors.white : AccentScope.of(context).primary, width: 3)),
+      border: BorderDirectional(start: BorderSide(color: mine ? Colors.white : AccentScope.of(context).primary, width: 3)),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -379,6 +380,7 @@ class ReplyQuote extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           text,
+          textDirection: directionOf(text),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: AppText.bodyMd.copyWith(color: mine ? Colors.white70 : AppColors.ink2, fontSize: 13),
@@ -398,13 +400,13 @@ class ReplyBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     color: AppColors.surface,
-    padding: const EdgeInsets.fromLTRB(12, 8, 4, 0),
+    padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 4, 0),
     child: Container(
-      padding: const EdgeInsets.fromLTRB(10, 6, 4, 6),
+      padding: const EdgeInsetsDirectional.fromSTEB(10, 6, 4, 6),
       decoration: BoxDecoration(
         color: AppColors.input,
         borderRadius: BorderRadius.circular(12),
-        border: Border(left: BorderSide(color: AccentScope.of(context).primary, width: 3)),
+        border: BorderDirectional(start: BorderSide(color: AccentScope.of(context).primary, width: 3)),
       ),
       child: Row(
         children: [
@@ -412,14 +414,14 @@ class ReplyBar extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Replying to $name', style: AppText.labelSm.copyWith(color: AccentScope.of(context).primary)),
+                Text(tr('Replying to {0}', [name]), style: AppText.labelSm.copyWith(color: AccentScope.of(context).primary)),
                 const SizedBox(height: 2),
-                Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.sub),
+                Text(text, textDirection: directionOf(text), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.sub),
               ],
             ),
           ),
           IconButton(
-            tooltip: 'Cancel reply',
+            tooltip: tr('Cancel reply'),
             icon: Icon(Icons.close_rounded, size: 20, color: AppColors.ink3),
             onPressed: onClose,
           ),
@@ -447,7 +449,7 @@ Future<String?> pickForwardTarget(BuildContext context, String fromConvId) {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
-              child: Text('Forward to…', style: AppText.labelLg),
+              child: Text(tr('Forward to…'), style: AppText.labelLg),
             ),
             Flexible(
               child: ListView(
@@ -462,7 +464,7 @@ Future<String?> pickForwardTarget(BuildContext context, String fromConvId) {
                             )
                           : Avatar(initials: c.customer.initials, size: 40),
                       title: Text(c.customer.name),
-                      subtitle: Text(c.isGroup ? '${c.memberCount} members' : c.customer.phone, style: AppText.sub),
+                      subtitle: Text(c.isGroup ? tr('{0} members', [c.memberCount]) : leftToRight(c.customer.phone), style: AppText.sub),
                       trailing: Icon(Icons.send_rounded, color: AccentScope.of(ctx).primary, size: 20),
                       onTap: () => Navigator.pop(ctx, c.id),
                     ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/accent_scope.dart';
 import '../../core/theme/app_colors.dart';
@@ -91,7 +92,7 @@ class _TranslationSheetState extends State<_TranslationSheet> {
                 const SizedBox(width: 36),
                 Expanded(
                   child: Text(
-                    'Translation',
+                    tr('Translation'),
                     textAlign: TextAlign.center,
                     style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700),
                   ),
@@ -105,13 +106,13 @@ class _TranslationSheetState extends State<_TranslationSheet> {
               spacing: 4,
               children: [
                 Icon(s.translationModeIcon, size: 16, color: AppColors.ink2),
-                Text('Mode: ${s.translationModeLabel}', style: AppText.sub),
+                Text(tr('Mode: {0}', [tr(s.translationModeLabel)]), style: AppText.sub),
                 TextButton(
                   onPressed: () async {
                     await showTranslationModeSheet(context);
                     _start();
                   },
-                  child: Text('Change', style: AppText.labelMd.copyWith(color: accent)),
+                  child: Text(tr('Change'), style: AppText.labelMd.copyWith(color: accent)),
                 ),
               ],
             ),
@@ -153,11 +154,17 @@ class _TranslationSheetState extends State<_TranslationSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('Original message', style: AppText.sub),
+                  Text(tr('Original message'), style: AppText.sub),
                   const SizedBox(height: 6),
                   GestureDetector(
                     onTap: () => setState(() => _wholeOriginal = !_wholeOriginal),
-                    child: Text(_m.text, maxLines: _wholeOriginal ? null : 3, overflow: _wholeOriginal ? null : TextOverflow.ellipsis, style: AppText.bodyLg),
+                    child: Text(
+                      _m.text,
+                      textDirection: directionOf(_m.text),
+                      maxLines: _wholeOriginal ? null : 3,
+                      overflow: _wholeOriginal ? null : TextOverflow.ellipsis,
+                      style: AppText.bodyLg,
+                    ),
                   ),
                   Divider(height: 28, color: AppColors.border),
                   ..._body(s, plan, done, target),
@@ -168,16 +175,18 @@ class _TranslationSheetState extends State<_TranslationSheet> {
               const SizedBox(height: 14),
               Text(
                 done.by == TranslatedBy.server
-                    ? "This message was sent to IndooChat's translation service to translate it. Translations may not always be accurate."
-                    : 'Translated on your phone. Your messages stay end-to-end encrypted: no one outside this chat, not even IndooChat, can read them. Translations may not always be accurate.',
+                    ? tr("This message was sent to IndooChat's translation service to translate it. Translations may not always be accurate.")
+                    : tr(
+                        'Translated on your phone. Your messages stay end-to-end encrypted: no one outside this chat, not even IndooChat, can read them. Translations may not always be accurate.',
+                      ),
                 style: AppText.sub.copyWith(height: 1.4),
               ),
             ],
             Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: TextButton(
                 onPressed: () => openPage(context, const TranslationLanguagesScreen()),
-                child: Text('Manage downloaded languages', style: AppText.labelMd.copyWith(color: accent)),
+                child: Text(tr('Manage downloaded languages'), style: AppText.labelMd.copyWith(color: accent)),
               ),
             ),
           ],
@@ -188,13 +197,13 @@ class _TranslationSheetState extends State<_TranslationSheet> {
 
   List<Widget> _body(AppState s, TranslationPlan plan, Translation? done, String target) {
     if (_downloading) {
-      return [Text('Downloading language to your phone…', style: AppText.bodyMd), const SizedBox(height: 10), const LinearProgressIndicator()];
+      return [Text(tr('Downloading language to your phone…'), style: AppText.bodyMd), const SizedBox(height: 10), const LinearProgressIndicator()];
     }
     if (done != null) {
       return [
-        Text('Translated message', style: AppText.sub),
+        Text(tr('Translated message'), style: AppText.sub),
         const SizedBox(height: 6),
-        SelectableText(done.text, style: AppText.bodyLg.copyWith(fontSize: 17, height: 1.4)),
+        SelectableText(done.text, textDirection: directionOf(done.text), style: AppText.bodyLg.copyWith(fontSize: 17, height: 1.4)),
       ];
     }
     final status = s.translationStatusOf(_m);
@@ -204,17 +213,19 @@ class _TranslationSheetState extends State<_TranslationSheet> {
           children: [
             const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
             const SizedBox(width: 10),
-            Expanded(child: Text('Translating…', style: AppText.bodyMd)),
+            Expanded(child: Text(tr('Translating…'), style: AppText.bodyMd)),
           ],
         ),
       ];
     }
     if (status == TranslationStatus.unsupported) {
-      return [Text("${plan.fromLabel} to $target can't be translated yet.", style: AppText.bodyMd)];
+      return [
+        Text(tr("{0} to {1} can't be translated yet.", [tr(plan.fromLabel), tr(target)]), style: AppText.bodyMd),
+      ];
     }
     if (status == TranslationStatus.failed) {
       return [
-        Text("Couldn't translate this message. Check your connection and try again.", style: AppText.bodyMd.copyWith(color: AppColors.error)),
+        Text(tr("Couldn't translate this message. Check your connection and try again."), style: AppText.bodyMd.copyWith(color: AppColors.error)),
         const SizedBox(height: 10),
         OutlineBtn(
           label: 'Try again',
@@ -226,31 +237,35 @@ class _TranslationSheetState extends State<_TranslationSheet> {
         ),
       ];
     }
-    final names = plan.missing.join(' and ');
+    final names = plan.missing.map(tr).join(tr(' and '));
     return switch (plan.route) {
-      TranslationRoute.none => [Text('This message is already in $target.', style: AppText.sub)],
-      TranslationRoute.onPhone => [Text('Translating…', style: AppText.bodyMd)],
+      TranslationRoute.none => [
+        Text(tr('This message is already in {0}.', [tr(target)]), style: AppText.sub),
+      ],
+      TranslationRoute.onPhone => [Text(tr('Translating…'), style: AppText.bodyMd)],
       TranslationRoute.needsDownload => [
-        Text('Download $names to translate on this phone', style: AppText.labelLg.copyWith(fontSize: 16)),
+        Text(tr('Download {0} to translate on this phone', [names]), style: AppText.labelLg.copyWith(fontSize: 16)),
         const SizedBox(height: 6),
-        Text('About ${plan.missing.length * 30} MB. Messages are translated on your phone and never leave it.', style: AppText.sub),
-        if (_downloadError != null) ...[const SizedBox(height: 8), Text(_downloadError!, style: AppText.sub.copyWith(color: AppColors.error))],
+        Text(tr('About {0} MB. Messages are translated on your phone and never leave it.', [plan.missing.length * 30]), style: AppText.sub),
+        if (_downloadError != null) ...[const SizedBox(height: 8), Text(tr(_downloadError!), style: AppText.sub.copyWith(color: AppColors.error))],
         const SizedBox(height: 14),
-        PrimaryButton(label: 'Download $names', onPressed: () => _download(plan.missing)),
+        PrimaryButton(label: tr('Download {0}', [names]), onPressed: () => _download(plan.missing)),
       ],
       TranslationRoute.onlineOnly => [
-        Text('Translate this message online?', style: AppText.labelLg.copyWith(fontSize: 16)),
+        Text(tr('Translate this message online?'), style: AppText.labelLg.copyWith(fontSize: 16)),
         const SizedBox(height: 6),
-        Text(plan.reason, style: AppText.bodyMd),
+        Text(tr(plan.reason), style: AppText.bodyMd),
         const SizedBox(height: 8),
         Text(
-          "Your phone can't translate this message. If you continue, only this one message is processed by IndooChat's servers and may be sent to Google Translate. Your other messages are not sent.",
+          tr(
+            "Your phone can't translate this message. If you continue, only this one message is processed by IndooChat's servers and may be sent to Google Translate. Your other messages are not sent.",
+          ),
           style: AppText.sub.copyWith(height: 1.4),
         ),
         const SizedBox(height: 14),
         PrimaryButton(label: 'Translate this message online', icon: Icons.cloud_outlined, onPressed: () => s.translateMessage(_m, askedOnline: true)),
         const SizedBox(height: 4),
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
       ],
     };
   }
@@ -264,7 +279,7 @@ class _LanguagePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      Text(label, style: AppText.sub),
+      Text(tr(label), style: AppText.sub),
       const SizedBox(height: 8),
       Material(
         color: AppColors.input,
@@ -276,7 +291,7 @@ class _LanguagePill extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
             child: Text(
-              value,
+              tr(value),
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -295,5 +310,5 @@ Future<void> showTargetLanguagePicker(BuildContext context, String conversationI
   final l = await pickLanguage(context, title: 'Translate Customer Chat To', current: s.targetLanguageFor(conversationId));
   if (l == null) return;
   s.setChatTargetLanguage(conversationId, l);
-  if (context.mounted) showToast(context, 'Chat will translate to $l');
+  if (context.mounted) showToast(context, tr('Chat will translate to {0}', [l]));
 }

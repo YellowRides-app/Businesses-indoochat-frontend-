@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
@@ -86,7 +87,7 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen> with SingleTickerPr
     if (!mounted) return;
     final s = context.read<AppState>();
     s.toggle(() => s.linkedDevices.insert(0, LinkedDevice(name: device, status: 'Active now', icon: _iconFor(device))));
-    showToast(context, 'Logged in on $device', icon: Icons.devices_rounded);
+    showToast(context, tr('Logged in on {0}', [device]), icon: Icons.devices_rounded);
     Navigator.pop(context);
   }
 
@@ -150,7 +151,7 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen> with SingleTickerPr
                         _RoundBtn(icon: Icons.close_rounded, label: 'Close scanner', onTap: () => Navigator.pop(context)),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: Text('Link a Device', style: AppText.labelLg.copyWith(color: Colors.white, fontSize: 18)),
+                          child: Text(tr('Link a Device'), style: AppText.labelLg.copyWith(color: Colors.white, fontSize: 18)),
                         ),
                         if (!_noCamera)
                           ValueListenableBuilder<MobileScannerState>(
@@ -179,7 +180,7 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen> with SingleTickerPr
                     right: 24,
                     top: window.bottom + 18,
                     child: Text(
-                      _busy ? 'QR found ✓' : 'Point your phone at the QR code on your computer screen',
+                      _busy ? tr('QR found ✓') : tr('Point your phone at the QR code on your computer screen'),
                       textAlign: TextAlign.center,
                       style: AppText.labelMd.copyWith(color: Colors.white),
                     ),
@@ -198,13 +199,16 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen> with SingleTickerPr
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('How to link', style: AppText.labelLg),
+                        Text(tr('How to link'), style: AppText.labelLg),
                         const SizedBox(height: 8),
                         const _Step(n: 1, text: 'On your computer open web.indoochat.biz'),
                         const _Step(n: 2, text: 'Choose "Log in with IndooChat Business"'),
                         const _Step(n: 3, text: 'Scan the QR code shown there'),
                         const SizedBox(height: 6),
-                        Text('$count of 4 devices linked · your phone doesn\'t need to stay online', style: AppText.labelXs.copyWith(color: AppColors.ink3)),
+                        Text(
+                          tr('{0} of 4 devices linked · your phone doesn\'t need to stay online', [count]),
+                          style: AppText.labelXs.copyWith(color: AppColors.ink3),
+                        ),
                       ],
                     ),
                   ),
@@ -219,7 +223,7 @@ class _LinkDeviceScreenState extends State<LinkDeviceScreen> with SingleTickerPr
                         children: [
                           const CircularProgressIndicator(color: Colors.white),
                           const SizedBox(height: 18),
-                          Text('Logging in…', style: AppText.labelLg.copyWith(color: Colors.white, fontSize: 18)),
+                          Text(tr('Logging in…'), style: AppText.labelLg.copyWith(color: Colors.white, fontSize: 18)),
                           const SizedBox(height: 4),
                           Text(_linkingTo!, style: AppText.labelMd.copyWith(color: Colors.white70)),
                         ],
@@ -256,7 +260,7 @@ class _Step extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
-        Expanded(child: Text(text, style: AppText.bodyMd)),
+        Expanded(child: Text(tr(text), style: AppText.bodyMd)),
       ],
     ),
   );
@@ -272,7 +276,7 @@ class _RoundBtn extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: label,
+    label: tr(label),
     child: Material(
       color: active ? Colors.white : Colors.white.withValues(alpha: 0.18),
       shape: const CircleBorder(),
@@ -352,12 +356,12 @@ class _CameraError extends StatelessWidget {
         children: [
           Icon(denied ? Icons.no_photography_outlined : Icons.videocam_off_outlined, color: Colors.white70, size: 48),
           const SizedBox(height: 14),
-          Text(denied ? 'Camera access is off' : 'Camera not available', style: AppText.labelLg.copyWith(color: Colors.white, fontSize: 18)),
+          Text(denied ? tr('Camera access is off') : tr('Camera not available'), style: AppText.labelLg.copyWith(color: Colors.white, fontSize: 18)),
           const SizedBox(height: 6),
           Text(
             denied
-                ? 'Allow camera for IndooChat Business in your phone Settings to scan the QR.'
-                : 'This device has no camera. Open Link a Device on a phone with a camera to scan the QR.',
+                ? tr('Allow camera for IndooChat Business in your phone Settings to scan the QR.')
+                : tr('This device has no camera. Open Link a Device on a phone with a camera to scan the QR.'),
             textAlign: TextAlign.center,
             style: AppText.sub.copyWith(color: Colors.white70),
           ),

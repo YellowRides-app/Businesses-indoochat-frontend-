@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -47,16 +48,19 @@ class _CallPlanSheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 12, 4),
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 12, 4),
             child: Row(
               children: [
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Call plan', style: AppText.titleXl),
+                      Text(tr('Call plan'), style: AppText.titleXl),
                       const SizedBox(height: 2),
-                      Text(calls.isEmpty ? 'No calls scheduled' : '${calls.length} scheduled · ${nextHour.length} in the next hour', style: AppText.sub),
+                      Text(
+                        calls.isEmpty ? tr('No calls scheduled') : tr('{0} scheduled · {1} in the next hour', [calls.length, nextHour.length]),
+                        style: AppText.sub,
+                      ),
                     ],
                   ),
                 ),
@@ -78,10 +82,10 @@ class _CallPlanSheet extends StatelessWidget {
                           child: Icon(Icons.event_available_rounded, color: AppColors.primary, size: 30),
                         ),
                         const SizedBox(height: 14),
-                        Text('Nothing planned yet', style: AppText.titleLg),
+                        Text(tr('Nothing planned yet'), style: AppText.titleLg),
                         const SizedBox(height: 4),
                         Text(
-                          'Schedule a call and the customer gets the time in their chat. We remind you when it is time.',
+                          tr('Schedule a call and the customer gets the time in their chat. We remind you when it is time.'),
                           textAlign: TextAlign.center,
                           style: AppText.sub,
                         ),
@@ -109,7 +113,7 @@ class _CallPlanSheet extends StatelessWidget {
   List<Widget> _group(String title, List<ScheduledCall> calls) => [
     Padding(
       padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
-      child: Text(title, style: AppText.labelSm.copyWith(color: AppColors.ink3, letterSpacing: 0.6)),
+      child: Text(tr(title), style: AppText.labelSm.copyWith(color: AppColors.ink3, letterSpacing: 0.6)),
     ),
     SectionCard(
       child: Column(
@@ -132,7 +136,7 @@ class _PlannedCallRow extends StatelessWidget {
       decoration: BoxDecoration(
         border: showDivider ? Border(bottom: BorderSide(color: AppColors.border)) : null,
       ),
-      padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 6, 12),
       child: Row(
         children: [
           Avatar(initials: call.customer.initials, size: 44),
@@ -188,14 +192,14 @@ class _PlannedCallRow extends StatelessWidget {
                   children: [
                     Icon(call.video ? Icons.videocam_rounded : Icons.call_rounded, size: 16, color: Colors.white),
                     const SizedBox(width: 5),
-                    Text('Call now', style: AppText.labelSm.copyWith(color: Colors.white)),
+                    Text(tr('Call now'), style: AppText.labelSm.copyWith(color: Colors.white)),
                   ],
                 ),
               ),
             ),
           ),
           PopupMenuButton<String>(
-            tooltip: 'More',
+            tooltip: tr('More'),
             icon: Icon(Icons.more_vert_rounded, color: AppColors.ink2),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             color: AppColors.surface,
@@ -206,26 +210,26 @@ class _PlannedCallRow extends StatelessWidget {
                 final ok = await showDialog<bool>(
                   context: context,
                   builder: (ctx) => AlertDialog(
-                    title: const Text('Cancel this call?'),
-                    content: Text('${call.customer.name} will get a message in chat that the call on ${call.when} is cancelled.'),
+                    title: Text(tr('Cancel this call?')),
+                    content: Text(tr('{0} will get a message in chat that the call on {1} is cancelled.', [call.customer.name, call.when])),
                     actions: [
-                      TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep')),
+                      TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Keep'))),
                       TextButton(
                         onPressed: () => Navigator.pop(ctx, true),
-                        child: Text('Cancel call', style: TextStyle(color: AppColors.destructive)),
+                        child: Text(tr('Cancel call'), style: TextStyle(color: AppColors.destructive)),
                       ),
                     ],
                   ),
                 );
                 if (ok == true && context.mounted) {
                   await context.read<AppState>().cancelScheduledCall(call);
-                  if (context.mounted) showToast(context, 'Call with ${call.customer.name} cancelled');
+                  if (context.mounted) showToast(context, tr('Call with {0} cancelled', [call.customer.name]));
                 }
               }
             },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'reschedule', child: Text('Reschedule')),
-              PopupMenuItem(value: 'cancel', child: Text('Cancel call')),
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'reschedule', child: Text(tr('Reschedule'))),
+              PopupMenuItem(value: 'cancel', child: Text(tr('Cancel call'))),
             ],
           ),
         ],
@@ -288,7 +292,7 @@ class _ScheduleCallScreenState extends State<ScheduleCallScreen> {
       initialDate: _at.isBefore(now) ? now : _at,
       firstDate: DateTime(now.year, now.month, now.day),
       lastDate: now.add(const Duration(days: 90)),
-      helpText: 'Call date',
+      helpText: tr('Call date'),
     );
     if (picked == null) return;
     setState(() {
@@ -298,7 +302,7 @@ class _ScheduleCallScreenState extends State<ScheduleCallScreen> {
   }
 
   Future<void> _pickTime() async {
-    final picked = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(_at), helpText: 'Call time');
+    final picked = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(_at), helpText: tr('Call time'));
     if (picked == null) return;
     setState(() {
       _at = DateTime(_at.year, _at.month, _at.day, picked.hour, picked.minute);
@@ -339,7 +343,7 @@ class _ScheduleCallScreenState extends State<ScheduleCallScreen> {
     final nav = Navigator.of(context);
     await s.scheduleCall(call, notifyCustomer: _notify);
     if (!mounted) return;
-    showToast(context, 'Call with ${c.name} scheduled · ${call.when}');
+    showToast(context, tr('Call with {0} scheduled · {1}', [c.name, call.when]));
     nav.pop();
   }
 
@@ -352,7 +356,7 @@ class _ScheduleCallScreenState extends State<ScheduleCallScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: AppBar(title: Text(editing ? 'Reschedule Call' : 'Schedule Call')),
+      appBar: AppBar(title: Text(editing ? tr('Reschedule Call') : tr('Schedule Call'))),
       body: PageWidth(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -378,7 +382,7 @@ class _ScheduleCallScreenState extends State<ScheduleCallScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(customers[i].name, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w700)),
-                                  Text(customers[i].phone, style: AppText.labelXs),
+                                  Text(leftToRight(customers[i].phone), style: AppText.labelXs),
                                 ],
                               ),
                             ),
@@ -433,7 +437,7 @@ class _ScheduleCallScreenState extends State<ScheduleCallScreen> {
               child: TextField(
                 controller: _note,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(hintText: 'e.g. Confirm size and delivery date'),
+                decoration: InputDecoration(hintText: tr('e.g. Confirm size and delivery date')),
               ),
             ),
             const SizedBox(height: 14),
@@ -443,8 +447,11 @@ class _ScheduleCallScreenState extends State<ScheduleCallScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Tell customer in chat', style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w700)),
-                      Text(chosen == null ? 'They get the call time as a message' : '${chosen.name} gets the call time as a message', style: AppText.labelXs),
+                      Text(tr('Tell customer in chat'), style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w700)),
+                      Text(
+                        chosen == null ? tr('They get the call time as a message') : tr('{0} gets the call time as a message', [chosen.name]),
+                        style: AppText.labelXs,
+                      ),
                     ],
                   ),
                 ),
@@ -465,7 +472,7 @@ class _ScheduleCallScreenState extends State<ScheduleCallScreen> {
             Expanded(
               flex: 3,
               child: PrimaryButton(
-                label: editing ? 'Save · ${formatClock(_at)}' : 'Schedule · ${formatClock(_at)}',
+                label: editing ? tr('Save · {0}', [formatClock(_at)]) : tr('Schedule · {0}', [formatClock(_at)]),
                 icon: Icons.event_available_rounded,
                 onPressed: () => _schedule(s),
               ),
@@ -478,7 +485,7 @@ class _ScheduleCallScreenState extends State<ScheduleCallScreen> {
 
   Widget _label(String t) => Padding(
     padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
-    child: Text(t, style: AppText.labelSm.copyWith(color: AppColors.ink3, letterSpacing: 0.6)),
+    child: Text(tr(t), style: AppText.labelSm.copyWith(color: AppColors.ink3, letterSpacing: 0.6)),
   );
 
   Widget _chip(String label, IconData? icon, bool selected, VoidCallback onTap) => Material(
@@ -493,7 +500,7 @@ class _ScheduleCallScreenState extends State<ScheduleCallScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[Icon(icon, size: 17, color: selected ? AppColors.primary : AppColors.ink2), const SizedBox(width: 6)],
-            Text(label, style: AppText.labelMd.copyWith(color: selected ? AppColors.primary : AppColors.ink2)),
+            Text(tr(label), style: AppText.labelMd.copyWith(color: selected ? AppColors.primary : AppColors.ink2)),
           ],
         ),
       ),
@@ -508,10 +515,10 @@ class _ScheduleCallScreenState extends State<ScheduleCallScreen> {
         children: [
           Icon(icon, color: AppColors.primary, size: 21),
           const SizedBox(width: 12),
-          Text(label, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
+          Text(tr(label), style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
           const Spacer(),
           Text(
-            value,
+            tr(value),
             style: AppText.labelMd.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
           ),
           const SizedBox(width: 4),
@@ -552,7 +559,7 @@ class CallReminderHost extends StatelessWidget {
                     elevation: 8,
                     borderRadius: BorderRadius.circular(20),
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+                      padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 12, 12),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -565,7 +572,7 @@ class CallReminderHost extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'Scheduled ${call.video ? 'video' : 'voice'} call · now',
+                                      tr('Scheduled {0} call · now', [call.video ? tr('video') : tr('voice')]),
                                       style: AppText.labelXs.copyWith(color: AppColors.callTimer, fontWeight: FontWeight.w700),
                                     ),
                                     Text(call.customer.name, style: AppText.titleLg.copyWith(color: Colors.white)),
@@ -588,7 +595,7 @@ class CallReminderHost extends StatelessWidget {
                                 child: TextButton(
                                   style: TextButton.styleFrom(foregroundColor: Colors.white, backgroundColor: AppColors.callDock, shape: const StadiumBorder()),
                                   onPressed: s.snoozeDueCall,
-                                  child: const Text('Later · 5 min'),
+                                  child: Text(tr('Later · 5 min')),
                                 ),
                               ),
                               const SizedBox(width: 10),
@@ -604,7 +611,7 @@ class CallReminderHost extends StatelessWidget {
                                     if (ctx != null) callNow(ctx, call);
                                   },
                                   icon: Icon(call.video ? Icons.videocam_rounded : Icons.call_rounded, size: 18),
-                                  label: const Text('Call now'),
+                                  label: Text(tr('Call now')),
                                 ),
                               ),
                             ],

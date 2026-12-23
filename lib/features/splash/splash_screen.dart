@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -75,10 +76,10 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                       position: Tween(begin: const Offset(0, 0.35), end: Offset.zero).animate(_name),
                       child: Text.rich(
                         TextSpan(
-                          text: 'IndooChat ',
+                          text: tr('IndooChat '),
                           children: [
                             TextSpan(
-                              text: 'Business',
+                              text: tr('Business'),
                               style: TextStyle(color: dark ? AppColors.saffronGold : AppColors.emeraldTeal),
                             ),
                           ],

@@ -12,6 +12,7 @@
 
 import '../models/models.dart';
 import '../translation_plan.dart';
+import '../translation_subscription.dart';
 
 abstract class AuthRepository {
   /// POST /auth/send-otp  → Redis: SET otp:{phone} EX 300
@@ -95,6 +96,9 @@ abstract class TranslationRepository {
 
   /// Downloads one language pack to the phone; throws when that fails.
   Future<void> downloadLanguage(String code);
+
+  /// GET /subscription: the plan that pays for online translation.
+  Future<TranslationSubscription> subscription();
 }
 
 abstract class CallRepository {

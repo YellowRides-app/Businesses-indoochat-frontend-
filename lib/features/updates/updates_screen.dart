@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -67,8 +68,8 @@ class UpdatesScreen extends StatelessWidget {
                             ),
                             child: Icon(Icons.storefront_rounded, color: AppColors.primary),
                           ),
-                          Positioned(
-                            right: -2,
+                          PositionedDirectional(
+                            end: -2,
                             bottom: -2,
                             child: Container(
                               decoration: BoxDecoration(
@@ -86,12 +87,15 @@ class UpdatesScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('My Business Status', style: AppText.labelLg),
+                            Text(tr('My Business Status'), style: AppText.labelLg),
                             const SizedBox(height: 2),
                             Text(
                               mine.isEmpty
-                                  ? 'Tap to post new arrival or offer'
-                                  : '${mine.length} update${mine.length == 1 ? '' : 's'} · ${mine.first.time} · tap to view',
+                                  ? tr('Tap to post new arrival or offer')
+                                  : tr('{0} · {1} · tap to view', [
+                                      mine.length == 1 ? tr('1 update') : tr('{0} updates', [mine.length]),
+                                      leftToRight(mine.first.time),
+                                    ]),
                               style: AppText.sub,
                             ),
                           ],
@@ -104,15 +108,15 @@ class UpdatesScreen extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 22, 8, 8),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 22, 8, 8),
             child: Row(
               children: [
                 Expanded(
-                  child: Text('Catalog Highlights', style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700)),
+                  child: Text(tr('Catalog Highlights'), style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700)),
                 ),
                 TextButton(
                   onPressed: () => push(const CatalogScreen()),
-                  child: Text('View All', style: AppText.labelMd.copyWith(color: AppColors.primary)),
+                  child: Text(tr('View All'), style: AppText.labelMd.copyWith(color: AppColors.primary)),
                 ),
               ],
             ),
@@ -150,7 +154,7 @@ class UpdatesScreen extends StatelessWidget {
             ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 22, 16, 10),
-            child: Text('Business Channels & Communities', style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700)),
+            child: Text(tr('Business Channels & Communities'), style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700)),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -175,7 +179,7 @@ class UpdatesScreen extends StatelessWidget {
                               Row(
                                 children: [
                                   Flexible(
-                                    child: Text('$businessName Announcements', style: AppText.labelLg, overflow: TextOverflow.ellipsis),
+                                    child: Text(tr('{0} Announcements', [businessName]), style: AppText.labelLg, overflow: TextOverflow.ellipsis),
                                   ),
                                   if (s.profile?.verified ?? false) ...[
                                     const SizedBox(width: 4),
@@ -183,14 +187,14 @@ class UpdatesScreen extends StatelessWidget {
                                   ],
                                 ],
                               ),
-                              Text('Offers & updates for your customers', style: AppText.sub, overflow: TextOverflow.ellipsis),
+                              Text(tr('Offers & updates for your customers'), style: AppText.sub, overflow: TextOverflow.ellipsis),
                             ],
                           ),
                         ),
                         FilledButton(
                           style: FilledButton.styleFrom(backgroundColor: AppColors.primary, padding: const EdgeInsets.symmetric(horizontal: 14)),
                           onPressed: () => push(const BroadcastScreen()),
-                          child: Text('Post Update', style: AppText.labelMd.copyWith(color: Colors.white)),
+                          child: Text(tr('Post Update'), style: AppText.labelMd.copyWith(color: Colors.white)),
                         ),
                       ],
                     ),
@@ -202,7 +206,7 @@ class UpdatesScreen extends StatelessWidget {
                       iconBg: AppColors.paidBg,
                       iconColor: AppColors.paid,
                       title: groups[i].customer.name,
-                      subtitle: '${groups[i].memberCount} members',
+                      subtitle: tr('{0} members', [groups[i].memberCount]),
                       showDivider: i < groups.length - 1,
                       onTap: () => push(ChatScreen(conversationId: groups[i].id)),
                     ),
@@ -240,7 +244,7 @@ class _HighlightCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: 150,
-      margin: const EdgeInsets.only(right: 12),
+      margin: const EdgeInsetsDirectional.only(end: 12),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(18),
@@ -261,8 +265,8 @@ class _HighlightCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: AppText.labelLg.copyWith(fontSize: 14)),
-                Text(sub, style: AppText.labelXs),
+                Text(tr(title), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelLg.copyWith(fontSize: 14)),
+                Text(tr(sub), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelXs),
               ],
             ),
           ),
@@ -272,10 +276,13 @@ class _HighlightCard extends StatelessWidget {
             child: TextButton.icon(
               onPressed: () {
                 context.read<AppState>().postStatus(caption: '$title · $sub', icon: icon);
-                showToast(context, '"$title" posted to your status', icon: Icons.amp_stories_rounded);
+                showToast(context, tr('"{0}" posted to your status', [title]), icon: Icons.amp_stories_rounded);
               },
               icon: const Icon(Icons.share_outlined, size: 16),
-              label: Text('Share', style: AppText.labelMd.copyWith(color: AppColors.primary)),
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(tr('Share'), style: AppText.labelMd.copyWith(color: AppColors.primary)),
+              ),
             ),
           ),
         ],
@@ -299,7 +306,7 @@ class MyStatusScreen extends StatelessWidget {
       ),
       body: PageWidth(
         child: list.isEmpty
-            ? Center(child: Text('No status posted', style: AppText.sub))
+            ? Center(child: Text(tr('No status posted'), style: AppText.sub))
             : ListView.separated(
                 padding: const EdgeInsets.all(16),
                 itemCount: list.length,
@@ -336,21 +343,21 @@ class _StatusCard extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
+            padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 4, 10),
             child: Row(
               children: [
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(post.caption.isEmpty ? 'Status update' : post.caption, style: AppText.labelLg.copyWith(fontSize: 15)),
+                      Text(post.caption.isEmpty ? tr('Status update') : post.caption, style: AppText.labelLg.copyWith(fontSize: 15)),
                       const SizedBox(height: 2),
-                      Text('${post.time} · ${post.views} views', style: AppText.sub),
+                      Text(tr('{0} · {1} views', [post.time, post.views]), style: AppText.sub),
                     ],
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Delete status',
+                  tooltip: tr('Delete status'),
                   icon: Icon(Icons.delete_outline_rounded, color: AppColors.ink3),
                   onPressed: () {
                     context.read<AppState>().deleteStatus(post.id);
@@ -398,37 +405,37 @@ class _UpdatesSearchScreenState extends State<UpdatesSearchScreen> {
             ),
             Expanded(
               child: q.isEmpty
-                  ? Center(child: Text('Type to search', style: AppText.sub))
+                  ? Center(child: Text(tr('Type to search'), style: AppText.sub))
                   : none
-                  ? Center(child: Text('Nothing matches "$_q"', style: AppText.sub))
+                  ? Center(child: Text(tr('Nothing matches "{0}"', [_q]), style: AppText.sub))
                   : ListView(
                       children: [
                         for (final p in products)
                           ListTile(
                             leading: PhotoOrIcon(path: p.imagePath, icon: p.icon, bg: p.tint, size: 40, radius: 10),
                             title: Text(p.name),
-                            subtitle: Text('Catalog · ${formatInr(p.price)}'),
+                            subtitle: Text(tr('Catalog · {0}', [formatInr(p.price)])),
                             onTap: () => openPage(context, const CatalogScreen()),
                           ),
                         for (final x in statuses)
                           ListTile(
                             leading: Icon(Icons.amp_stories_outlined, color: AppColors.primary),
                             title: Text(x.caption),
-                            subtitle: Text('Your status · ${x.time}'),
+                            subtitle: Text(tr('Your status · {0}', [x.time])),
                             onTap: () => openPage(context, const MyStatusScreen()),
                           ),
                         if (channel)
                           ListTile(
                             leading: Icon(Icons.campaign_rounded, color: AppColors.primary),
                             title: Text(channelName),
-                            subtitle: const Text('Channel'),
+                            subtitle: Text(tr('Channel')),
                             onTap: () => openPage(context, const BroadcastScreen()),
                           ),
                         for (final g in groups)
                           ListTile(
                             leading: PhotoOrIcon(path: g.photoPath, icon: Icons.groups_rounded, size: 40),
                             title: Text(g.customer.name),
-                            subtitle: Text('Group · ${g.memberCount} members'),
+                            subtitle: Text(tr('Group · {0} members', [g.memberCount])),
                             onTap: () => openPage(context, ChatScreen(conversationId: g.id)),
                           ),
                       ],

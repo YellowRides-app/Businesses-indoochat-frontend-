@@ -5,6 +5,7 @@ import '../models/languages.dart';
 import '../models/models.dart';
 import '../repositories/repositories.dart';
 import '../translation_plan.dart';
+import '../translation_subscription.dart';
 
 /// In-memory stand-in for the dedicated IndooChat Business backend.
 ///
@@ -265,6 +266,13 @@ class MockBackend
 
   @override
   Future<void> downloadLanguage(String code) => _latency(900);
+
+  @override
+  Future<TranslationSubscription> subscription() async {
+    _trace.log('GET /subscription', BackendStore.postgres, 'SELECT * FROM translation_subscriptions WHERE business_id = …');
+    await _latency(150);
+    return const TranslationSubscription(active: false, charLimit: 45000, price: 149); // no plan bought
+  }
 
   @override
   Future<void> createGroup(Conversation group) async {

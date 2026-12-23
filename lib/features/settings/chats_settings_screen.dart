@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/media/local_photo.dart';
 import '../../core/theme/app_colors.dart';
@@ -51,11 +52,11 @@ class _ChatsSettingsScreenState extends State<ChatsSettingsScreen> {
     final shown = _dimDraft == null ? look : look.copyWith(dim: _dimDraft);
     const side = EdgeInsets.symmetric(horizontal: 16);
     Widget header(String t, {bool wholeApp = false}) => Padding(
-      padding: const EdgeInsets.fromLTRB(20, 26, 16, 10),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 26, 16, 10),
       child: Row(
         children: [
           Expanded(child: SmallCaps(t)),
-          if (wholeApp && _id != null) Text('Whole app', style: AppText.labelXs.copyWith(color: AppColors.ink3)),
+          if (wholeApp && _id != null) Text(tr('Whole app'), style: AppText.labelXs.copyWith(color: AppColors.ink3)),
         ],
       ),
     );
@@ -76,8 +77,8 @@ class _ChatsSettingsScreenState extends State<ChatsSettingsScreen> {
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
                 child: Text(
                   a.hasOwnLook(_id!)
-                      ? 'This chat has its own look. Theme collection, wallpaper, dimming and bubble style apply only to this chat.'
-                      : 'This chat uses your app look. Theme collection, wallpaper, dimming and bubble style you pick here apply only to this chat.',
+                      ? tr('This chat has its own look. Theme collection, wallpaper, dimming and bubble style apply only to this chat.')
+                      : tr('This chat uses your app look. Theme collection, wallpaper, dimming and bubble style you pick here apply only to this chat.'),
                   style: AppText.labelXs,
                 ),
               ),
@@ -110,7 +111,7 @@ class _ChatsSettingsScreenState extends State<ChatsSettingsScreen> {
               ),
 
               // ── Theme collections ──
-              header('Theme collections · ${Appearance.collections.length}'),
+              header(tr('Theme collections · {0}', [Appearance.collections.length])),
               SizedBox(
                 height: 150,
                 child: ListView.separated(
@@ -158,7 +159,7 @@ class _ChatsSettingsScreenState extends State<ChatsSettingsScreen> {
             ],
 
             // ── Chat wallpaper ──
-            header('Chat wallpaper · ${Appearance.wallpapers.length}'),
+            header(tr('Chat wallpaper · {0}', [Appearance.wallpapers.length])),
             Padding(
               padding: side,
               child: GridView(
@@ -251,7 +252,7 @@ class _ChatsSettingsScreenState extends State<ChatsSettingsScreen> {
                         showToast(context, 'Wallpaper, bubble style and font size reset', icon: Icons.restart_alt_rounded);
                       },
                       icon: Icon(Icons.restart_alt_rounded, color: AppColors.ink2),
-                      label: Text('Reset chat look', style: AppText.labelMd.copyWith(color: AppColors.ink2)),
+                      label: Text(tr('Reset chat look'), style: AppText.labelMd.copyWith(color: AppColors.ink2)),
                     )
                   : OutlinedButton.icon(
                       onPressed: a.hasOwnLook(_id!)
@@ -261,11 +262,11 @@ class _ChatsSettingsScreenState extends State<ChatsSettingsScreen> {
                             }
                           : null,
                       icon: const Icon(Icons.restart_alt_rounded),
-                      label: const Text('Use app default for this chat'),
+                      label: Text(tr('Use app default for this chat')),
                     ),
             ),
             const SizedBox(height: 6),
-            Text('Saved on this phone only.', textAlign: TextAlign.center, style: AppText.labelXs),
+            Text(tr('Saved on this phone only.'), textAlign: TextAlign.center, style: AppText.labelXs),
           ],
         ),
       ),
@@ -286,18 +287,18 @@ class ChatPreview extends StatelessWidget {
     final a = context.watch<Appearance>();
     final out = Appearance.bubbleOf(look);
     Widget bubble(String text, String time, bool mine) => Align(
-      alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+      alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.fromLTRB(12, 8, 10, 6),
+        padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 10, 6),
         constraints: const BoxConstraints(maxWidth: 240),
         decoration: BoxDecoration(
           color: mine ? out : AppColors.bubbleIn,
-          borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(16),
-            topRight: const Radius.circular(16),
-            bottomLeft: Radius.circular(mine ? 16 : 5),
-            bottomRight: Radius.circular(mine ? 5 : 16),
+          borderRadius: BorderRadiusDirectional.only(
+            topStart: const Radius.circular(16),
+            topEnd: const Radius.circular(16),
+            bottomStart: Radius.circular(mine ? 16 : 5),
+            bottomEnd: Radius.circular(mine ? 5 : 16),
           ),
           border: mine ? null : Border.all(color: AppColors.bubbleBorder),
         ),
@@ -305,7 +306,7 @@ class ChatPreview extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
-              text,
+              tr(text),
               style: AppText.bodyLg.copyWith(color: mine ? Colors.white : AppColors.ink, fontSize: 15.5 * a.fontScale, height: 1.3),
             ),
             const SizedBox(height: 2),
@@ -521,13 +522,13 @@ class _RadioRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      title,
+                      tr(title),
                       style: AppText.bodyLg.copyWith(
                         fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                         color: selected ? AppColors.primary : AppColors.ink,
                       ),
                     ),
-                    Text(subtitle, style: AppText.labelXs),
+                    Text(tr(subtitle), style: AppText.labelXs),
                   ],
                 ),
               ),
@@ -557,7 +558,7 @@ class _CollectionCard extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: '${collection.name} theme',
+      label: tr('{0} theme', [collection.name]),
       excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,
@@ -582,7 +583,7 @@ class _CollectionCard extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Align(
-                alignment: Alignment.centerRight,
+                alignment: AlignmentDirectional.centerEnd,
                 child: Container(
                   width: 62,
                   height: 15,
@@ -591,7 +592,7 @@ class _CollectionCard extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                collection.name,
+                tr(collection.name),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppText.labelMd.copyWith(color: dark ? const Color(0xFFE8EEF0) : const Color(0xFF0E161A), fontWeight: FontWeight.w700, fontSize: 12.5),
@@ -616,7 +617,7 @@ class _WallpaperTile extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: '$label wallpaper',
+      label: tr('{0} wallpaper', [label]),
       excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,
@@ -635,7 +636,7 @@ class _WallpaperTile extends StatelessWidget {
                     preview,
                     if (selected)
                       Align(
-                        alignment: Alignment.topRight,
+                        alignment: AlignmentDirectional.topEnd,
                         child: Padding(
                           padding: const EdgeInsets.all(6),
                           child: Container(
@@ -651,7 +652,7 @@ class _WallpaperTile extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              label,
+              tr(label),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppText.labelXs.copyWith(color: selected ? AppColors.primary : AppColors.ink2, fontWeight: selected ? FontWeight.w800 : FontWeight.w500),
@@ -676,7 +677,7 @@ class _BubbleTile extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: '$label bubble colour',
+      label: tr('{0} bubble colour', [label]),
       excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,
@@ -704,7 +705,7 @@ class _BubbleTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(label, style: AppText.labelXs.copyWith(fontSize: 11, color: selected ? AppColors.ink : AppColors.ink3)),
+              Text(tr(label), style: AppText.labelXs.copyWith(fontSize: 11, color: selected ? AppColors.ink : AppColors.ink3)),
             ],
           ),
         ),
@@ -725,7 +726,7 @@ class _Pill extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: '$label font size',
+      label: tr('{0} font size', [label]),
       excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,
@@ -740,10 +741,10 @@ class _Pill extends StatelessWidget {
           child: Column(
             children: [
               Text(
-                'Aa',
+                tr('Aa'),
                 style: AppText.titleLg.copyWith(fontSize: sample + 3, color: selected ? AppColors.primary : AppColors.ink),
               ),
-              Text(label, style: AppText.labelXs.copyWith(color: selected ? AppColors.primary : AppColors.ink2)),
+              Text(tr(label), style: AppText.labelXs.copyWith(color: selected ? AppColors.primary : AppColors.ink2)),
             ],
           ),
         ),

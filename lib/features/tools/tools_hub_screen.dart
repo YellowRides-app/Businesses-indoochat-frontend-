@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -44,12 +45,12 @@ class ToolsHubScreen extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Expanded(child: Text('Last 7 Days Performance', style: AppText.labelLg.copyWith(fontSize: 14))),
+                      Expanded(child: Text(tr('Last 7 Days Performance'), style: AppText.labelLg.copyWith(fontSize: 14))),
                       GestureDetector(
                         onTap: () => push(const InsightsScreen()),
                         child: Row(
                           children: [
-                            Text('View Insights', style: AppText.labelMd.copyWith(color: AppColors.primary)),
+                            Text(tr('View Insights'), style: AppText.labelMd.copyWith(color: AppColors.primary)),
                             Icon(Icons.chevron_right_rounded, color: AppColors.primary, size: 18),
                           ],
                         ),
@@ -104,13 +105,13 @@ class ToolsHubScreen extends StatelessWidget {
                   NavRow(
                     icon: Icons.storefront_outlined,
                     title: 'Business Profile',
-                    subtitle: '${s.profile?.name ?? ''} · Open Now',
+                    subtitle: tr('{0} · Open Now', [s.profile?.name ?? '']),
                     onTap: () => push(const BusinessProfileHubScreen()),
                   ),
                   NavRow(
                     icon: Icons.shopping_bag_outlined,
                     title: 'Product Catalog',
-                    subtitle: '${s.products.length} items · ${s.inStockCount} in stock',
+                    subtitle: tr('{0} items · {1} in stock', [s.products.length, s.inStockCount]),
                     onTap: () => push(const CatalogScreen()),
                   ),
                   NavRow(
@@ -122,25 +123,25 @@ class ToolsHubScreen extends StatelessWidget {
                   NavRow(
                     icon: Icons.waving_hand_outlined,
                     title: 'Greeting Message',
-                    subtitle: '${rules?.greetingEnabled ?? false ? 'Active' : 'Off'} · New customers',
+                    subtitle: tr('{0} · New customers', [rules?.greetingEnabled ?? false ? tr('Active') : tr('Off')]),
                     onTap: () => push(const GreetingAwayScreen()),
                   ),
                   NavRow(
                     icon: Icons.bedtime_outlined,
                     title: 'Away Message',
-                    subtitle: '${rules?.awayEnabled ?? false ? 'Active' : 'Off'} · Outside hours',
+                    subtitle: tr('{0} · Outside hours', [rules?.awayEnabled ?? false ? tr('Active') : tr('Off')]),
                     onTap: () => push(const GreetingAwayScreen()),
                   ),
                   NavRow(
                     icon: Icons.bolt_outlined,
                     title: 'Quick Replies (/shortcuts)',
-                    subtitle: '${s.quickReplies.length} saved templates',
+                    subtitle: tr('{0} saved templates', [s.quickReplies.length]),
                     onTap: () => push(const QuickRepliesScreen()),
                   ),
                   NavRow(
                     icon: Icons.event_outlined,
                     title: 'Events',
-                    subtitle: '${s.upcomingEvents.length} upcoming events',
+                    subtitle: tr('{0} upcoming events', [s.upcomingEvents.length]),
                     showDivider: false,
                     onTap: () => push(const EventsScreen()),
                   ),
@@ -166,7 +167,7 @@ class _Kpi extends StatelessWidget {
         Text(value, style: AppText.titleXl.copyWith(color: color, fontSize: 21)),
         const SizedBox(height: 2),
         Text(
-          label,
+          tr(label),
           textAlign: TextAlign.center,
           style: AppText.labelXs.copyWith(fontSize: 11.5, color: AppColors.ink2),
         ),
@@ -204,8 +205,8 @@ class _FeatureCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              Text(title, style: AppText.labelLg.copyWith(fontSize: 16)),
-              Text(sub, style: AppText.labelXs.copyWith(fontSize: 12, color: AppColors.ink2)),
+              Text(tr(title), style: AppText.labelLg.copyWith(fontSize: 16)),
+              Text(tr(sub), style: AppText.labelXs.copyWith(fontSize: 12, color: AppColors.ink2)),
             ],
           ),
         ),

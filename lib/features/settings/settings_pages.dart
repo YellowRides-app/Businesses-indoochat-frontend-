@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -29,7 +30,7 @@ class _Group extends StatelessWidget {
         if (footer != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
-            child: Text(footer!, style: AppText.labelXs.copyWith(fontSize: 12)),
+            child: Text(tr(footer!), style: AppText.labelXs.copyWith(fontSize: 12)),
           ),
       ],
     ),
@@ -61,8 +62,8 @@ class _Row extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: AppText.labelLg.copyWith(fontSize: 15, color: color ?? AppColors.ink)),
-                if (subtitle != null) ...[const SizedBox(height: 2), Text(subtitle!, style: AppText.sub)],
+                Text(tr(title), style: AppText.labelLg.copyWith(fontSize: 15, color: color ?? AppColors.ink)),
+                if (subtitle != null) ...[const SizedBox(height: 2), Text(tr(subtitle!), style: AppText.sub)],
               ],
             ),
           ),
@@ -121,11 +122,11 @@ Future<String?> pickOne(BuildContext context, {required String title, required L
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
-            child: Text(title, style: AppText.titleLg),
+            child: Text(tr(title), style: AppText.titleLg),
           ),
           for (final o in options)
             ListTile(
-              title: Text(o),
+              title: Text(tr(o)),
               trailing: Icon(
                 o == current ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
                 color: o == current ? AppColors.primary : AppColors.ink3,
@@ -141,7 +142,7 @@ Future<String?> pickOne(BuildContext context, {required String title, required L
 
 void _saved(BuildContext context, String what) {
   BackendTrace.instance.log('PUT /business/settings', BackendStore.postgres, 'UPDATE business_settings · $what');
-  showToast(context, '$what updated');
+  showToast(context, tr('{0} updated', [what]));
 }
 
 // ───────────────────────────── Account & 2-Step PIN ─────────────────────────────
@@ -163,25 +164,25 @@ class AccountScreen extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Change business number'),
+        title: Text(tr('Change business number')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Your chats, catalog and settings move to the new number.', style: AppText.sub),
+            Text(tr('Your chats, catalog and settings move to the new number.'), style: AppText.sub),
             const SizedBox(height: 12),
             ScrollSafeField(
               child: TextField(
                 controller: c,
                 keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(hintText: '+91 98xxx xxxxx'),
+                decoration: InputDecoration(hintText: tr('+91 98xxx xxxxx')),
               ),
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Change')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Change'))),
         ],
       ),
     );
@@ -205,27 +206,27 @@ class AccountScreen extends StatelessWidget {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, set) => AlertDialog(
-          title: const Text('Delete business account?'),
+          title: Text(tr('Delete business account?')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('This removes your business profile, catalog, quick replies and chat history. Type DELETE to confirm.', style: AppText.sub),
+              Text(tr('This removes your business profile, catalog, quick replies and chat history. Type DELETE to confirm.'), style: AppText.sub),
               const SizedBox(height: 12),
               ScrollSafeField(
                 child: TextField(
                   controller: c,
                   onChanged: (_) => set(() {}),
-                  decoration: const InputDecoration(hintText: 'DELETE'),
+                  decoration: InputDecoration(hintText: tr('DELETE')),
                 ),
               ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
             TextButton(
               onPressed: c.text.trim() == 'DELETE' ? () => Navigator.pop(ctx, true) : null,
-              child: Text('Delete', style: TextStyle(color: AppColors.destructive)),
+              child: Text(tr('Delete'), style: TextStyle(color: AppColors.destructive)),
             ),
           ],
         ),
@@ -254,7 +255,7 @@ class AccountScreen extends StatelessWidget {
                 _Row(
                   icon: Icons.pin_outlined,
                   title: '2-Step PIN',
-                  subtitle: pinOn ? 'On · ${'•' * 6}' : 'Off',
+                  subtitle: pinOn ? tr('On · {0}', ['•' * 6]) : 'Off',
                   trailing: Toggle(
                     value: pinOn,
                     onChanged: (v) {
@@ -278,17 +279,17 @@ class AccountScreen extends StatelessWidget {
                     final v = await showDialog<String>(
                       context: context,
                       builder: (ctx) => AlertDialog(
-                        title: const Text('Recovery email'),
+                        title: Text(tr('Recovery email')),
                         content: ScrollSafeField(
                           child: TextField(
                             controller: c,
                             keyboardType: TextInputType.emailAddress,
-                            decoration: const InputDecoration(hintText: 'name@business.com'),
+                            decoration: InputDecoration(hintText: tr('name@business.com')),
                           ),
                         ),
                         actions: [
-                          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-                          TextButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: const Text('Save')),
+                          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancel'))),
+                          TextButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: Text(tr('Save'))),
                         ],
                       ),
                     );
@@ -378,7 +379,7 @@ class _PinDialogState extends State<_PinDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(_first == null ? 'Create a 6-digit PIN' : 'Confirm your PIN'),
+    title: Text(_first == null ? tr('Create a 6-digit PIN') : tr('Confirm your PIN')),
     content: ScrollSafeField(
       child: TextField(
         controller: _c,
@@ -396,8 +397,8 @@ class _PinDialogState extends State<_PinDialog> {
       ),
     ),
     actions: [
-      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-      TextButton(onPressed: _next, child: Text(_first == null ? 'Next' : 'Save')),
+      TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
+      TextButton(onPressed: _next, child: Text(_first == null ? tr('Next') : tr('Save'))),
     ],
   );
 }
@@ -420,13 +421,13 @@ class PrivacyScreen extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
-              child: Text('Block a contact', style: AppText.titleLg),
+              child: Text(tr('Block a contact'), style: AppText.titleLg),
             ),
             for (var i = 0; i < options.length; i++)
               ListTile(
                 leading: Avatar(initials: options[i].initials, size: 40),
                 title: Text(options[i].name),
-                subtitle: Text(options[i].phone),
+                subtitle: Text(leftToRight(options[i].phone)),
                 onTap: () => Navigator.pop(ctx, i),
               ),
           ],
@@ -435,7 +436,7 @@ class PrivacyScreen extends StatelessWidget {
     );
     if (pick == null || !context.mounted) return;
     s.updateSettings(() => s.blocked.add(options[pick]));
-    showToast(context, '${options[pick].name} blocked', icon: Icons.block_rounded);
+    showToast(context, tr('{0} blocked', [options[pick].name]), icon: Icons.block_rounded);
   }
 
   @override
@@ -458,7 +459,7 @@ class PrivacyScreen extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Messages and calls with customers are end-to-end encrypted. Not even IndooChat can read them.',
+                        tr('Messages and calls with customers are end-to-end encrypted. Not even IndooChat can read them.'),
                         style: AppText.bodyMd.copyWith(color: AppColors.translationText),
                       ),
                     ),
@@ -549,7 +550,7 @@ class PrivacyScreen extends StatelessWidget {
               ],
             ),
             _Group(
-              title: 'Blocked contacts (${s.blocked.length})',
+              title: tr('Blocked contacts ({0})', [s.blocked.length]),
               children: [
                 for (final b in s.blocked)
                   _Row(
@@ -558,9 +559,9 @@ class PrivacyScreen extends StatelessWidget {
                     trailing: TextButton(
                       onPressed: () {
                         s.updateSettings(() => s.blocked.remove(b));
-                        showToast(context, '${b.name} unblocked', icon: Icons.lock_open_rounded);
+                        showToast(context, tr('{0} unblocked', [b.name]), icon: Icons.lock_open_rounded);
                       },
-                      child: const Text('Unblock'),
+                      child: Text(tr('Unblock')),
                     ),
                   ),
                 _Row(icon: Icons.person_add_disabled_outlined, title: 'Block a contact', color: AppColors.primary, last: true, onTap: () => _block(context)),
@@ -664,10 +665,10 @@ class _StorageScreenState extends State<StorageScreen> {
 
   String _ago(DateTime t) {
     final d = DateTime.now().difference(t);
-    if (d.inMinutes < 1) return 'Just now';
-    if (d.inHours < 1) return '${d.inMinutes} min ago';
-    if (d.inDays < 1) return '${d.inHours} h ago';
-    return '${d.inDays} days ago';
+    if (d.inMinutes < 1) return tr('Just now');
+    if (d.inHours < 1) return tr('{0} min ago', [d.inMinutes]);
+    if (d.inDays < 1) return tr('{0} h ago', [d.inHours]);
+    return d.inDays == 1 ? tr('Yesterday') : tr('{0} days ago', [d.inDays]);
   }
 
   @override
@@ -696,9 +697,9 @@ class _StorageScreenState extends State<StorageScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('${used.toStringAsFixed(1)} MB used', style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700)),
+                    Text(tr('{0} MB used', [used.toStringAsFixed(1)]), style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 2),
-                    Text('of ${total.toStringAsFixed(0)} MB business media quota', style: AppText.sub),
+                    Text(tr('of {0} MB business media quota', [total.toStringAsFixed(0)]), style: AppText.sub),
                     const SizedBox(height: 12),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(6),
@@ -716,14 +717,14 @@ class _StorageScreenState extends State<StorageScreen> {
                 for (var i = 0; i < chats.length; i++)
                   _Row(
                     title: chats[i].customer.name,
-                    subtitle: '${s.chatStorageMb[chats[i].id]!.toStringAsFixed(1)} MB',
+                    subtitle: tr('{0} MB', [s.chatStorageMb[chats[i].id]!.toStringAsFixed(1)]),
                     last: i == chats.length - 1,
                     trailing: TextButton(
                       onPressed: () {
                         s.clearChatMedia(chats[i].id);
-                        showToast(context, 'Media cleared for ${chats[i].customer.name}', icon: Icons.cleaning_services_outlined);
+                        showToast(context, tr('Media cleared for {0}', [chats[i].customer.name]), icon: Icons.cleaning_services_outlined);
                       },
-                      child: const Text('Clear'),
+                      child: Text(tr('Clear')),
                     ),
                   ),
               ],
@@ -813,9 +814,9 @@ class HelpScreen extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Contact support', style: AppText.titleLg),
+                Text(tr('Contact support'), style: AppText.titleLg),
                 const SizedBox(height: 4),
-                Text('Describe the problem. We reply in this app within 24 hours.', style: AppText.sub),
+                Text(tr('Describe the problem. We reply in this app within 24 hours.'), style: AppText.sub),
                 const SizedBox(height: 12),
                 ScrollSafeField(
                   child: TextField(
@@ -824,7 +825,7 @@ class HelpScreen extends StatelessWidget {
                     minLines: 4,
                     maxLines: 6,
                     onChanged: (_) => set(() {}),
-                    decoration: const InputDecoration(hintText: 'What went wrong?'),
+                    decoration: InputDecoration(hintText: tr('What went wrong?')),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -838,7 +839,7 @@ class HelpScreen extends StatelessWidget {
     if (sent != true || !context.mounted) return;
     final ticket = 'IC-${DateTime.now().millisecondsSinceEpoch % 100000}';
     BackendTrace.instance.log('POST /support/tickets', BackendStore.postgres, 'INSERT support_tickets $ticket');
-    showToast(context, 'Ticket $ticket sent · we will reply within 24 h', icon: Icons.support_agent_rounded);
+    showToast(context, tr('Ticket {0} sent · we will reply within 24 h', [ticket]), icon: Icons.support_agent_rounded);
   }
 
   @override
@@ -865,16 +866,16 @@ class HelpScreen extends StatelessWidget {
                     ExpansionTile(
                       shape: const Border(),
                       collapsedShape: const Border(),
-                      title: Text(f.$1, style: AppText.labelLg.copyWith(fontSize: 14.5)),
+                      title: Text(tr(f.$1), style: AppText.labelLg.copyWith(fontSize: 14.5)),
                       childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-                      children: [Text(f.$2, style: AppText.bodyMd.copyWith(color: AppColors.ink2))],
+                      children: [Text(tr(f.$2), style: AppText.bodyMd.copyWith(color: AppColors.ink2))],
                     ),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 16),
-          Center(child: Text('IndooChat Business · v0.1.0', style: AppText.labelXs)),
+          Center(child: Text(tr('IndooChat Business · v0.1.0'), style: AppText.labelXs)),
         ],
       ),
     ),
@@ -890,19 +891,23 @@ class _TermsScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Text('Terms of Service', style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700)),
+          Text(tr('Terms of Service'), style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           Text(
-            'IndooChat Business lets you talk to customers, share your catalog and organise chats. '
-            'Use it only for your own business, do not send spam, and keep customer data private.',
+            tr(
+              'IndooChat Business lets you talk to customers, share your catalog and organise chats. '
+              'Use it only for your own business, do not send spam, and keep customer data private.',
+            ),
             style: AppText.bodyMd.copyWith(color: AppColors.ink2, height: 1.5),
           ),
           const SizedBox(height: 20),
-          Text('Privacy Policy', style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700)),
+          Text(tr('Privacy Policy'), style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           Text(
-            'Messages and calls are end-to-end encrypted. Your business profile, catalog and settings are stored on IndooChat Business servers, '
-            'separate from personal IndooChat. You can request a report of your data or delete your account at any time from Settings → Account.',
+            tr(
+              'Messages and calls are end-to-end encrypted. Your business profile, catalog and settings are stored on IndooChat Business servers, '
+              'separate from personal IndooChat. You can request a report of your data or delete your account at any time from Settings → Account.',
+            ),
             style: AppText.bodyMd.copyWith(color: AppColors.ink2, height: 1.5),
           ),
         ],

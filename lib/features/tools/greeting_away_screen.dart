@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -67,7 +68,7 @@ class _GreetingAwayScreenState extends State<GreetingAwayScreen> {
         actions: [
           TextButton(
             onPressed: _save,
-            child: Text('Save', style: AppText.labelLg.copyWith(color: AppColors.primary)),
+            child: Text(tr('Save'), style: AppText.labelLg.copyWith(color: AppColors.primary)),
           ),
         ],
       ),
@@ -102,7 +103,7 @@ class _GreetingAwayScreenState extends State<GreetingAwayScreen> {
                         const SizedBox(height: 8),
                         Row(
                           children: [
-                            Expanded(child: Text('Recipients: New customers ($_cooldown d cooldown)', style: AppText.sub)),
+                            Expanded(child: Text(tr('Recipients: New customers ({0} d cooldown)', [_cooldown]), style: AppText.sub)),
                             TextButton(
                               onPressed: () => showAppSheet<void>(
                                 context: context,
@@ -110,10 +111,10 @@ class _GreetingAwayScreenState extends State<GreetingAwayScreen> {
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Text('Greeting cooldown', style: AppText.titleLg),
+                                      Text(tr('Greeting cooldown'), style: AppText.titleLg),
                                       for (final d in [1, 3, 7, 14, 30])
                                         ListTile(
-                                          title: Text('$d days'),
+                                          title: Text(tr('{0} days', [d])),
                                           trailing: d == _cooldown ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
                                           onTap: () {
                                             setState(() => _cooldown = d);
@@ -126,7 +127,7 @@ class _GreetingAwayScreenState extends State<GreetingAwayScreen> {
                               ),
                               child: Row(
                                 children: [
-                                  Text('Edit', style: AppText.labelMd.copyWith(color: AppColors.primary)),
+                                  Text(tr('Edit'), style: AppText.labelMd.copyWith(color: AppColors.primary)),
                                   Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.primary),
                                 ],
                               ),
@@ -174,7 +175,7 @@ class _GreetingAwayScreenState extends State<GreetingAwayScreen> {
                                   children: [
                                     for (final sc in _schedules)
                                       ListTile(
-                                        title: Text(sc),
+                                        title: Text(tr(sc)),
                                         trailing: sc == _schedule ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
                                         onTap: () {
                                           setState(() => _schedule = sc);
@@ -189,7 +190,7 @@ class _GreetingAwayScreenState extends State<GreetingAwayScreen> {
                               padding: const EdgeInsets.all(14),
                               child: Row(
                                 children: [
-                                  Expanded(child: Text(_schedule, style: AppText.bodyMd)),
+                                  Expanded(child: Text(tr(_schedule), style: AppText.bodyMd)),
                                   Icon(Icons.expand_more_rounded, color: AppColors.ink3),
                                 ],
                               ),
@@ -218,7 +219,7 @@ class _GreetingAwayScreenState extends State<GreetingAwayScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Smart 24-hour cooldown prevents duplicate auto-replies when customers send multiple messages.',
+                      tr('Smart 24-hour cooldown prevents duplicate auto-replies when customers send multiple messages.'),
                       style: AppText.bodyMd.copyWith(color: AppColors.primaryDeep),
                     ),
                   ),
@@ -256,8 +257,8 @@ class _Header extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: AppText.labelLg),
-            Text(sub, style: AppText.sub),
+            Text(tr(title), style: AppText.labelLg),
+            Text(tr(sub), style: AppText.sub),
           ],
         ),
       ),

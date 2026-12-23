@@ -11,6 +11,8 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/app_language.dart';
+
 // ───────────────────────────── PostgreSQL ─────────────────────────────
 
 class BusinessProfile {
@@ -194,12 +196,12 @@ class ScheduledCall {
   /// "in 25 min", "in 1 hr 10 min", "Tomorrow", "Due now"
   String get countdown {
     final d = at.difference(DateTime.now());
-    if (d.inSeconds <= 0) return 'Due now';
+    if (d.inSeconds <= 0) return tr('Due now');
     final mins = (d.inSeconds / 60).ceil();
-    if (mins < 60) return 'in $mins min';
+    if (mins < 60) return tr('in {0} min', [mins]);
     final h = mins ~/ 60, m = mins % 60;
     if (!isSameDay(at, DateTime.now())) return formatEventDay(at);
-    return m == 0 ? 'in $h hr' : 'in $h hr $m min';
+    return m == 0 ? tr('in {0} hr', [h]) : tr('in {0} hr {1} min', [h, m]);
   }
 
   /// "Today · 4:35 PM"
@@ -248,16 +250,16 @@ class BusinessEvent {
 const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-String weekdayShort(DateTime d) => _weekdays[d.weekday - 1];
-String monthShort(DateTime d) => _months[d.month - 1];
+String weekdayShort(DateTime d) => tr(_weekdays[d.weekday - 1]);
+String monthShort(DateTime d) => tr(_months[d.month - 1]);
 
 bool isSameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
 
 /// "Today", "Tomorrow" or "Sat, 20 Dec".
 String formatEventDay(DateTime d) {
   final today = DateTime.now();
-  if (isSameDay(d, today)) return 'Today';
-  if (isSameDay(d, today.add(const Duration(days: 1)))) return 'Tomorrow';
+  if (isSameDay(d, today)) return tr('Today');
+  if (isSameDay(d, today.add(const Duration(days: 1)))) return tr('Tomorrow');
   return '${weekdayShort(d)}, ${d.day} ${monthShort(d)}';
 }
 

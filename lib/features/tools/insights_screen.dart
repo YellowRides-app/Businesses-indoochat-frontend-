@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/media/media.dart';
 import '../../core/theme/app_colors.dart';
@@ -51,7 +52,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
             Row(
               children: [
                 for (final d in [7, 30]) ...[
-                  FilterPill(label: 'Last $d days', selected: _days == d, onTap: () => setState(() => _days = d)),
+                  FilterPill(label: tr('Last {0} days', [d]), selected: _days == d, onTap: () => setState(() => _days = d)),
                   const SizedBox(width: 8),
                 ],
               ],
@@ -86,7 +87,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Messages sent · last 7 days', style: AppText.labelLg.copyWith(fontSize: 14.5)),
+                  Text(tr('Messages sent · last 7 days'), style: AppText.labelLg.copyWith(fontSize: 14.5)),
                   const SizedBox(height: 14),
                   SizedBox(
                     height: 150,
@@ -96,7 +97,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                         for (var i = 0; i < 7; i++)
                           Expanded(
                             child: Tooltip(
-                              message: '${sent7[i]} sent',
+                              message: tr('{0} sent', [sent7[i]]),
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
@@ -111,7 +112,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
                                     ),
                                   ),
                                   const SizedBox(height: 6),
-                                  Text(i == 6 ? 'Today' : weekdayShort(days[i]), style: AppText.labelXs.copyWith(fontSize: 10.5)),
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(i == 6 ? tr('Today') : weekdayShort(days[i]), maxLines: 1, style: AppText.labelXs.copyWith(fontSize: 10.5)),
+                                  ),
                                 ],
                               ),
                             ),
@@ -128,7 +132,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                 Expanded(child: SmallCaps('Top products')),
                 TextButton(
                   onPressed: () => openPage(context, const CatalogScreen()),
-                  child: Text('Open catalog', style: AppText.labelMd.copyWith(color: AppColors.primary)),
+                  child: Text(tr('Open catalog'), style: AppText.labelMd.copyWith(color: AppColors.primary)),
                 ),
               ],
             ),
@@ -138,14 +142,14 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   if (top.isEmpty)
                     Padding(
                       padding: const EdgeInsets.all(16),
-                      child: Text('No products yet. Add products to your catalog to see them here.', style: AppText.sub),
+                      child: Text(tr('No products yet. Add products to your catalog to see them here.'), style: AppText.sub),
                     ),
                   for (var i = 0; i < top.length && i < 4; i++)
                     ListTile(
                       leading: PhotoOrIcon(path: top[i].imagePath, icon: top[i].icon, bg: top[i].tint, size: 42, radius: 10),
                       title: Text(top[i].name, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
-                      subtitle: Text('${formatInr(top[i].price)} · ${top[i].stock} in stock', style: AppText.labelXs),
-                      trailing: Text('${shared[top[i].id] ?? 0} shared', style: AppText.labelMd.copyWith(color: AppColors.primary)),
+                      subtitle: Text(tr('{0} · {1} in stock', [formatInr(top[i].price), top[i].stock]), style: AppText.labelXs),
+                      trailing: Text(tr('{0} shared', [shared[top[i].id] ?? 0]), style: AppText.labelMd.copyWith(color: AppColors.primary)),
                     ),
                 ],
               ),
@@ -162,8 +166,11 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   Expanded(
                     child: Text(
                       s.upcomingEvents.isEmpty
-                          ? 'No upcoming events'
-                          : '${s.upcomingEvents.length} upcoming events · ${s.upcomingEvents.fold<int>(0, (a, e) => a + e.invitedCustomerIds.length)} customer invites',
+                          ? tr('No upcoming events')
+                          : tr('{0} upcoming events · {1} customer invites', [
+                              s.upcomingEvents.length,
+                              s.upcomingEvents.fold<int>(0, (a, e) => a + e.invitedCustomerIds.length),
+                            ]),
                       style: AppText.bodyMd,
                     ),
                   ),
@@ -206,7 +213,7 @@ class _Tile extends StatelessWidget {
                 value,
                 style: AppText.titleLg.copyWith(fontWeight: FontWeight.w800, color: color),
               ),
-              Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.labelXs.copyWith(fontSize: 11.5)),
+              Text(tr(label), maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.labelXs.copyWith(fontSize: 11.5)),
             ],
           ),
         ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -84,9 +85,9 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 28, 16, 16),
           children: [
-            Text('Enter your business\nphone number', style: AppText.headlineLg.copyWith(fontSize: 26)),
+            Text(tr('Enter your business\nphone number'), style: AppText.headlineLg.copyWith(fontSize: 26)),
             const SizedBox(height: 8),
-            Text('We will send an SMS code to verify your\nbusiness account.', style: AppText.bodyMd.copyWith(color: AppColors.ink2)),
+            Text(tr('We will send an SMS code to verify your\nbusiness account.'), style: AppText.bodyMd.copyWith(color: AppColors.ink2)),
             const SizedBox(height: 22),
             AnimatedContainer(
               duration: const Duration(milliseconds: 120),
@@ -97,6 +98,7 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                 border: Border.all(color: focused ? AppColors.primary : AppColors.border, width: focused ? 1.6 : 1),
               ),
               child: Row(
+                textDirection: TextDirection.ltr, // phone numbers read left to right in every language
                 children: [
                   InkWell(
                     onTap: _pickCountry,
@@ -104,10 +106,15 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       child: Row(
+                        textDirection: TextDirection.ltr,
                         children: [
                           Text(_flag, style: const TextStyle(fontSize: 18)),
                           const SizedBox(width: 4),
-                          Text(_code, style: AppText.bodyLg.copyWith(fontWeight: FontWeight.w600)),
+                          Text(
+                            _code,
+                            textDirection: TextDirection.ltr,
+                            style: AppText.bodyLg.copyWith(fontWeight: FontWeight.w600),
+                          ),
                           const SizedBox(width: 4),
                           Icon(Icons.expand_more_rounded, color: AppColors.ink3, size: 20),
                         ],
@@ -118,14 +125,15 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                   Expanded(
                     child: TextField(
                       controller: _phone,
+                      textDirection: TextDirection.ltr,
                       focusNode: _focus,
                       autofocus: false,
                       keyboardType: TextInputType.phone,
                       onChanged: (_) => setState(() {}),
                       style: AppText.bodyLg.copyWith(fontWeight: FontWeight.w500, letterSpacing: 0.3),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         filled: false,
-                        hintText: 'Phone number',
+                        hintText: tr('Phone number'),
                         border: InputBorder.none,
                         enabledBorder: InputBorder.none,
                         focusedBorder: InputBorder.none,
@@ -140,7 +148,7 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
               children: [
                 Icon(Icons.lock_outline_rounded, size: 16, color: AppColors.ink3),
                 const SizedBox(width: 6),
-                Expanded(child: Text('Dedicated IndooChat Business account · separate from personal IndooChat', style: AppText.labelXs)),
+                Expanded(child: Text(tr('Dedicated IndooChat Business account · separate from personal IndooChat'), style: AppText.labelXs)),
               ],
             ),
           ],

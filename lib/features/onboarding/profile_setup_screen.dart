@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -91,7 +92,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
           children: [
             for (final c in categories)
               ListTile(
-                title: Text(c, style: AppText.bodyMd),
+                title: Text(tr(c), style: AppText.bodyMd),
                 trailing: c == _category ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
                 onTap: () {
                   setState(() => _category = c);
@@ -114,12 +115,12 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: Text('Business Hours', style: AppText.titleLg),
+              child: Text(tr('Business Hours'), style: AppText.titleLg),
             ),
             for (final h in options)
               ListTile(
                 leading: const Icon(Icons.schedule_rounded),
-                title: Text(h, style: AppText.bodyMd),
+                title: Text(tr(h), style: AppText.bodyMd),
                 trailing: h == _hours ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
                 onTap: () {
                   setState(() => _hours = h);
@@ -142,7 +143,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
           children: [
             if (!widget.editMode)
               const Align(
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 child: StepPill(text: 'Step 2/2'),
               ),
             const SizedBox(height: 16),
@@ -163,8 +164,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                           ),
                           child: PhotoOrIcon(path: _logo, icon: Icons.storefront_rounded, size: 84, iconSize: 36),
                         ),
-                        Positioned(
-                          right: 0,
+                        PositionedDirectional(
+                          end: 0,
                           bottom: 0,
                           child: Container(
                             padding: const EdgeInsets.all(6),
@@ -179,7 +180,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    Text(_logo != null ? 'Change Logo' : 'Upload Business Logo', style: AppText.labelMd.copyWith(color: AppColors.primary)),
+                    Text(_logo != null ? tr('Change Logo') : tr('Upload Business Logo'), style: AppText.labelMd.copyWith(color: AppColors.primary)),
                   ],
                 ),
               ),
@@ -190,7 +191,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
               child: TextField(
                 controller: _name,
                 style: AppText.bodyLg,
-                decoration: const InputDecoration(hintText: 'Your business name'),
+                decoration: InputDecoration(hintText: tr('Your business name')),
               ),
             ),
             const SizedBox(height: 10),
@@ -204,20 +205,20 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 maxLines: 3,
                 minLines: 2,
                 style: AppText.bodyMd.copyWith(fontSize: 15),
-                decoration: const InputDecoration(hintText: 'What does your business sell?'),
+                decoration: InputDecoration(hintText: tr('What does your business sell?')),
               ),
             ),
             const SizedBox(height: 10),
             const FieldLabel('Business Hours'),
             Container(
-              padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
+              padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 6, 6),
               decoration: BoxDecoration(color: AppColors.input, borderRadius: BorderRadius.circular(14)),
               child: Row(
                 children: [
-                  Expanded(child: Text(_hours, style: AppText.bodyLg.copyWith(fontSize: 15))),
+                  Expanded(child: Text(tr(_hours), style: AppText.bodyLg.copyWith(fontSize: 15))),
                   TextButton(
                     onPressed: _editHours,
-                    child: Text('Edit', style: AppText.labelMd.copyWith(color: AppColors.primary)),
+                    child: Text(tr('Edit'), style: AppText.labelMd.copyWith(color: AppColors.primary)),
                   ),
                 ],
               ),
@@ -229,7 +230,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 controller: _address,
                 style: AppText.bodyLg.copyWith(fontSize: 15),
                 decoration: InputDecoration(
-                  hintText: 'Shop address',
+                  hintText: tr('Shop address'),
                   suffixIcon: Icon(Icons.location_on_rounded, color: AppColors.primary),
                 ),
               ),
@@ -264,7 +265,7 @@ class _SelectBox extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
         child: Row(
           children: [
-            Expanded(child: Text(text, style: AppText.bodyLg.copyWith(fontSize: 15))),
+            Expanded(child: Text(tr(text), style: AppText.bodyLg.copyWith(fontSize: 15))),
             Icon(icon, color: AppColors.ink3),
           ],
         ),

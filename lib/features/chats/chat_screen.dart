@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/accent_scope.dart';
 import '../../core/theme/app_colors.dart';
@@ -112,7 +113,7 @@ class _ChatViewState extends State<_ChatView> {
         final to = await pickForwardTarget(context, widget.conversationId);
         if (to == null || !mounted) return;
         await s.forwardMessage(m, to);
-        if (mounted) showToast(context, 'Forwarded to ${s.conversationById(to)?.customer.name ?? 'chat'}', icon: Icons.shortcut_rounded);
+        if (mounted) showToast(context, tr('Forwarded to {0}', [s.conversationById(to)?.customer.name ?? tr('chat')]), icon: Icons.shortcut_rounded);
       case MessageAction.translate:
         await showTranslationSheet(context, m);
       case MessageAction.star:
@@ -123,20 +124,20 @@ class _ChatViewState extends State<_ChatView> {
           context: context,
           builder: (ctx) => AlertDialog(
             backgroundColor: AppColors.surface,
-            title: const Text('Delete message?'),
+            title: Text(tr('Delete message?')),
             actionsOverflowDirection: VerticalDirection.down,
             actionsOverflowButtonSpacing: 4,
             actions: [
               if (m.fromMe)
                 TextButton(
                   onPressed: () => Navigator.pop(ctx, true),
-                  child: Text('Delete for everyone', style: TextStyle(color: AppColors.destructive)),
+                  child: Text(tr('Delete for everyone'), style: TextStyle(color: AppColors.destructive)),
                 ),
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: Text('Delete for me', style: TextStyle(color: AppColors.destructive)),
+                child: Text(tr('Delete for me'), style: TextStyle(color: AppColors.destructive)),
               ),
-              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+              TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancel'))),
             ],
           ),
         );
@@ -194,7 +195,7 @@ class _ChatViewState extends State<_ChatView> {
         initialChildSize: 0.6,
         builder: (_, sc) => Column(
           children: [
-            Text('Share Catalog Product', style: AppText.titleLg),
+            Text(tr('Share Catalog Product'), style: AppText.titleLg),
             const SizedBox(height: 8),
             Expanded(
               child: ListView(
@@ -204,7 +205,7 @@ class _ChatViewState extends State<_ChatView> {
                     ListTile(
                       leading: PhotoOrIcon(path: p.imagePath, icon: p.icon, bg: p.tint, size: 46, radius: 12),
                       title: Text(p.name, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
-                      subtitle: Text('${formatInr(p.price)} · ${p.inStock ? 'In Stock (${p.stock})' : 'Out of Stock'}', style: AppText.labelXs),
+                      subtitle: Text('${formatInr(p.price)} · ${p.inStock ? tr('In Stock ({0})', [p.stock]) : tr('Out of Stock')}', style: AppText.labelXs),
                       trailing: Icon(Icons.send_rounded, color: AccentScope.of(ctx).primary),
                       onTap: () {
                         Navigator.pop(ctx);
@@ -271,7 +272,7 @@ class _ChatViewState extends State<_ChatView> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                child: Text(title, style: AppText.titleLg),
+                child: Text(tr(title), style: AppText.titleLg),
               ),
               Flexible(child: ListView(shrinkWrap: true, children: items(ctx))),
             ],
@@ -293,10 +294,10 @@ class _ChatViewState extends State<_ChatView> {
             child: Icon(Icons.folder_open_rounded, color: AccentScope.of(ctx).primary),
           ),
           title: Text(
-            'Browse files on this phone',
+            tr('Browse files on this phone'),
             style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600, color: AccentScope.of(ctx).primary),
           ),
-          subtitle: Text('PDF, Word, Excel, images…', style: AppText.labelXs),
+          subtitle: Text(tr('PDF, Word, Excel, images…'), style: AppText.labelXs),
           onTap: () async {
             Navigator.pop(ctx);
             final f = await FilePicker.pickFile();
@@ -334,7 +335,7 @@ class _ChatViewState extends State<_ChatView> {
           ),
         ListTile(
           leading: Icon(Icons.settings_rounded, color: AppColors.ink3),
-          title: Text('Manage quick replies', style: AppText.labelMd.copyWith(color: AccentScope.of(ctx).primary)),
+          title: Text(tr('Manage quick replies'), style: AppText.labelMd.copyWith(color: AccentScope.of(ctx).primary)),
           onTap: () {
             Navigator.pop(ctx);
             openPage(context, const QuickRepliesScreen());
@@ -369,13 +370,13 @@ class _ChatViewState extends State<_ChatView> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Create Poll', style: AppText.titleLg),
+                Text(tr('Create Poll'), style: AppText.titleLg),
                 const SizedBox(height: 12),
                 const FieldLabel('Question'),
                 ScrollSafeField(
                   child: TextField(
                     controller: q,
-                    decoration: const InputDecoration(hintText: 'Ask your customers something'),
+                    decoration: InputDecoration(hintText: tr('Ask your customers something')),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -386,7 +387,7 @@ class _ChatViewState extends State<_ChatView> {
                     child: ScrollSafeField(
                       child: TextField(
                         controller: opts[i],
-                        decoration: InputDecoration(hintText: 'Option ${i + 1}'),
+                        decoration: InputDecoration(hintText: tr('Option {0}', [i + 1])),
                       ),
                     ),
                   ),
@@ -394,7 +395,7 @@ class _ChatViewState extends State<_ChatView> {
                   TextButton.icon(
                     onPressed: () => setSheet(() => opts.add(TextEditingController())),
                     icon: const Icon(Icons.add_rounded),
-                    label: const Text('Add option'),
+                    label: Text(tr('Add option')),
                   ),
                 const SizedBox(height: 8),
                 PrimaryButton(label: 'Send Poll', icon: Icons.send_rounded, onPressed: () => Navigator.pop(ctx, true)),
@@ -421,7 +422,7 @@ class _ChatViewState extends State<_ChatView> {
         if (s.upcomingEvents.isEmpty)
           Padding(
             padding: const EdgeInsets.all(20),
-            child: Text('No events yet', style: AppText.sub),
+            child: Text(tr('No events yet'), style: AppText.sub),
           ),
         for (final e in s.upcomingEvents)
           ListTile(
@@ -452,7 +453,7 @@ class _ChatViewState extends State<_ChatView> {
           children: [
             ListTile(
               leading: const Icon(Icons.storefront_outlined),
-              title: const Text('View Catalog'),
+              title: Text(tr('View Catalog')),
               onTap: () {
                 Navigator.pop(ctx);
                 openPage(context, CatalogScreen(sendToConversationId: c.id));
@@ -460,7 +461,7 @@ class _ChatViewState extends State<_ChatView> {
             ),
             ListTile(
               leading: const Icon(Icons.translate_rounded),
-              title: const Text('Chat Translation Language'),
+              title: Text(tr('Chat Translation Language')),
               onTap: () {
                 Navigator.pop(ctx);
                 showTargetLanguagePicker(context, c.id);
@@ -468,7 +469,7 @@ class _ChatViewState extends State<_ChatView> {
             ),
             ListTile(
               leading: const Icon(Icons.bolt_rounded),
-              title: const Text('Manage Quick Replies'),
+              title: Text(tr('Manage Quick Replies')),
               onTap: () {
                 Navigator.pop(ctx);
                 openPage(context, const QuickRepliesScreen());
@@ -476,7 +477,7 @@ class _ChatViewState extends State<_ChatView> {
             ),
             ListTile(
               leading: Icon(c.pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined),
-              title: Text(c.pinned ? 'Unpin Chat' : 'Pin Chat'),
+              title: Text(c.pinned ? tr('Unpin Chat') : tr('Pin Chat')),
               onTap: () {
                 Navigator.pop(ctx);
                 context.read<AppState>().toggle(() => c.pinned = !c.pinned);
@@ -484,8 +485,8 @@ class _ChatViewState extends State<_ChatView> {
             ),
             ListTile(
               leading: const Icon(Icons.wallpaper_rounded),
-              title: const Text('Chat theme'),
-              subtitle: Text('Theme, wallpaper, bubble style', style: AppText.labelXs),
+              title: Text(tr('Chat theme')),
+              subtitle: Text(tr('Theme, wallpaper, bubble style'), style: AppText.labelXs),
               onTap: () {
                 Navigator.pop(ctx);
                 openPage(context, ChatsSettingsScreen(conversationId: c.id, chatName: c.customer.name));
@@ -501,7 +502,7 @@ class _ChatViewState extends State<_ChatView> {
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
     final c = s.conversationById(widget.conversationId);
-    if (c == null) return const Scaffold(body: Center(child: Text('Chat not found')));
+    if (c == null) return Scaffold(body: Center(child: Text(tr('Chat not found'))));
     final msgs = s.messages[c.id] ?? const <Message>[];
     if (msgs.length != _lastCount) {
       _lastCount = msgs.length;
@@ -516,11 +517,11 @@ class _ChatViewState extends State<_ChatView> {
       appBar: _ChatAppBar(
         conversation: c,
         subtitle: c.isGroup
-            ? '${c.memberCount} members'
+            ? tr('{0} members', [c.memberCount])
             : _typing
             ? 'typing…'
             : isTranslated
-            ? 'online · ${c.customer.language} ↔ $target'
+            ? tr('online · {0} ↔ {1}', [c.customer.language, target])
             : 'online',
         onCall: () => openFullScreen(context, ActiveCallScreen(conversationId: c.id)),
         onMore: () => _moreMenu(c),
@@ -544,7 +545,7 @@ class _ChatViewState extends State<_ChatView> {
                           reverse: true,
                           shrinkWrap: true,
                           controller: _scroll,
-                          padding: EdgeInsets.fromLTRB(12 + MediaQuery.paddingOf(context).left, 14, 12 + MediaQuery.paddingOf(context).right, 14),
+                          padding: EdgeInsetsDirectional.fromSTEB(12 + MediaQuery.paddingOf(context).left, 14, 12 + MediaQuery.paddingOf(context).right, 14),
                           itemCount: msgs.length + (_typing ? 1 : 0),
                           // A new message moves every other one down a place: keep each row with its own message.
                           findChildIndexCallback: (key) {
@@ -634,7 +635,7 @@ class _ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                       style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700),
                     ),
                     Text(
-                      subtitle,
+                      tr(subtitle),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppText.labelXs.copyWith(color: AppColors.onlineText, fontSize: 12, fontWeight: FontWeight.w600),
@@ -689,14 +690,14 @@ class _TextBubble extends StatelessWidget {
             onTap: canTranslate && translation == null ? onTranslate : null,
             child: Container(
               constraints: BoxConstraints(maxWidth: math.min((MediaQuery.sizeOf(context).width - MediaQuery.paddingOf(context).horizontal) * 0.78, 520)),
-              padding: const EdgeInsets.fromLTRB(14, 10, 12, 8),
+              padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 12, 8),
               decoration: BoxDecoration(
                 color: mine ? Appearance.instance.bubbleFor(message.conversationId) : AppColors.bubbleIn,
-                borderRadius: BorderRadius.only(
-                  topLeft: const Radius.circular(18),
-                  topRight: const Radius.circular(18),
-                  bottomLeft: Radius.circular(mine ? 18 : 6),
-                  bottomRight: Radius.circular(mine ? 6 : 18),
+                borderRadius: BorderRadiusDirectional.only(
+                  topStart: const Radius.circular(18),
+                  topEnd: const Radius.circular(18),
+                  bottomStart: Radius.circular(mine ? 18 : 6),
+                  bottomEnd: Radius.circular(mine ? 6 : 18),
                 ),
                 border: mine ? null : Border.all(color: AppColors.bubbleBorder),
               ),
@@ -705,7 +706,7 @@ class _TextBubble extends StatelessWidget {
                 children: [
                   if (message.forwarded)
                     Align(
-                      alignment: Alignment.centerLeft,
+                      alignment: AlignmentDirectional.centerStart,
                       child: Padding(
                         padding: const EdgeInsets.only(bottom: 4),
                         child: Row(
@@ -714,7 +715,7 @@ class _TextBubble extends StatelessWidget {
                             Icon(Icons.shortcut_rounded, size: 14, color: mine ? Colors.white70 : AppColors.ink3),
                             const SizedBox(width: 4),
                             Text(
-                              'Forwarded',
+                              tr('Forwarded'),
                               style: AppText.labelXs.copyWith(color: mine ? Colors.white70 : AppColors.ink3, fontStyle: FontStyle.italic),
                             ),
                           ],
@@ -723,7 +724,7 @@ class _TextBubble extends StatelessWidget {
                     ),
                   if (message.replyToText != null) ReplyQuote(name: message.replyToName ?? '', text: message.replyToText!, mine: mine),
                   Align(
-                    alignment: Alignment.centerLeft,
+                    alignment: AlignmentDirectional.centerStart,
                     child: message.deleted
                         ? Row(
                             mainAxisSize: MainAxisSize.min,
@@ -736,14 +737,18 @@ class _TextBubble extends StatelessWidget {
                               ),
                             ],
                           )
-                        : Text(text, style: AppText.bodyLg.copyWith(color: mine ? Colors.white : AppColors.ink, fontSize: 15.5, height: 1.35)),
+                        : Text(
+                            text,
+                            textDirection: directionOf(text),
+                            style: AppText.bodyLg.copyWith(color: mine ? Colors.white : AppColors.ink, fontSize: 15.5, height: 1.35),
+                          ),
                   ),
                   const SizedBox(height: 4),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (message.starred) ...[Icon(Icons.star_rounded, size: 13, color: mine ? Colors.white70 : AppColors.ink3), const SizedBox(width: 4)],
-                      Text(message.time, style: AppText.labelXs.copyWith(color: mine ? Colors.white70 : AppColors.ink3)),
+                      Text(leftToRight(tr(message.time)), style: AppText.labelXs.copyWith(color: mine ? Colors.white70 : AppColors.ink3)),
                       if (mine) ...[const SizedBox(width: 4), _Ticks(status: message.status, light: true)],
                     ],
                   ),
@@ -786,7 +791,11 @@ class _TranslationPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = AppColors.translationText;
     final (icon, text, action) = switch (status) {
-      _ when translation != null => (Icons.g_translate_rounded, 'Translated from ${translation!.from}', showOriginal ? 'Show translation' : 'Show original'),
+      _ when translation != null => (
+        Icons.g_translate_rounded,
+        tr('Translated from {0}', [tr(translation!.from)]),
+        showOriginal ? 'Show translation' : 'Show original',
+      ),
       TranslationStatus.working => (Icons.g_translate_rounded, 'Translating…', null),
       TranslationStatus.failed => (Icons.error_outline_rounded, "Couldn't translate this message", 'Try again'),
       TranslationStatus.unsupported => (Icons.g_translate_rounded, "This language can't be translated yet", null),
@@ -812,12 +821,12 @@ class _TranslationPill extends StatelessWidget {
             children: [
               Icon(icon, size: 14, color: color),
               Text(
-                text,
+                tr(text),
                 style: AppText.labelMd.copyWith(color: color, fontWeight: FontWeight.w500, fontSize: 12.5),
               ),
               if (action != null)
                 Text(
-                  '· $action',
+                  '· ${tr(action)}',
                   style: AppText.labelMd.copyWith(color: color, fontWeight: FontWeight.w700, fontSize: 12.5),
                 ),
             ],
@@ -879,14 +888,14 @@ class _ProductBubble extends StatelessWidget {
                       Positioned.fill(
                         child: PhotoOrIcon(path: p.imagePath, icon: p.icon, bg: Colors.transparent, size: 260, radius: 0, iconSize: 64),
                       ),
-                      Positioned(
-                        left: 10,
+                      PositionedDirectional(
+                        start: 10,
                         top: 10,
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(color: const Color(0xD90E161A), borderRadius: BorderRadius.circular(8)),
                           child: Text(
-                            p.inStock ? 'In Stock · ${p.stock} left' : 'Out of Stock',
+                            p.inStock ? tr('In Stock · {0} left', [p.stock]) : tr('Out of Stock'),
                             style: AppText.labelSm.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
                           ),
                         ),
@@ -917,7 +926,7 @@ class _ProductBubble extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 2),
-                      Text('SKU: ${p.sku}${p.sizes.isNotEmpty ? ' · ${p.sizes.join(', ')}' : ''}', style: AppText.labelXs.copyWith(fontSize: 12)),
+                      Text(tr('SKU: {0}{1}', [p.sku, p.sizes.isNotEmpty ? ' · ${p.sizes.join(', ')}' : '']), style: AppText.labelXs.copyWith(fontSize: 12)),
                     ],
                   ),
                 ),
@@ -929,7 +938,7 @@ class _ProductBubble extends StatelessWidget {
                         child: TextButton(
                           onPressed: () => openPage(context, CatalogScreen(sendToConversationId: conversationId)),
                           child: Text(
-                            'View Catalog',
+                            tr('View Catalog'),
                             style: AppText.labelMd.copyWith(color: AccentScope.of(context).primary, fontWeight: FontWeight.w700),
                           ),
                         ),
@@ -939,7 +948,7 @@ class _ProductBubble extends StatelessWidget {
                         child: TextButton(
                           onPressed: () => _createOrder(context, p),
                           child: Text(
-                            'Create Order',
+                            tr('Create Order'),
                             style: AppText.labelMd.copyWith(color: AccentScope.of(context).primary, fontWeight: FontWeight.w700),
                           ),
                         ),
@@ -954,7 +963,7 @@ class _ProductBubble extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(message.time, style: AppText.labelXs),
+              Text(leftToRight(tr(message.time)), style: AppText.labelXs),
               const SizedBox(width: 4),
               _Ticks(status: message.status),
             ],
@@ -971,7 +980,7 @@ class _ProductBubble extends StatelessWidget {
     s.sendText(conversationId, 'Order $order noted: ${p.name} · ${formatInr(p.price)}. We will confirm delivery details shortly.');
     c.orderRef = order;
     c.orderProductId = p.id;
-    showToast(context, 'Order $order created & sent');
+    showToast(context, tr('Order {0} created & sent', [order]));
   }
 }
 
@@ -992,7 +1001,7 @@ class _SystemBubble extends StatelessWidget {
             const SizedBox(width: 6),
             Flexible(
               child: Text(
-                text,
+                tr(text),
                 textAlign: TextAlign.center,
                 style: AppText.labelXs.copyWith(color: AppColors.vivid(const Color(0xFF6B5500)), fontSize: 12),
               ),
@@ -1008,7 +1017,7 @@ class _TypingBubble extends StatelessWidget {
   const _TypingBubble({super.key});
   @override
   Widget build(BuildContext context) => Align(
-    alignment: Alignment.centerLeft,
+    alignment: AlignmentDirectional.centerStart,
     child: Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -1017,7 +1026,7 @@ class _TypingBubble extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.bubbleBorder),
       ),
-      child: Text('typing…', style: AppText.labelMd.copyWith(color: AppColors.ink3)),
+      child: Text(tr('typing…'), style: AppText.labelMd.copyWith(color: AppColors.ink3)),
     ),
   );
 }
@@ -1044,16 +1053,16 @@ class _QuickReplyPanel extends StatelessWidget {
         children: [
           Container(
             color: AppColors.soft(const Color(0xFFF3F6F7)),
-            padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 4, 6),
             child: Row(
               children: [
                 Icon(Icons.bolt_rounded, size: 17, color: AccentScope.of(context).primary),
                 const SizedBox(width: 6),
-                Expanded(child: SmallCaps('Quick replies matching ${query.toUpperCase()}', color: AppColors.ink2)),
+                Expanded(child: SmallCaps(tr('Quick replies matching {0}', [query.toUpperCase()]), color: AppColors.ink2)),
                 TextButton(
                   onPressed: () => openPage(context, const QuickRepliesScreen()),
                   child: Text(
-                    'Manage',
+                    tr('Manage'),
                     style: AppText.labelMd.copyWith(color: AccentScope.of(context).primary, fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -1064,7 +1073,7 @@ class _QuickReplyPanel extends StatelessWidget {
           if (matches.isEmpty)
             Padding(
               padding: const EdgeInsets.all(14),
-              child: Text('No shortcut matches', style: AppText.sub),
+              child: Text(tr('No shortcut matches'), style: AppText.sub),
             )
           else
             Flexible(
@@ -1195,7 +1204,7 @@ class _ComposerState extends State<_Composer> {
                       Text(formatDuration(_secs), style: AppText.labelLg.copyWith(color: AppColors.destructive)),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: Text('Release to send', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: AppText.labelXs),
+                        child: Text(tr('Release to send'), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: AppText.labelXs),
                       ),
                     ],
                   ),
@@ -1211,10 +1220,10 @@ class _ComposerState extends State<_Composer> {
                   onSubmitted: (_) => onSend(),
                   style: AppText.bodyMd.copyWith(fontSize: 15),
                   decoration: InputDecoration(
-                    hintText: 'Message or type / ...',
+                    hintText: tr('Message or type / ...'),
                     prefixIcon: controller.text.isEmpty
                         ? Padding(
-                            padding: const EdgeInsets.only(left: 14, right: 6),
+                            padding: const EdgeInsetsDirectional.only(start: 14, end: 6),
                             child: Text(
                               '/',
                               style: AppText.titleLg.copyWith(color: AccentScope.of(context).primary, fontStyle: FontStyle.italic),
@@ -1245,7 +1254,7 @@ class _ComposerState extends State<_Composer> {
               // No tooltip here: a Tooltip would swallow the long-press.
               Semantics(
                 button: true,
-                label: 'Hold to record voice note',
+                label: tr('Hold to record voice note'),
                 child: GestureDetector(
                   onLongPressStart: (_) => _startRecording(),
                   onLongPressEnd: (_) => _stopRecording(),
@@ -1286,7 +1295,7 @@ class _AttachOption extends StatelessWidget {
             child: Icon(icon, color: color, size: 26),
           ),
           const SizedBox(height: 6),
-          Text(label, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMd.copyWith(fontSize: 12.5)),
+          Text(tr(label), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMd.copyWith(fontSize: 12.5)),
         ],
       ),
     ),

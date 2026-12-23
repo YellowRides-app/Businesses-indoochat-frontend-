@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/media/media.dart';
 import '../../core/theme/app_colors.dart';
@@ -58,11 +59,11 @@ class _CameraScreenState extends State<CameraScreen> {
                           Icon(_video ? Icons.videocam_rounded : Icons.photo_camera_rounded, size: 96, color: const Color(0xFFF4A62A)),
                           const SizedBox(height: 14),
                           Text(
-                            _video ? 'Tap the red button to record a video' : 'Tap the shutter to take a photo',
+                            _video ? tr('Tap the red button to record a video') : tr('Tap the shutter to take a photo'),
                             style: AppText.bodyMd.copyWith(color: Colors.white70),
                           ),
                           const SizedBox(height: 4),
-                          Text('${_front ? 'Front' : 'Back'} camera', style: AppText.labelXs.copyWith(color: Colors.white54)),
+                          Text(tr('{0} camera', [_front ? tr('Front') : tr('Back')]), style: AppText.labelXs.copyWith(color: Colors.white54)),
                         ],
                       ),
               ),
@@ -99,7 +100,7 @@ class _CameraScreenState extends State<CameraScreen> {
                   if (products.isNotEmpty)
                     Container(
                       margin: const EdgeInsets.symmetric(horizontal: 20),
-                      padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
+                      padding: const EdgeInsetsDirectional.fromSTEB(14, 4, 4, 4),
                       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24)),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -113,14 +114,14 @@ class _CameraScreenState extends State<CameraScreen> {
                                 _tag = true;
                               }),
                               child: Text(
-                                p == null ? 'Tag a catalog product' : 'Tag: ${p.name} (${formatInr(p.price)})',
+                                p == null ? tr('Tag a catalog product') : tr('Tag: {0} ({1})', [p.name, formatInr(p.price)]),
                                 overflow: TextOverflow.ellipsis,
                                 style: AppText.labelMd.copyWith(color: AppColors.ink),
                               ),
                             ),
                           ),
                           IconButton(
-                            tooltip: p == null ? 'Tag a product' : 'Remove tag',
+                            tooltip: p == null ? tr('Tag a product') : tr('Remove tag'),
                             visualDensity: VisualDensity.compact,
                             onPressed: () => setState(() => _tag = !_tag),
                             icon: Icon(p == null ? Icons.add_rounded : Icons.close_rounded, color: AppColors.ink3, size: 18),
@@ -131,7 +132,7 @@ class _CameraScreenState extends State<CameraScreen> {
                   if (p != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
-                      child: Text('Tap the tag to switch product', style: AppText.labelXs.copyWith(color: Colors.white54)),
+                      child: Text(tr('Tap the tag to switch product'), style: AppText.labelXs.copyWith(color: Colors.white54)),
                     ),
                   const SizedBox(height: 22),
                   ConstrainedBox(
@@ -140,7 +141,7 @@ class _CameraScreenState extends State<CameraScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         Tooltip(
-                          message: 'Open gallery',
+                          message: tr('Open gallery'),
                           child: GestureDetector(
                             onTap: () => _capture(ImageSource.gallery),
                             child: Container(
@@ -157,7 +158,7 @@ class _CameraScreenState extends State<CameraScreen> {
                         ),
                         Semantics(
                           button: true,
-                          label: _video ? 'Record video' : 'Take photo',
+                          label: _video ? tr('Record video') : tr('Take photo'),
                           child: GestureDetector(
                             onTap: () => _capture(ImageSource.camera),
                             child: Container(
@@ -184,12 +185,12 @@ class _CameraScreenState extends State<CameraScreen> {
                     children: [
                       TextButton(
                         onPressed: () => setState(() => _video = false),
-                        child: Text('Photo', style: AppText.labelLg.copyWith(color: _video ? Colors.white54 : Colors.white)),
+                        child: Text(tr('Photo'), style: AppText.labelLg.copyWith(color: _video ? Colors.white54 : Colors.white)),
                       ),
                       const Text('|', style: TextStyle(color: Colors.white38)),
                       TextButton(
                         onPressed: () => setState(() => _video = true),
-                        child: Text('Video', style: AppText.labelLg.copyWith(color: _video ? Colors.white : Colors.white54)),
+                        child: Text(tr('Video'), style: AppText.labelLg.copyWith(color: _video ? Colors.white : Colors.white54)),
                       ),
                     ],
                   ),
@@ -246,7 +247,7 @@ class _CapturedScreenState extends State<CapturedScreen> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
-                child: Text('Send to', style: AppText.titleLg),
+                child: Text(tr('Send to'), style: AppText.titleLg),
               ),
               Flexible(
                 child: ListView(
@@ -271,7 +272,7 @@ class _CapturedScreenState extends State<CapturedScreen> {
     );
     if (convId == null || !mounted) return;
     s.sendMedia(convId, widget.isVideo ? MessageKind.video : MessageKind.image, widget.path, caption: _caption.text.trim());
-    _done('Sent to ${s.conversationById(convId)?.customer.name}', Icons.send_rounded);
+    _done(tr('Sent to {0}', [s.conversationById(convId)?.customer.name]), Icons.send_rounded);
   }
 
   void _postStatus() {
@@ -289,7 +290,7 @@ class _CapturedScreenState extends State<CapturedScreen> {
     p.photos.add(widget.path);
     await s.saveProduct(p);
     if (!mounted) return;
-    _done('Photo added to ${p.name}', Icons.add_photo_alternate_rounded);
+    _done(tr('Photo added to {0}', [p.name]), Icons.add_photo_alternate_rounded);
   }
 
   @override
@@ -302,7 +303,7 @@ class _CapturedScreenState extends State<CapturedScreen> {
           backgroundColor: Colors.black,
           foregroundColor: Colors.white,
           titleTextStyle: AppText.titleLg.copyWith(color: Colors.white),
-          title: Text(widget.isVideo ? 'Video' : 'Photo'),
+          title: Text(widget.isVideo ? tr('Video') : tr('Photo')),
         ),
         body: Column(
           children: [
@@ -311,12 +312,12 @@ class _CapturedScreenState extends State<CapturedScreen> {
                 child: widget.isVideo
                     ? GestureDetector(
                         onTap: () => openFullScreen(context, VideoPlayerScreen(path: widget.path)),
-                        child: const Column(
+                        child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: 84),
                             SizedBox(height: 8),
-                            Text('Tap to preview video', style: TextStyle(color: Colors.white70)),
+                            Text(tr('Tap to preview video'), style: TextStyle(color: Colors.white70)),
                           ],
                         ),
                       )
@@ -340,7 +341,7 @@ class _CapturedScreenState extends State<CapturedScreen> {
                             controller: _caption,
                             style: const TextStyle(color: Colors.white),
                             decoration: InputDecoration(
-                              hintText: 'Add a caption…',
+                              hintText: tr('Add a caption…'),
                               hintStyle: const TextStyle(color: Colors.white54),
                               filled: true,
                               fillColor: Colors.white12,
@@ -400,7 +401,7 @@ class _Action extends StatelessWidget {
             Icon(icon, color: Colors.white),
             const SizedBox(height: 4),
             Text(
-              label,
+              tr(label),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppText.labelSm.copyWith(color: Colors.white),

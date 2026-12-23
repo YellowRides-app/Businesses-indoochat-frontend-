@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_language.dart';
 import '../layout/adaptive.dart';
 import '../theme/accent_scope.dart';
 import '../theme/app_colors.dart';
@@ -44,10 +45,10 @@ class CircleIconBtn extends StatelessWidget {
             clipBehavior: Clip.none,
             children: [
               btn,
-              Positioned(right: -2, top: -2, child: badge!),
+              PositionedDirectional(end: -2, top: -2, child: badge!),
             ],
           );
-    return tooltip == null ? w : Tooltip(message: tooltip!, child: w);
+    return tooltip == null ? w : Tooltip(message: tr(tooltip!), child: w);
   }
 }
 
@@ -112,12 +113,12 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        title,
+                        tr(title),
                         style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      if (subtitle != null) Text(subtitle!, style: AppText.labelXs),
+                      if (subtitle != null) Text(tr(subtitle!), style: AppText.labelXs),
                     ],
                   ),
                 ),
@@ -145,7 +146,7 @@ class TabHeader extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(title, style: AppText.titleXl.copyWith(fontSize: 26, fontWeight: FontWeight.w800)),
+            child: Text(tr(title), style: AppText.titleXl.copyWith(fontSize: 26, fontWeight: FontWeight.w800)),
           ),
           ...actions.expand((a) => [const SizedBox(width: 10), a]),
         ],
@@ -191,7 +192,7 @@ class PrimaryButton extends StatelessWidget {
                         if (icon != null) ...[Icon(icon, color: Colors.white, size: 20), const SizedBox(width: 8)],
                         Flexible(
                           child: Text(
-                            label,
+                            tr(label),
                             overflow: TextOverflow.ellipsis,
                             style: AppText.labelLg.copyWith(color: Colors.white),
                           ),
@@ -259,7 +260,7 @@ class OutlineBtn extends StatelessWidget {
               if (icon != null) ...[Icon(icon, color: color, size: 20), const SizedBox(width: 8)],
               Flexible(
                 child: Text(
-                  label,
+                  tr(label),
                   overflow: TextOverflow.ellipsis,
                   style: AppText.labelLg.copyWith(color: color, fontSize: 14),
                 ),
@@ -304,8 +305,8 @@ class Avatar extends StatelessWidget {
             ),
           ),
           if (online)
-            Positioned(
-              right: size * 0.02,
+            PositionedDirectional(
+              end: size * 0.02,
               bottom: size * 0.04,
               child: Container(
                 width: size * 0.24,
@@ -352,7 +353,7 @@ class LabelChip extends StatelessWidget {
               const SizedBox(width: 6),
             ],
             Text(
-              text,
+              tr(text),
               style: AppText.labelMd.copyWith(color: fg, fontSize: dot ? 13 : 12, fontWeight: FontWeight.w600),
             ),
           ],
@@ -393,7 +394,7 @@ class FilterPill extends StatelessWidget {
                 const SizedBox(width: 6),
               ],
               Text(
-                label,
+                tr(label),
                 style: AppText.labelMd.copyWith(
                   color: selected ? AccentScope.of(context).deep : AppColors.ink2,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
@@ -421,7 +422,7 @@ class SearchField extends StatelessWidget {
       autofocus: autofocus,
       style: AppText.bodyMd.copyWith(fontSize: 15),
       decoration: InputDecoration(
-        hintText: hint,
+        hintText: tr(hint),
         prefixIcon: Icon(Icons.search_rounded, color: AppColors.ink3),
         contentPadding: const EdgeInsets.symmetric(vertical: 12),
         border: OutlineInputBorder(
@@ -463,7 +464,7 @@ class Toggle extends StatelessWidget {
           child: AnimatedAlign(
             duration: const Duration(milliseconds: 160),
             curve: Curves.easeOut,
-            alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+            alignment: value ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
             child: Container(
               width: 24,
               height: 24,
@@ -547,8 +548,8 @@ class NavRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: AppText.bodyLg.copyWith(fontWeight: FontWeight.w600, fontSize: 15.5)),
-                  if (subtitle != null) ...[const SizedBox(height: 2), Text(subtitle!, style: AppText.sub)],
+                  Text(tr(title), style: AppText.bodyLg.copyWith(fontWeight: FontWeight.w600, fontSize: 15.5)),
+                  if (subtitle != null) ...[const SizedBox(height: 2), Text(tr(subtitle!), style: AppText.sub)],
                 ],
               ),
             ),
@@ -566,9 +567,9 @@ class FieldLabel extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(left: 4, bottom: 6, top: 4),
+    padding: const EdgeInsetsDirectional.only(start: 4, bottom: 6, top: 4),
     child: Text(
-      text,
+      tr(text),
       style: AppText.labelXs.copyWith(fontWeight: FontWeight.w700, color: AppColors.ink2),
     ),
   );
@@ -581,7 +582,10 @@ class SmallCaps extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = this.color ?? AppColors.ink3;
-    return Text(text.toUpperCase(), style: AppText.labelSm.copyWith(color: color, letterSpacing: 0.8, fontSize: 11.5));
+    return Text(
+      tr(text).toUpperCase(),
+      style: AppText.labelSm.copyWith(color: color, letterSpacing: capsSpacing(tr(text), 0.8), fontSize: 11.5),
+    );
   }
 }
 
@@ -679,7 +683,7 @@ class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
                         Icon(widget.icon, color: AppColors.saffronGold, size: 20),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text(widget.message, style: AppText.labelMd.copyWith(color: Colors.white)),
+                          child: Text(tr(widget.message), style: AppText.labelMd.copyWith(color: Colors.white)),
                         ),
                       ],
                     ),

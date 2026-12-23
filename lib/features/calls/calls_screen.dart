@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -52,7 +53,7 @@ class CallsScreen extends StatelessWidget {
                 title: 'Schedule Customer Call',
                 subtitle: s.upcomingCalls.isEmpty
                     ? 'Pick a customer and a time · they get it in chat'
-                    : 'Next: ${s.upcomingCalls.first.customer.name} · ${s.upcomingCalls.first.countdown}',
+                    : tr('Next: {0} · {1}', [s.upcomingCalls.first.customer.name, s.upcomingCalls.first.countdown]),
                 showDivider: false,
                 onTap: () => openPage(context, const ScheduleCallScreen()),
               ),
@@ -60,12 +61,12 @@ class CallsScreen extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 22, 16, 6),
-            child: Text('Recent', style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700)),
+            child: Text(tr('Recent'), style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700)),
           ),
           if (s.calls.isEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
-              child: Center(child: Text('No calls yet', style: AppText.sub)),
+              child: Center(child: Text(tr('No calls yet'), style: AppText.sub)),
             ),
           for (final call in s.calls)
             InkWell(
@@ -107,7 +108,7 @@ class CallsScreen extends StatelessWidget {
                               const SizedBox(width: 4),
                               Expanded(
                                 child: Text(
-                                  '${_dirLabel(call)} · ${call.duration != null ? '${call.duration} · ' : ''}${call.when}',
+                                  '${_dirLabel(call)} · ${call.duration != null ? '${call.duration} · ' : ''}${tr(call.when)}',
                                   style: AppText.sub,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -120,7 +121,7 @@ class CallsScreen extends StatelessWidget {
                     CircleIconBtn(
                       icon: call.video ? Icons.videocam_outlined : Icons.call_outlined,
                       fg: AppColors.primary,
-                      tooltip: 'Call ${call.customer.name}',
+                      tooltip: tr('Call {0}', [call.customer.name]),
                       onTap: () {
                         final id = convFor(call.customer);
                         if (id != null) {
@@ -138,9 +139,9 @@ class CallsScreen extends StatelessWidget {
   }
 
   String _dirLabel(CallLog c) => switch (c.direction) {
-    CallDirection.incoming => 'Incoming ${c.video ? 'Video' : 'Voice'}',
-    CallDirection.outgoing => 'Outgoing ${c.video ? 'Video' : 'Voice'}',
-    CallDirection.missed => 'Missed ${c.video ? 'Video Call' : 'Voice Call'}',
+    CallDirection.incoming => tr(c.video ? 'Incoming Video' : 'Incoming Voice'),
+    CallDirection.outgoing => tr(c.video ? 'Outgoing Video' : 'Outgoing Voice'),
+    CallDirection.missed => tr(c.video ? 'Missed Video Call' : 'Missed Voice Call'),
   };
 }
 

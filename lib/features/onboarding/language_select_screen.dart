@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -37,11 +38,11 @@ class _LanguageSelectScreenState extends State<LanguageSelectScreen> {
                   const _StepPill(text: 'Step 1/2'),
                   const SizedBox(height: 12),
                   Text(
-                    'Customer messages in other languages can be translated to the language you choose.',
+                    tr('Customer messages in other languages can be translated to the language you choose.'),
                     style: AppText.bodyMd.copyWith(color: AppColors.ink2),
                   ),
                   const SizedBox(height: 14),
-                  SearchField(hint: 'Search ${languages.length} languages...', onChanged: (v) => setState(() => _query = v)),
+                  SearchField(hint: tr('Search {0} languages...', [languages.length]), onChanged: (v) => setState(() => _query = v)),
                   const SizedBox(height: 8),
                 ],
               ),
@@ -103,7 +104,7 @@ class _StepPill extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
     decoration: BoxDecoration(color: AppColors.primaryTint, borderRadius: BorderRadius.circular(20)),
-    child: Text(text, style: AppText.labelSm.copyWith(color: AppColors.primaryDeep)),
+    child: Text(tr(text), style: AppText.labelSm.copyWith(color: AppColors.primaryDeep)),
   );
 }
 

@@ -7,11 +7,13 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart' show IconData, Icons;
 import 'package:path_provider/path_provider.dart';
 
+import '../core/l10n/app_language.dart';
 import '../data/backend_trace.dart';
 import '../data/models/languages.dart';
 import '../data/models/models.dart';
 import '../data/repositories/repositories.dart';
 import '../data/translation_plan.dart';
+import '../data/translation_subscription.dart';
 
 /// Single app-wide state holder. Screens read from it via
 /// `context.watch<AppState>()` and call its methods; it talks only to the
@@ -98,6 +100,7 @@ class AppState extends ChangeNotifier {
     _hiddenMessages.clear();
     _translations.clear();
     _translationStatus.clear();
+    subscription = null;
     chatTargetLanguage.clear();
     notifyListeners();
   }
@@ -744,6 +747,20 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// The plan for online translation; null until it is first loaded.
+  TranslationSubscription? subscription;
+
+  /// False when it could not be loaded.
+  Future<bool> refreshSubscription() async {
+    try {
+      subscription = await translator.subscription();
+    } catch (_) {
+      return subscription != null;
+    }
+    notifyListeners();
+    return true;
+  }
+
   void setWifiOnlyDownloads(bool on) {
     wifiOnlyDownloads = on;
     notifyListeners();
@@ -832,7 +849,7 @@ class AppState extends ChangeNotifier {
 
   String eventInviteText(BusinessEvent e) => [
     '📅 You are invited: ${e.title}',
-    '🕒 ${e.when}',
+    '🕒 ${forCustomer(() => e.when)}',
     if (e.place != null && e.place!.isNotEmpty) '${e.online ? '💻' : '📍'} ${e.place}',
     if (e.description.isNotEmpty) e.description,
   ].join('\n');
@@ -904,7 +921,7 @@ class AppState extends ChangeNotifier {
         convId,
         [
           rescheduled ? '📞 Call rescheduled' : '📞 ${call.video ? 'Video' : 'Voice'} call scheduled',
-          '🕒 ${call.when}',
+          '🕒 ${forCustomer(() => call.when)}',
           if (call.note.isNotEmpty) '📝 ${call.note}',
           'We will call you on IndooChat at this time.',
         ].join('\n'),
@@ -918,7 +935,7 @@ class AppState extends ChangeNotifier {
     if (dueCall?.id == call.id) dueCall = null;
     notifyListeners();
     final convId = conversationIdFor(call.customer);
-    if (notifyCustomer && convId != null) await sendText(convId, '❌ Call on ${call.when} cancelled. We will reach out again soon.');
+    if (notifyCustomer && convId != null) await sendText(convId, '❌ Call on ${forCustomer(() => call.when)} cancelled. We will reach out again soon.');
   }
 
   /// The planned call is being made now: take it off the plan.

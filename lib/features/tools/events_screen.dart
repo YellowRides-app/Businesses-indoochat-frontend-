@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -54,13 +55,15 @@ class _EventsScreenState extends State<EventsScreen> {
                 children: [
                   Expanded(
                     child: SmallCaps(
-                      _day == null ? 'Upcoming events (${upcoming.length})' : '${formatEventDay(_day!)} · ${shown.length} event${shown.length == 1 ? '' : 's'}',
+                      _day == null
+                          ? tr('Upcoming events ({0})', [upcoming.length])
+                          : '${formatEventDay(_day!)} · ${shown.length == 1 ? tr('1 event') : tr('{0} events', [shown.length])}',
                     ),
                   ),
                   if (_day != null)
                     TextButton(
                       onPressed: () => setState(() => _day = null),
-                      child: Text('Show all', style: AppText.labelMd.copyWith(color: AppColors.primary)),
+                      child: Text(tr('Show all'), style: AppText.labelMd.copyWith(color: AppColors.primary)),
                     ),
                 ],
               ),
@@ -74,7 +77,7 @@ class _EventsScreenState extends State<EventsScreen> {
                     children: [
                       Icon(Icons.event_available_rounded, color: AppColors.ink3, size: 32),
                       const SizedBox(height: 8),
-                      Text(_day == null ? 'No upcoming events yet' : 'Nothing scheduled on this day', style: AppText.labelLg.copyWith(fontSize: 15)),
+                      Text(_day == null ? tr('No upcoming events yet') : tr('Nothing scheduled on this day'), style: AppText.labelLg.copyWith(fontSize: 15)),
                       const SizedBox(height: 12),
                       OutlineBtn(label: 'Create an event', icon: Icons.add_rounded, onTap: () => _create(_day)),
                     ],
@@ -119,7 +122,7 @@ class _ScheduleStrip extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-          child: Text('Schedule · ${monthShort(now)} ${now.year}', style: AppText.labelLg.copyWith(fontSize: 15)),
+          child: Text(tr('Schedule · {0} {1}', [monthShort(now), now.year]), style: AppText.labelLg.copyWith(fontSize: 15)),
         ),
         SizedBox(
           height: 84,
@@ -144,7 +147,10 @@ class _ScheduleStrip extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(i == 0 ? 'Today' : weekdayShort(d), style: AppText.labelXs.copyWith(color: isSel ? Colors.white70 : AppColors.ink3, fontSize: 11)),
+                      Text(
+                        i == 0 ? tr('Today') : weekdayShort(d),
+                        style: AppText.labelXs.copyWith(color: isSel ? Colors.white70 : AppColors.ink3, fontSize: 11),
+                      ),
                       const SizedBox(height: 2),
                       Text('${d.day}', style: AppText.titleLg.copyWith(color: isSel ? Colors.white : AppColors.ink, fontSize: 18)),
                       const SizedBox(height: 4),
@@ -206,7 +212,11 @@ class _EventCard extends StatelessWidget {
                 ],
                 const SizedBox(height: 8),
                 LabelChip(
-                  text: invited == 0 ? 'No invites yet' : '$invited customer${invited == 1 ? '' : 's'} invited',
+                  text: invited == 0
+                      ? 'No invites yet'
+                      : invited == 1
+                      ? '1 customer invited'
+                      : tr('{0} customers invited', [invited]),
                   fg: AppColors.primaryDeep,
                   bg: AppColors.primaryTint,
                 ),
@@ -254,7 +264,7 @@ class _HowToCard extends StatelessWidget {
             children: [
               Icon(Icons.lightbulb_outline_rounded, color: AppColors.primary, size: 20),
               const SizedBox(width: 8),
-              Text('How to create an event', style: AppText.labelLg.copyWith(fontSize: 15)),
+              Text(tr('How to create an event'), style: AppText.labelLg.copyWith(fontSize: 15)),
             ],
           ),
           const SizedBox(height: 12),
@@ -277,11 +287,11 @@ class _HowToCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          steps[i].$1,
+                          tr(steps[i].$1),
                           style: AppText.labelMd.copyWith(fontWeight: FontWeight.w700, color: AppColors.ink),
                         ),
                         const SizedBox(height: 2),
-                        Text(steps[i].$2, style: AppText.labelXs.copyWith(fontSize: 12.5)),
+                        Text(tr(steps[i].$2), style: AppText.labelXs.copyWith(fontSize: 12.5)),
                       ],
                     ),
                   ),

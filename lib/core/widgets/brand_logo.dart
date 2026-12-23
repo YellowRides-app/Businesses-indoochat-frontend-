@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_language.dart';
 import '../theme/app_colors.dart';
 
 /// The IndooChat Business logo, drawn so it stays sharp at every size:
@@ -13,7 +14,7 @@ class BrandLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'IndooChat Business logo',
+    label: tr('IndooChat Business logo'),
     image: true,
     child: CustomPaint(size: Size.square(size), painter: const _LogoPainter()),
   );

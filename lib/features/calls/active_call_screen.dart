@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -45,7 +46,7 @@ class _ActiveCallScreenState extends State<ActiveCallScreen> {
   void _end() {
     BackendTrace.instance.log('POST /calls/{id}/end', BackendStore.postgres, 'INSERT call_logs duration=$_clock · DEL call_active (Redis)');
     Navigator.pop(context);
-    showToast(context, 'Call ended · $_clock', icon: Icons.call_end_rounded);
+    showToast(context, tr('Call ended · {0}', [_clock]), icon: Icons.call_end_rounded);
   }
 
   @override
@@ -71,7 +72,7 @@ class _ActiveCallScreenState extends State<ActiveCallScreen> {
               children: [
                 const Icon(Icons.videocam_rounded, color: Colors.white38, size: 56),
                 const SizedBox(height: 8),
-                Text('Video preview', style: AppText.labelMd.copyWith(color: Colors.white54)),
+                Text(tr('Video preview'), style: AppText.labelMd.copyWith(color: Colors.white54)),
               ],
             ),
           )
@@ -121,7 +122,7 @@ class _ActiveCallScreenState extends State<ActiveCallScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        product == null ? 'Order $order' : 'Order $order · ${formatInr(product.price)}',
+                        product == null ? tr('Order {0}', [order]) : tr('Order {0} · {1}', [order, formatInr(product.price)]),
                         style: AppText.labelLg.copyWith(color: Colors.white, fontSize: 14),
                       ),
                       if (product != null) Text(product.name, style: AppText.labelXs.copyWith(color: Colors.white60, fontSize: 12)),
@@ -173,7 +174,7 @@ class _ActiveCallScreenState extends State<ActiveCallScreen> {
                     final room = (box.maxHeight - 24).clamp(72.0, tiny && box.maxWidth < 560 ? 104.0 : 320.0);
                     return Center(
                       child: SingleChildScrollView(
-                        padding: EdgeInsets.fromLTRB(wide ? 20 : 0, 12, 0, 12),
+                        padding: EdgeInsetsDirectional.fromSTEB(wide ? 20 : 0, 12, 0, 12),
                         child: Flex(
                           direction: wide ? Axis.horizontal : Axis.vertical,
                           mainAxisSize: MainAxisSize.min,

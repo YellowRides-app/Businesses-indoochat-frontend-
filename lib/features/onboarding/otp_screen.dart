@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -78,9 +79,9 @@ class _OtpScreenState extends State<OtpScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 28, 16, 16),
           children: [
-            Text('Verify your number', style: AppText.headlineLg.copyWith(fontSize: 26)),
+            Text(tr('Verify your number'), style: AppText.headlineLg.copyWith(fontSize: 26)),
             const SizedBox(height: 8),
-            Text('Enter the 4-digit code sent to $phone', style: AppText.bodyMd.copyWith(color: AppColors.ink2)),
+            Text(tr('Enter the 4-digit code sent to {0}', [phone]), style: AppText.bodyMd.copyWith(color: AppColors.ink2)),
             const SizedBox(height: 28),
             GestureDetector(
               onTap: () => _focus.requestFocus(),
@@ -105,6 +106,7 @@ class _OtpScreenState extends State<OtpScreen> {
                     ),
                   ),
                   Row(
+                    textDirection: TextDirection.ltr,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(4, (i) {
                       final filled = i < code.length;
@@ -135,7 +137,7 @@ class _OtpScreenState extends State<OtpScreen> {
             if (_error != null) ...[
               const SizedBox(height: 12),
               Center(
-                child: Text(_error!, style: AppText.labelMd.copyWith(color: AppColors.error)),
+                child: Text(tr(_error!), style: AppText.labelMd.copyWith(color: AppColors.error)),
               ),
             ],
             const SizedBox(height: 28),
@@ -145,11 +147,11 @@ class _OtpScreenState extends State<OtpScreen> {
                     ? () {
                         context.read<AppState>().sendOtp(phone);
                         _startTimer();
-                        showToast(context, 'New code sent to $phone');
+                        showToast(context, tr('New code sent to {0}', [phone]));
                       }
                     : null,
                 child: Text(
-                  _seconds == 0 ? 'Resend code' : 'Resend code in 00:${_seconds.toString().padLeft(2, '0')}',
+                  _seconds == 0 ? tr('Resend code') : tr('Resend code in 00:{0}', [_seconds.toString().padLeft(2, '0')]),
                   style: AppText.labelMd.copyWith(color: _seconds == 0 ? AppColors.primary : AppColors.ink3),
                 ),
               ),

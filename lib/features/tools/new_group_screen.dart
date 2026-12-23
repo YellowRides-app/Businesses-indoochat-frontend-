@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -48,7 +49,7 @@ class _NewGroupScreenState extends State<NewGroupScreen> {
     Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => ChatScreen(conversationId: id)));
     showToast(
       context,
-      _members.isEmpty ? '"$name" created · add members any time' : '"$name" created with ${_members.length} members',
+      _members.isEmpty ? tr('"{0}" created · add members any time', [name]) : tr('"{0}" created with {1} members', [name, _members.length]),
       icon: Icons.groups_rounded,
     );
   }
@@ -62,7 +63,7 @@ class _NewGroupScreenState extends State<NewGroupScreen> {
         actions: [
           TextButton(
             onPressed: _name.text.trim().isEmpty || _creating ? null : _create,
-            child: Text('Create', style: AppText.labelLg.copyWith(color: AppColors.primary)),
+            child: Text(tr('Create'), style: AppText.labelLg.copyWith(color: AppColors.primary)),
           ),
         ],
       ),
@@ -78,7 +79,7 @@ class _NewGroupScreenState extends State<NewGroupScreen> {
                     if (c != null) setState(() => _photo = c.removed ? null : c.path);
                   },
                   child: Tooltip(
-                    message: 'Add group photo',
+                    message: tr('Add group photo'),
                     child: PhotoOrIcon(path: _photo, icon: Icons.add_a_photo_outlined, size: 64, iconSize: 26),
                   ),
                 ),
@@ -92,7 +93,7 @@ class _NewGroupScreenState extends State<NewGroupScreen> {
                         child: TextField(
                           controller: _name,
                           style: AppText.bodyLg.copyWith(fontSize: 15),
-                          decoration: InputDecoration(hintText: widget.community ? 'Community name' : 'Group name'),
+                          decoration: InputDecoration(hintText: widget.community ? tr('Community name') : tr('Group name')),
                         ),
                       ),
                     ],
@@ -111,8 +112,8 @@ class _NewGroupScreenState extends State<NewGroupScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Announcement-Only Mode', style: AppText.labelLg.copyWith(fontSize: 15)),
-                        Text('Only admins can send messages', style: AppText.sub),
+                        Text(tr('Announcement-Only Mode'), style: AppText.labelLg.copyWith(fontSize: 15)),
+                        Text(tr('Only admins can send messages'), style: AppText.sub),
                       ],
                     ),
                   ),
@@ -121,7 +122,7 @@ class _NewGroupScreenState extends State<NewGroupScreen> {
               ),
             ),
             const SizedBox(height: 18),
-            SmallCaps('Add customers (${_members.length} selected)'),
+            SmallCaps(tr('Add customers ({0} selected)', [_members.length])),
             const SizedBox(height: 8),
             SectionCard(
               child: Column(

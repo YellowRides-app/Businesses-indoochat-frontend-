@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_language.dart';
 import '../../data/models/languages.dart';
 import '../layout/adaptive.dart';
 import '../theme/accent_scope.dart';
@@ -55,9 +56,9 @@ class _LanguageSheetState extends State<_LanguageSheet> {
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
                 child: Column(
                   children: [
-                    Text(widget.title, style: AppText.titleLg, textAlign: TextAlign.center),
+                    Text(tr(widget.title), style: AppText.titleLg, textAlign: TextAlign.center),
                     const SizedBox(height: 2),
-                    Text('${languages.length} languages available', style: AppText.sub),
+                    Text(tr('{0} languages available', [languages.length]), style: AppText.sub),
                   ],
                 ),
               ),
@@ -75,7 +76,7 @@ class _LanguageSheetState extends State<_LanguageSheet> {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
-                  child: Text('No language matches "$_q"', style: AppText.sub, textAlign: TextAlign.center),
+                  child: Text(tr('No language matches "{0}"', [_q]), style: AppText.sub, textAlign: TextAlign.center),
                 ),
               ),
             SliverList.builder(

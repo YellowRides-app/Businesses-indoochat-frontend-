@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../state/appearance.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/media/local_photo.dart';
@@ -34,17 +35,17 @@ class MediaBubble extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Align(
-        alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+        alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
         child: Container(
           width: message.kind == MessageKind.voice ? 250 : 240,
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
             color: mine ? Appearance.instance.bubbleFor(message.conversationId) : AppColors.bubbleIn,
-            borderRadius: BorderRadius.only(
-              topLeft: const Radius.circular(18),
-              topRight: const Radius.circular(18),
-              bottomLeft: Radius.circular(mine ? 18 : 6),
-              bottomRight: Radius.circular(mine ? 6 : 18),
+            borderRadius: BorderRadiusDirectional.only(
+              topStart: const Radius.circular(18),
+              topEnd: const Radius.circular(18),
+              bottomStart: Radius.circular(mine ? 18 : 6),
+              bottomEnd: Radius.circular(mine ? 6 : 18),
             ),
             border: mine ? null : Border.all(color: AppColors.bubbleBorder),
           ),
@@ -55,14 +56,18 @@ class MediaBubble extends StatelessWidget {
               if (message.text.isNotEmpty && message.kind != MessageKind.voice && message.kind != MessageKind.document)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
-                  child: Text(message.text, style: AppText.bodyMd.copyWith(color: mine ? Colors.white : AppColors.ink, fontSize: 15)),
+                  child: Text(
+                    message.text,
+                    textDirection: directionOf(message.text),
+                    style: AppText.bodyMd.copyWith(color: mine ? Colors.white : AppColors.ink, fontSize: 15),
+                  ),
                 ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    Text(message.time, style: AppText.labelXs.copyWith(color: mine ? Colors.white70 : AppColors.ink3)),
+                    Text(leftToRight(tr(message.time)), style: AppText.labelXs.copyWith(color: mine ? Colors.white70 : AppColors.ink3)),
                     if (mine) ...[const SizedBox(width: 4), ticks],
                   ],
                 ),
@@ -118,14 +123,14 @@ class _VideoBody extends StatelessWidget {
         child: Stack(
           children: [
             const Center(child: Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: 54)),
-            Positioned(
-              left: 10,
+            PositionedDirectional(
+              start: 10,
               bottom: 8,
               child: Row(
                 children: [
                   const Icon(Icons.videocam_rounded, color: Colors.white70, size: 16),
                   const SizedBox(width: 4),
-                  Text('Video · tap to play', style: AppText.labelXs.copyWith(color: Colors.white70)),
+                  Text(tr('Video · tap to play'), style: AppText.labelXs.copyWith(color: Colors.white70)),
                 ],
               ),
             ),
@@ -198,11 +203,11 @@ class _VoiceNotePlayerState extends State<VoiceNotePlayer> {
     final progress = (_pos.inMilliseconds / (total * 1000)).clamp(0.0, 1.0);
     final fg = widget.mine ? Colors.white : AccentScope.of(context).primary;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 6, 8, 0),
+      padding: const EdgeInsetsDirectional.fromSTEB(4, 6, 8, 0),
       child: Row(
         children: [
           IconButton(
-            tooltip: _playing ? 'Pause voice note' : 'Play voice note',
+            tooltip: _playing ? tr('Pause voice note') : tr('Play voice note'),
             onPressed: _toggle,
             icon: Icon(_playing ? Icons.pause_rounded : Icons.play_arrow_rounded, color: fg, size: 30),
           ),

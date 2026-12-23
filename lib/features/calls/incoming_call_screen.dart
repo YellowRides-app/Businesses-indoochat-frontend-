@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
@@ -39,7 +40,7 @@ class IncomingCallScreen extends StatelessWidget {
                     children: [
                       const Icon(Icons.lock_rounded, size: 14, color: Colors.white70),
                       const SizedBox(width: 6),
-                      Text('End-to-End Encrypted Business Call', style: AppText.labelXs.copyWith(color: Colors.white70, fontSize: 12)),
+                      Text(tr('End-to-End Encrypted Business Call'), style: AppText.labelXs.copyWith(color: Colors.white70, fontSize: 12)),
                     ],
                   ),
                 ),
@@ -59,7 +60,7 @@ class IncomingCallScreen extends StatelessWidget {
                               Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 30),
                                 child: Text(
-                                  'IndooChat Business Voice Call${c.orderRef != null ? ' · ${c.orderRef}' : ''}',
+                                  tr('IndooChat Business Voice Call{0}', [c.orderRef != null ? ' · ${c.orderRef}' : '']),
                                   textAlign: TextAlign.center,
                                   style: AppText.bodyMd.copyWith(color: Colors.white70),
                                 ),
@@ -76,7 +77,7 @@ class IncomingCallScreen extends StatelessWidget {
                             TextButton.icon(
                               onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => ChatScreen(conversationId: c.id))),
                               icon: const Icon(Icons.chat_bubble_outline_rounded, color: Colors.white),
-                              label: Text('Message', style: AppText.labelLg.copyWith(color: Colors.white)),
+                              label: Text(tr('Message'), style: AppText.labelLg.copyWith(color: Colors.white)),
                               style: TextButton.styleFrom(
                                 backgroundColor: AppColors.callDock,
                                 padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
@@ -155,7 +156,7 @@ class _RoundAction extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 8),
-      Text(label, style: AppText.labelMd.copyWith(color: Colors.white)),
+      Text(tr(label), style: AppText.labelMd.copyWith(color: Colors.white)),
     ],
   );
 }

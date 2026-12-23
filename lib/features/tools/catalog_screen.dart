@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -55,7 +56,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-              child: SearchField(hint: 'Search ${all.length} products or SKU...', onChanged: (v) => setState(() => _q = v)),
+              child: SearchField(hint: tr('Search {0} products or SKU...', [all.length]), onChanged: (v) => setState(() => _q = v)),
             ),
             SizedBox(
               height: 54,
@@ -66,9 +67,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   for (final f in ['All', ...collections, 'Out of Stock']) ...[
                     FilterPill(
                       label: switch (f) {
-                        'All' => 'All (${all.length})',
-                        'Out of Stock' => 'Out of Stock (${all.where((p) => !p.inStock).length})',
-                        _ => '$f (${all.where((p) => p.collection == f).length})',
+                        'All' => tr('All ({0})', [all.length]),
+                        'Out of Stock' => tr('Out of Stock ({0})', [all.where((p) => !p.inStock).length]),
+                        _ => '${tr(f)} (${all.where((p) => p.collection == f).length})',
                       },
                       selected: _filter == f,
                       onTap: () => setState(() => _filter = f),
@@ -82,7 +83,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
               child: list.isEmpty
                   ? Center(
                       child: Text(
-                        all.isEmpty ? 'No products yet.\nTap + to add your first product.' : 'No products',
+                        all.isEmpty ? tr('No products yet.\nTap + to add your first product.') : tr('No products'),
                         textAlign: TextAlign.center,
                         style: AppText.sub,
                       ),
@@ -98,7 +99,11 @@ class _CatalogScreenState extends State<CatalogScreen> {
                             ? () {
                                 final convId = widget.sendToConversationId!;
                                 s.sendProduct(convId, list[i]);
-                                showToast(context, 'Sent "${list[i].name}" to ${s.conversationById(convId)?.customer.name}', icon: Icons.send_rounded);
+                                showToast(
+                                  context,
+                                  tr('Sent "{0}" to {1}', [list[i].name, s.conversationById(convId)?.customer.name]),
+                                  icon: Icons.send_rounded,
+                                );
                                 Navigator.pop(context);
                               }
                             : null,
@@ -147,20 +152,21 @@ class _ProductRow extends StatelessWidget {
                           spacing: 8,
                           runSpacing: 6,
                           children: [
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
                               children: [
                                 p.inStock
-                                    ? LabelChip(text: 'In Stock (${p.stock})', fg: AppColors.paid, bg: AppColors.paidBg)
+                                    ? LabelChip(text: tr('In Stock ({0})', [p.stock]), fg: AppColors.paid, bg: AppColors.paidBg)
                                     : LabelChip(text: 'Out of Stock', fg: AppColors.oos, bg: AppColors.oosBg),
-                                if (!p.visible) ...[const SizedBox(width: 6), LabelChip(text: 'Hidden', fg: AppColors.ink2, bg: AppColors.input)],
+                                if (!p.visible) LabelChip(text: 'Hidden', fg: AppColors.ink2, bg: AppColors.input),
                               ],
                             ),
                             if (onSend != null)
                               GestureDetector(
                                 onTap: onSend,
                                 child: Text(
-                                  'Send to Chat ↗',
+                                  tr('Send to Chat ↗'),
                                   style: AppText.labelMd.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
                                 ),
                               ),

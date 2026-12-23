@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -29,13 +30,13 @@ class _QuickRepliesScreenState extends State<QuickRepliesScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(r == null ? 'New Quick Reply' : 'Edit Quick Reply', style: AppText.titleXl.copyWith(fontSize: 20)),
+            Text(r == null ? tr('New Quick Reply') : tr('Edit Quick Reply'), style: AppText.titleXl.copyWith(fontSize: 20)),
             const SizedBox(height: 14),
             const FieldLabel('Shortcut'),
             ScrollSafeField(
               child: TextField(
                 controller: shortcut,
-                decoration: InputDecoration(prefixText: '/', prefixStyle: AppText.mono, hintText: 'thanks'),
+                decoration: InputDecoration(prefixText: '/', prefixStyle: AppText.mono, hintText: tr('thanks')),
               ),
             ),
             const SizedBox(height: 10),
@@ -74,7 +75,7 @@ class _QuickRepliesScreenState extends State<QuickRepliesScreen> {
                         ),
                       );
                       Navigator.pop(ctx);
-                      showToast(context, 'Saved /$sc');
+                      showToast(context, tr('Saved /{0}', [sc]));
                     },
                   ),
                 ),
@@ -122,7 +123,7 @@ class _QuickRepliesScreenState extends State<QuickRepliesScreen> {
                             if (r.hasAttachment)
                               LabelChip(text: '+ Product Attachment', fg: AppColors.shipped, bg: AppColors.shippedBg)
                             else
-                              Text('Used ${r.useCount}×', style: AppText.labelXs),
+                              Text(tr('Used {0}×', [r.useCount]), style: AppText.labelXs),
                           ],
                         ),
                         const SizedBox(height: 8),
@@ -135,7 +136,7 @@ class _QuickRepliesScreenState extends State<QuickRepliesScreen> {
               const SizedBox(height: 10),
             ],
             const SizedBox(height: 6),
-            Center(child: Text('Tip: type / in any customer chat to insert a reply', style: AppText.labelXs)),
+            Center(child: Text(tr('Tip: type / in any customer chat to insert a reply'), style: AppText.labelXs)),
           ],
         ),
       ),

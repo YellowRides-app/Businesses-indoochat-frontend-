@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -57,13 +58,13 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
       initialDate: _date,
       firstDate: DateTime(now.year, now.month, now.day),
       lastDate: now.add(const Duration(days: 365)),
-      helpText: 'Event date',
+      helpText: tr('Event date'),
     );
     if (picked != null) setState(() => _date = picked);
   }
 
   Future<void> _pickTime(bool start) async {
-    final picked = await showTimePicker(context: context, initialTime: start ? _start : _end, helpText: start ? 'Starts at' : 'Ends at');
+    final picked = await showTimePicker(context: context, initialTime: start ? _start : _end, helpText: start ? tr('Starts at') : tr('Ends at'));
     if (picked == null) return;
     setState(() {
       if (start) {
@@ -108,7 +109,11 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
     Navigator.pop(context);
     showToast(
       context,
-      _sendInvites && invited.isNotEmpty ? 'Event created · invite sent to ${invited.length} customer${invited.length == 1 ? '' : 's'}' : 'Event created',
+      _sendInvites && invited.isNotEmpty
+          ? invited.length == 1
+                ? 'Event created · invite sent to 1 customer'
+                : tr('Event created · invite sent to {0} customers', [invited.length])
+          : 'Event created',
       icon: Icons.event_available_rounded,
     );
   }
@@ -131,7 +136,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
               child: TextField(
                 controller: _title,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(hintText: 'e.g. Festive Sale Launch'),
+                decoration: InputDecoration(hintText: tr('e.g. Festive Sale Launch')),
               ),
             ),
             const SizedBox(height: 12),
@@ -142,7 +147,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                 minLines: 2,
                 maxLines: 4,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(hintText: 'What will happen at the event?'),
+                decoration: InputDecoration(hintText: tr('What will happen at the event?')),
               ),
             ),
             const SizedBox(height: 18),
@@ -154,7 +159,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                   _PickerRow(
                     icon: Icons.calendar_month_rounded,
                     label: 'Date',
-                    value: formatEventDay(_date) == 'Today' || formatEventDay(_date) == 'Tomorrow'
+                    value: isSameDay(_date, DateTime.now()) || isSameDay(_date, DateTime.now().add(const Duration(days: 1)))
                         ? '${formatEventDay(_date)}, ${_date.day} ${monthShort(_date)}'
                         : '${formatEventDay(_date)} ${_date.year}',
                     onTap: _pickDate,
@@ -195,7 +200,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
               child: TextField(
                 controller: _place,
                 decoration: InputDecoration(
-                  hintText: _online ? 'Link or platform' : 'Store address',
+                  hintText: _online ? tr('Link or platform') : tr('Store address'),
                   prefixIcon: Icon(_online ? Icons.videocam_outlined : Icons.location_on_outlined, color: AppColors.ink3),
                 ),
               ),
@@ -203,10 +208,10 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
             const SizedBox(height: 18),
             Row(
               children: [
-                Expanded(child: SmallCaps('Invite customers (${invited.length}/${customers.length})')),
+                Expanded(child: SmallCaps(tr('Invite customers ({0}/{1})', [invited.length, customers.length]))),
                 TextButton(
                   onPressed: () => setState(() => allInvited ? invited.clear() : invited.addAll(customers.map((c) => c.id))),
-                  child: Text(allInvited ? 'Clear all' : 'Select all', style: AppText.labelMd.copyWith(color: AppColors.primary)),
+                  child: Text(allInvited ? tr('Clear all') : tr('Select all'), style: AppText.labelMd.copyWith(color: AppColors.primary)),
                 ),
               ],
             ),
@@ -221,7 +226,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                       onChanged: (_) => setState(() => invited.contains(c.id) ? invited.remove(c.id) : invited.add(c.id)),
                       secondary: Avatar(initials: c.initials, size: 38),
                       title: Text(c.name, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
-                      subtitle: Text(c.phone, style: AppText.labelXs),
+                      subtitle: Text(leftToRight(c.phone), style: AppText.labelXs),
                     ),
                 ],
               ),
@@ -259,10 +264,10 @@ class _PickerRow extends StatelessWidget {
         children: [
           Icon(icon, color: AppColors.primary, size: 21),
           const SizedBox(width: 12),
-          Text(label, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
+          Text(tr(label), style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
           const Spacer(),
           Text(
-            value,
+            tr(value),
             style: AppText.labelMd.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
           ),
           const SizedBox(width: 4),

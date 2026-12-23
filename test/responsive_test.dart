@@ -2,8 +2,13 @@
 // and fails if anything is cut off ("overflowed by … pixels") or throws.
 //
 //   flutter test test/responsive_test.dart
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:indoochat_business/core/l10n/app_language.dart';
 import 'package:indoochat_business/core/layout/adaptive.dart';
 import 'package:indoochat_business/core/media/media.dart';
 import 'package:indoochat_business/core/theme/app_theme.dart';
@@ -24,11 +29,13 @@ import 'package:indoochat_business/features/onboarding/language_select_screen.da
 import 'package:indoochat_business/features/onboarding/otp_screen.dart';
 import 'package:indoochat_business/features/onboarding/phone_login_screen.dart';
 import 'package:indoochat_business/features/onboarding/profile_setup_screen.dart';
+import 'package:indoochat_business/features/settings/app_language_screen.dart';
 import 'package:indoochat_business/features/settings/backend_trace_screen.dart';
 import 'package:indoochat_business/features/settings/business_profile_hub_screen.dart';
 import 'package:indoochat_business/features/settings/chats_settings_screen.dart';
 import 'package:indoochat_business/features/settings/linked_devices_screen.dart';
 import 'package:indoochat_business/features/settings/translation_languages_screen.dart';
+import 'package:indoochat_business/features/settings/translation_plan_screen.dart';
 import 'package:indoochat_business/features/settings/settings_pages.dart';
 import 'package:indoochat_business/features/settings/settings_screen.dart';
 import 'package:indoochat_business/features/settings/language_intelligence_screen.dart';
@@ -93,6 +100,11 @@ void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     GoogleFonts.config.allowRuntimeFetching = false;
+    // Voice notes: the recorder is part of the phone.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('com.llfbandit.record/messages'),
+      (_) async => null,
+    );
     for (final w in [FontWeight.w400, FontWeight.w500, FontWeight.w600, FontWeight.w700]) {
       GoogleFonts.plusJakartaSans(fontWeight: w);
     }
@@ -105,11 +117,18 @@ void main() {
       ChangeNotifierProvider.value(value: state),
       ChangeNotifierProvider.value(value: Appearance.instance),
     ],
-    child: MaterialApp(navigatorKey: appNavigatorKey, theme: AppTheme.current(), home: home),
+    child: MaterialApp(
+      navigatorKey: appNavigatorKey,
+      theme: AppTheme.current(),
+      locale: AppLocale.instance.language.locale,
+      supportedLocales: [for (final l in appLanguages) l.locale],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      home: home,
+    ),
   );
 
-  /// Runs [check] at every size and reports all problems at once.
-  Future<void> everywhere(WidgetTester tester, Future<void> Function() check) async {
+  /// Runs [check] at every size (or only on the devices named in [only]) and reports all problems at once.
+  Future<void> everywhere(WidgetTester tester, Future<void> Function() check, {Set<String>? only}) async {
     final problems = <String>{};
     final old = FlutterError.onError;
     await tester.runAsync(() async {
@@ -118,7 +137,7 @@ void main() {
       await state.verifyOtp('1234');
       await state.loadAll();
     });
-    for (final d in devices.entries) {
+    for (final d in devices.entries.where((d) => only?.contains(d.key) ?? true)) {
       for (final size in {d.value, d.value.flipped}) {
         FlutterError.onError = (e) {
           final where = RegExp(r'[\w/]+\.dart:\d+').firstMatch(e.toString())?.group(0) ?? '';
@@ -170,6 +189,8 @@ void main() {
     'profile': () => const BusinessProfileHubScreen(),
     'translation languages': () => const TranslationLanguagesScreen(),
     'language intelligence': () => const LanguageIntelligenceScreen(),
+    'app language': () => const AppLanguageScreen(),
+    'translation plan': () => const TranslationPlanScreen(),
     'events': () => const EventsScreen(),
     'new event': () => const CreateEventScreen(),
     'greeting': () => const GreetingAwayScreen(),
@@ -182,19 +203,52 @@ void main() {
     'my status': () => const MyStatusScreen(),
     'updates search': () => const UpdatesSearchScreen(),
   };
+  Future<void> look(WidgetTester tester, Widget page, {VoidCallback? each}) async {
+    await tester.pumpWidget(app(page));
+    await settle(tester);
+    each?.call();
+    // Scroll through long pages so everything on them is laid out once.
+    final lists = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+    for (var i = 0; i < 4 && lists.evaluate().isNotEmpty; i++) {
+      await tester.drag(lists.first, const Offset(0, -400), warnIfMissed: false);
+      await tester.pump(const Duration(milliseconds: 100));
+      each?.call();
+    }
+  }
+
   for (final p in pages.entries) {
-    testWidgets('page: ${p.key}', (tester) async {
-      await everywhere(tester, () async {
-        await tester.pumpWidget(app(p.value()));
-        await settle(tester);
-        // Scroll through long pages so everything on them is laid out once.
-        final lists = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
-        for (var i = 0; i < 4 && lists.evaluate().isNotEmpty; i++) {
-          await tester.drag(lists.first, const Offset(0, -400), warnIfMissed: false);
-          await tester.pump(const Duration(milliseconds: 100));
+    testWidgets('page: ${p.key}', (tester) => everywhere(tester, () => look(tester, p.value())));
+  }
+
+  // Hindi has nearly every text; the others are long, or run right to left.
+  for (final code in ['hi', 'ur', 'de', 'ta', 'ru', 'hu']) {
+    testWidgets('all pages in: $code', (tester) async {
+      await tester.runAsync(() => AppLocale.instance.choose(appLanguages.firstWhere((l) => l.code == code)));
+      final words = (jsonDecode(File('assets/l10n/$code.json').readAsStringSync()) as Map).cast<String, String>();
+      final forgotten = <String>{}; // shown in English although there is a translation
+      try {
+        for (final p in pages.entries) {
+          await everywhere(
+            tester,
+            () => look(
+              tester,
+              p.value(),
+              each: () {
+                if (p.key.contains('language')) return; // lists of languages show each English name
+                for (final t in tester.widgetList<RichText>(find.byType(RichText))) {
+                  final text = t.text.toPlainText();
+                  if ((words[text] ?? text) != text) forgotten.add('${p.key}: $text');
+                }
+              },
+            ),
+            only: {'small phone', 'iPhone Duo closed'},
+          );
         }
-      });
-    });
+        expect(forgotten, isEmpty, reason: forgotten.join('\n'));
+      } finally {
+        await tester.runAsync(() => AppLocale.instance.choose(appLanguages.firstWhere((l) => l.code == 'en')));
+      }
+    }, tags: 'languages');
   }
 
   for (final incoming in [true, false]) {

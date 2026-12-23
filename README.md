@@ -123,7 +123,25 @@ ML Kit) and `POST /translate`. Until then no text is really translated and no pa
 
 `lib/data/models/languages.dart` holds 432 languages: the 42 IndooChat app languages first, then the
 rest of what Google Translate and MADLAD-400 support. 59 of them have a pack for the phone. The app's
-own menus are in English. Once the backend is connected, `GET /translate/languages` replaces the list.
+own menus have their own list (App Language, below). Once the backend is connected, `GET /translate/languages` replaces the list.
+
+## App Language
+
+**Settings → App Language** changes the language of the app's own menus, buttons and dates. It has the same 42
+languages as IndooChat. The first start uses the phone's language when the app has it, otherwise English.
+The choice is saved on the phone. Urdu, Arabic and Hebrew turn the layout right to left.
+
+- The words are in `assets/l10n/<code>.json`: English text → translation. Hindi covers nearly the whole app;
+  the other languages cover the texts seen most (tabs, headings, settings, main buttons, the plan page).
+  Text that is not in the file stays in English. Ask someone who speaks the language to read a file before release.
+- In code, write `tr('Order {0}', [id])`. The shared widgets (`TopBar`, `NavRow`, `PrimaryButton`, `showToast`…)
+  translate their own labels. Texts sent to customers go through `forCustomer(() => …)` and stay in English.
+- `test/app_language_test.dart` fails when a file has a text the app no longer uses or a wrong `{0}`.
+
+## Translation plan
+
+**Settings → Translation plan** shows the price, characters left, days left and what is included, from
+`GET /subscription`. Payment is not part of the app: without a running plan the button only says so.
 
 ## Structure
 
@@ -133,6 +151,7 @@ lib/
   core/theme/                    brand colours (light + dark) & typography
   core/layout/                   phone / tablet / foldable layout, page opening, bottom sheets
   core/widgets/                  shared UI (buttons, chips, toggles, rows…)
+  core/l10n/                     app language and tr()
   data/models/                   domain models
   data/translation_plan.dart     how a message can be translated: phone, download or online
   data/repositories/             backend contracts the UI depends on

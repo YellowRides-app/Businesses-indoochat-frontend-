@@ -1,3 +1,4 @@
+import '../core/l10n/app_language.dart';
 import 'models/languages.dart';
 
 /// Who translated a text.
@@ -84,7 +85,12 @@ TranslationPlan planTranslation(String text, String to, {String? from, required 
     );
   }
   if (!(source?.offline ?? false) || !(target?.offline ?? false)) {
-    return TranslationPlan(TranslationRoute.onlineOnly, from: name, fromLabel: label, reason: "$name to $to can't be translated on the phone yet.");
+    return TranslationPlan(
+      TranslationRoute.onlineOnly,
+      from: name,
+      fromLabel: label,
+      reason: tr("{0} to {1} can't be translated on the phone yet.", [tr(name), tr(to)]),
+    );
   }
   // On the phone everything goes through English, so that pack is needed too.
   final missing = [

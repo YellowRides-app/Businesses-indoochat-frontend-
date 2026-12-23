@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -38,20 +39,20 @@ class LanguageIntelligenceScreen extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             Text(
-              'Translation Intelligence',
+              tr('Translation Intelligence'),
               textAlign: TextAlign.center,
               style: AppText.titleXl.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 8),
             Text(
-              'Select how IndooChat handles your conversations. Every message, every voice, in your native tongue.',
+              tr('Select how IndooChat handles your conversations. Every message, every voice, in your native tongue.'),
               textAlign: TextAlign.center,
               style: AppText.bodyMd.copyWith(color: AppColors.ink3, height: 1.45),
             ),
             const SizedBox(height: 36),
             const TranslationModePicker(),
             const SizedBox(height: 28),
-            const Padding(padding: EdgeInsets.only(left: 8, bottom: 10), child: SmallCaps('My language')),
+            const Padding(padding: EdgeInsetsDirectional.only(start: 8, bottom: 10), child: SmallCaps('My language')),
             Material(
               color: AppColors.input.withValues(alpha: 0.6),
               borderRadius: BorderRadius.circular(24),
@@ -102,7 +103,7 @@ class TranslationModePicker extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('How should messages be translated?', style: AppText.labelLg.copyWith(fontSize: 16)),
+        Text(tr('How should messages be translated?'), style: AppText.labelLg.copyWith(fontSize: 16)),
         const SizedBox(height: 12),
         option(
           'private',
@@ -140,7 +141,7 @@ Future<void> showTranslationModeSheet(BuildContext context) => showAppSheet<void
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Translation mode', style: AppText.titleLg),
+          Text(tr('Translation mode'), style: AppText.titleLg),
           const SizedBox(height: 16),
           const TranslationModePicker(),
         ],
@@ -190,19 +191,19 @@ class _ModeCard extends StatelessWidget {
                         spacing: 8,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Text(title, style: AppText.labelLg),
+                          Text(tr(title), style: AppText.labelLg),
                           if (badge != null)
                             Text(
-                              badge!,
+                              tr(badge!),
                               style: AppText.labelSm.copyWith(color: accent, fontWeight: FontWeight.w600),
                             ),
                         ],
                       ),
                       const SizedBox(height: 4),
-                      Text(description, style: AppText.sub.copyWith(fontSize: 13, height: 1.45)),
+                      Text(tr(description), style: AppText.sub.copyWith(fontSize: 13, height: 1.45)),
                       if (note != null) ...[
                         const SizedBox(height: 6),
-                        Text(note!, style: AppText.sub.copyWith(fontSize: 12, height: 1.45, fontStyle: FontStyle.italic)),
+                        Text(tr(note!), style: AppText.sub.copyWith(fontSize: 12, height: 1.45, fontStyle: FontStyle.italic)),
                       ],
                     ],
                   ),
@@ -235,13 +236,13 @@ class _LanguageRow extends StatelessWidget {
           Icon(icon, size: 22, color: AppColors.ink2),
           const SizedBox(width: 16),
           Expanded(
-            child: Text(title, style: AppText.bodyLg.copyWith(fontWeight: FontWeight.w600, fontSize: 15.5)),
+            child: Text(tr(title), style: AppText.bodyLg.copyWith(fontWeight: FontWeight.w600, fontSize: 15.5)),
           ),
           const SizedBox(width: 10),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 150),
             child: Text(
-              value,
+              tr(value),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppText.bodyMd.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600),
@@ -273,12 +274,12 @@ class _EncryptionNote extends StatelessWidget {
           children: [
             Icon(Icons.shield_outlined, size: 20, color: AppColors.primary),
             const SizedBox(width: 12),
-            Expanded(child: Text('End-to-End Encryption Note', style: AppText.labelLg.copyWith(fontSize: 14))),
+            Expanded(child: Text(tr('End-to-End Encryption Note'), style: AppText.labelLg.copyWith(fontSize: 14))),
           ],
         ),
         const SizedBox(height: 14),
         Text(
-          'IndooChat ensures maximum security for your conversations. However, please note:',
+          tr('IndooChat ensures maximum security for your conversations. However, please note:'),
           style: AppText.sub.copyWith(fontSize: 12, fontWeight: FontWeight.w700, height: 1.5),
         ),
         const SizedBox(height: 12),
@@ -301,7 +302,7 @@ class _EncryptionNote extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(text, style: AppText.sub.copyWith(fontSize: 12, color: AppColors.ink3, height: 1.5)),
+                  child: Text(tr(text), style: AppText.sub.copyWith(fontSize: 12, color: AppColors.ink3, height: 1.5)),
                 ),
               ],
             ),

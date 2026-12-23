@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
@@ -32,7 +33,7 @@ class LabelsScreen extends StatelessWidget {
           children: [
             const _HowLabelsWork(),
             const SizedBox(height: 18),
-            SmallCaps('Your labels (${labels.length})'),
+            SmallCaps(tr('Your labels ({0})', [labels.length])),
             const SizedBox(height: 8),
             if (labels.isEmpty)
               SectionCard(
@@ -41,7 +42,7 @@ class LabelsScreen extends StatelessWidget {
                   children: [
                     Icon(Icons.label_outline_rounded, color: AppColors.ink3, size: 32),
                     const SizedBox(height: 8),
-                    Text('No labels yet', style: AppText.labelLg.copyWith(fontSize: 15)),
+                    Text(tr('No labels yet'), style: AppText.labelLg.copyWith(fontSize: 15)),
                     const SizedBox(height: 12),
                     OutlineBtn(label: 'Create your first label', icon: Icons.add_rounded, onTap: () => showLabelEditor(context)),
                   ],
@@ -74,7 +75,7 @@ class _LabelRow extends StatelessWidget {
     return InkWell(
       onTap: () => openPage(context, LabelDetailScreen(labelId: label.id)),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 4, 12),
         decoration: BoxDecoration(
           border: last ? null : Border(bottom: BorderSide(color: AppColors.border)),
         ),
@@ -92,21 +93,28 @@ class _LabelRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(label.name, style: AppText.labelLg.copyWith(fontSize: 15)),
-                  Text(n == 0 ? 'No chats yet' : '$n chat${n == 1 ? '' : 's'}', style: AppText.sub),
+                  Text(
+                    n == 0
+                        ? tr('No chats yet')
+                        : n == 1
+                        ? tr('1 chat')
+                        : tr('{0} chats', [n]),
+                    style: AppText.sub,
+                  ),
                 ],
               ),
             ),
             PopupMenuButton<String>(
-              tooltip: 'Label options',
+              tooltip: tr('Label options'),
               icon: Icon(Icons.more_vert_rounded, color: AppColors.ink3),
               onSelected: (v) => switch (v) {
                 'edit' => showLabelEditor(context, existing: label),
                 'delete' => confirmDeleteLabel(context, label),
                 _ => null,
               },
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: 'edit', child: Text('Edit name & colour')),
-                PopupMenuItem(value: 'delete', child: Text('Delete label')),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'edit', child: Text(tr('Edit name & colour'))),
+                PopupMenuItem(value: 'delete', child: Text(tr('Delete label'))),
               ],
             ),
           ],
@@ -137,7 +145,7 @@ class _HowLabelsWork extends StatelessWidget {
             children: [
               Icon(Icons.lightbulb_outline_rounded, color: AppColors.primary, size: 20),
               const SizedBox(width: 8),
-              Text('How labels work', style: AppText.labelLg.copyWith(fontSize: 15)),
+              Text(tr('How labels work'), style: AppText.labelLg.copyWith(fontSize: 15)),
             ],
           ),
           const SizedBox(height: 12),
@@ -154,11 +162,11 @@ class _HowLabelsWork extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          steps[i].$2,
+                          tr(steps[i].$2),
                           style: AppText.labelMd.copyWith(fontWeight: FontWeight.w700, color: AppColors.ink),
                         ),
                         const SizedBox(height: 2),
-                        Text(steps[i].$3, style: AppText.labelXs.copyWith(fontSize: 12.5)),
+                        Text(tr(steps[i].$3), style: AppText.labelXs.copyWith(fontSize: 12.5)),
                       ],
                     ),
                   ),
@@ -192,11 +200,11 @@ class LabelDetailScreen extends StatelessWidget {
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
-                  child: Text('Choose chats for "${label.name}"', style: AppText.titleLg),
+                  child: Text(tr('Choose chats for "{0}"', [label.name]), style: AppText.titleLg),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                  child: Text('${picked.length} selected', style: AppText.sub),
+                  child: Text(tr('{0} selected', [picked.length]), style: AppText.sub),
                 ),
                 Flexible(
                   child: ListView(
@@ -210,7 +218,7 @@ class LabelDetailScreen extends StatelessWidget {
                           onChanged: (_) => setSheet(() => picked.contains(c.id) ? picked.remove(c.id) : picked.add(c.id)),
                           secondary: _ChatAvatar(c: c),
                           title: Text(c.customer.name, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
-                          subtitle: Text(c.isGroup ? 'Group · ${c.memberCount} members' : c.customer.phone, style: AppText.labelXs),
+                          subtitle: Text(c.isGroup ? tr('Group · {0} members', [c.memberCount]) : leftToRight(c.customer.phone), style: AppText.labelXs),
                         ),
                     ],
                   ),
@@ -227,7 +235,13 @@ class LabelDetailScreen extends StatelessWidget {
     );
     if (ok == true) {
       await s.setLabelChats(label.id, picked.toList());
-      if (context.mounted) showToast(context, '"${label.name}" now has ${picked.length} chat${picked.length == 1 ? '' : 's'}', icon: Icons.label_rounded);
+      if (context.mounted) {
+        showToast(
+          context,
+          picked.length == 1 ? tr('"{0}" now has 1 chat', [label.name]) : tr('"{0}" now has {1} chats', [label.name, picked.length]),
+          icon: Icons.label_rounded,
+        );
+      }
     }
   }
 
@@ -266,7 +280,7 @@ class LabelDetailScreen extends StatelessWidget {
                 children: [
                   LabelChip(text: label.name, fg: label.color, bg: label.color.withValues(alpha: 0.12), dot: true),
                   const SizedBox(width: 10),
-                  Text('${chats.length} chat${chats.length == 1 ? '' : 's'}', style: AppText.sub),
+                  Text(chats.length == 1 ? tr('1 chat') : tr('{0} chats', [chats.length]), style: AppText.sub),
                 ],
               ),
             ),
@@ -278,15 +292,15 @@ class LabelDetailScreen extends StatelessWidget {
                   children: [
                     Icon(Icons.forum_outlined, color: label.color, size: 36),
                     const SizedBox(height: 10),
-                    Text('No chats in this label yet', style: AppText.labelLg.copyWith(fontSize: 15)),
+                    Text(tr('No chats in this label yet'), style: AppText.labelLg.copyWith(fontSize: 15)),
                     const SizedBox(height: 4),
-                    Text('Tap "Add chats" to choose customers or groups.', style: AppText.sub, textAlign: TextAlign.center),
+                    Text(tr('Tap "Add chats" to choose customers or groups.'), style: AppText.sub, textAlign: TextAlign.center),
                   ],
                 ),
               ),
             for (final c in chats)
               ListTile(
-                contentPadding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
+                contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 4, 8, 4),
                 leading: _ChatAvatar(c: c),
                 title: Text(c.customer.name, style: AppText.bodyLg.copyWith(fontWeight: FontWeight.w700, fontSize: 15.5)),
                 subtitle: Text(
@@ -297,11 +311,11 @@ class LabelDetailScreen extends StatelessWidget {
                 ),
                 onTap: () => openPage(context, ChatScreen(conversationId: c.id)),
                 trailing: IconButton(
-                  tooltip: 'Remove from label',
+                  tooltip: tr('Remove from label'),
                   icon: Icon(Icons.remove_circle_outline_rounded, color: AppColors.ink3),
                   onPressed: () {
                     s.setLabelChats(label.id, label.conversationIds.where((id) => id != c.id).toList());
-                    showToast(context, '${c.customer.name} removed from "${label.name}"');
+                    showToast(context, tr('{0} removed from "{1}"', [c.customer.name, label.name]));
                   },
                 ),
               ),
@@ -338,7 +352,7 @@ Future<void> showLabelEditor(BuildContext context, {ChatLabel? existing}) async 
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(existing == null ? 'Create Label' : 'Edit Label', style: AppText.titleLg),
+              Text(existing == null ? tr('Create Label') : tr('Edit Label'), style: AppText.titleLg),
               const SizedBox(height: 14),
               const FieldLabel('Label name'),
               ScrollSafeField(
@@ -347,7 +361,7 @@ Future<void> showLabelEditor(BuildContext context, {ChatLabel? existing}) async 
                   autofocus: existing == null,
                   maxLength: 24,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(hintText: 'e.g. Follow Up', counterText: ''),
+                  decoration: InputDecoration(hintText: tr('e.g. Follow Up'), counterText: ''),
                   onChanged: (_) => setSheet(() {}),
                 ),
               ),
@@ -376,7 +390,7 @@ Future<void> showLabelEditor(BuildContext context, {ChatLabel? existing}) async 
               const SizedBox(height: 16),
               Row(
                 children: [
-                  Text('Preview  ', style: AppText.sub),
+                  Text(tr('Preview  '), style: AppText.sub),
                   LabelChip(text: name.text.trim().isEmpty ? 'Label name' : name.text.trim(), fg: color, bg: color.withValues(alpha: 0.12), dot: true),
                 ],
               ),
@@ -396,7 +410,7 @@ Future<void> showLabelEditor(BuildContext context, {ChatLabel? existing}) async 
       ? ChatLabel(id: s.newId('lbl'), name: name.text.trim(), color: color)
       : ChatLabel(id: existing.id, name: name.text.trim(), color: color, conversationIds: existing.conversationIds);
   await s.saveLabel(label);
-  if (context.mounted) showToast(context, existing == null ? 'Label "${label.name}" created' : 'Label updated', icon: Icons.label_rounded);
+  if (context.mounted) showToast(context, existing == null ? tr('Label "{0}" created', [label.name]) : 'Label updated', icon: Icons.label_rounded);
 }
 
 /// Asks before deleting; returns true if the label was deleted.
@@ -404,19 +418,19 @@ Future<bool> confirmDeleteLabel(BuildContext context, ChatLabel label) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: Text('Delete "${label.name}"?'),
-      content: const Text('The label is removed. The chats in it are not deleted.'),
+      title: Text(tr('Delete "{0}"?', [label.name])),
+      content: Text(tr('The label is removed. The chats in it are not deleted.')),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
         TextButton(
           onPressed: () => Navigator.pop(ctx, true),
-          child: Text('Delete', style: TextStyle(color: AppColors.destructive)),
+          child: Text(tr('Delete'), style: TextStyle(color: AppColors.destructive)),
         ),
       ],
     ),
   );
   if (ok != true || !context.mounted) return false;
   await context.read<AppState>().deleteLabel(label.id);
-  if (context.mounted) showToast(context, 'Label "${label.name}" deleted', icon: Icons.delete_outline_rounded);
+  if (context.mounted) showToast(context, tr('Label "{0}" deleted', [label.name]), icon: Icons.delete_outline_rounded);
   return true;
 }
