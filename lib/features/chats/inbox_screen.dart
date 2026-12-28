@@ -67,7 +67,7 @@ class _InboxScreenState extends State<InboxScreen> {
               (Icons.group_outlined, 'New Group', () => const NewGroupScreen()),
               (Icons.campaign_outlined, 'Business Broadcast', () => const BroadcastScreen()),
               (Icons.groups_outlined, 'Business Communities', () => const NewGroupScreen(community: true)),
-              (Icons.devices_outlined, 'Linked Lists & Devices', () => const LinkedDevicesScreen()),
+              (Icons.devices_outlined, 'Linked Devices', () => const LinkedDevicesScreen()),
               (Icons.star_outline_rounded, 'Starred Messages', () => const StarredScreen()),
               (Icons.event_outlined, 'Events', () => const EventsScreen()),
               (Icons.settings_outlined, 'Settings', () => const SettingsScreen()),
