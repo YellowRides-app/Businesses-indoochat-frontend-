@@ -32,7 +32,7 @@ class LinkedDevicesScreen extends StatelessWidget {
                     children: [
                       Icon(Icons.devices_rounded, color: AppColors.primary),
                       const SizedBox(width: 10),
-                      Text(tr('Linked Devices ({0}/4 Active)', [s.linkedDevices.length]), style: AppText.labelLg),
+                      Expanded(child: Text(tr('Linked Devices ({0}/4 Active)', [s.linkedDevices.length]), style: AppText.labelLg)),
                     ],
                   ),
                   const SizedBox(height: 4),

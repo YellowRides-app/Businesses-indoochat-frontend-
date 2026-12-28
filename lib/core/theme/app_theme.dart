@@ -23,6 +23,7 @@ class AppTheme {
     final base = ThemeData(
       useMaterial3: true,
       fontFamily: family,
+      fontFamilyFallback: AppText.fallback,
       brightness: AppColors.dark ? Brightness.dark : Brightness.light,
       colorScheme: ColorScheme.fromSeed(
         seedColor: accent,
@@ -48,7 +49,11 @@ class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         foregroundColor: AppColors.ink,
-        titleTextStyle: GoogleFonts.plusJakartaSans(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.ink),
+        titleTextStyle: GoogleFonts.plusJakartaSans(
+          fontSize: 17,
+          fontWeight: FontWeight.w700,
+          color: AppColors.ink,
+        ).copyWith(fontFamilyFallback: AppText.fallback),
       ),
       dialogTheme: DialogThemeData(backgroundColor: AppColors.surface, surfaceTintColor: Colors.transparent),
       popupMenuTheme: PopupMenuThemeData(color: AppColors.surface, surfaceTintColor: Colors.transparent),
@@ -62,14 +67,18 @@ class AppTheme {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.dark ? const Color(0xFF22323A) : AppColors.ink,
-        contentTextStyle: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white),
+        contentTextStyle: GoogleFonts.plusJakartaSans(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: Colors.white,
+        ).copyWith(fontFamilyFallback: AppText.fallback),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.input,
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        hintStyle: GoogleFonts.plusJakartaSans(color: AppColors.ink3, fontSize: 15, fontWeight: FontWeight.w500),
+        hintStyle: GoogleFonts.plusJakartaSans(color: AppColors.ink3, fontSize: 15, fontWeight: FontWeight.w500).copyWith(fontFamilyFallback: AppText.fallback),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
         focusedBorder: OutlineInputBorder(
@@ -84,10 +93,17 @@ class AppTheme {
 /// Typography shortcuts from the design system.
 class AppText {
   AppText._();
+
+  /// Plus Jakarta Sans has no Greek or Cyrillic. Without this, Android writes Greek in its Coptic font, with the accents
+  /// in the wrong place. iPhones have no Roboto and choose a good font on their own.
+  static const fallback = ['Roboto', 'sans-serif'];
+
   // One font lookup per size and weight, not one per text on every rebuild.
   static final _fonts = <(double, FontWeight), TextStyle>{};
-  static TextStyle _s(double size, FontWeight w, [Color? c]) =>
-      (_fonts[(size, w)] ??= GoogleFonts.plusJakartaSans(fontSize: size, fontWeight: w)).copyWith(color: c ?? AppColors.ink);
+  static TextStyle _s(double size, FontWeight w, [Color? c]) => (_fonts[(size, w)] ??= GoogleFonts.plusJakartaSans(
+    fontSize: size,
+    fontWeight: w,
+  ).copyWith(fontFamilyFallback: fallback)).copyWith(color: c ?? AppColors.ink);
   static final _mono = GoogleFonts.jetBrainsMono(fontSize: 12.5, fontWeight: FontWeight.w600);
 
   /// Starts reading the bundled fonts, so the first screen already has them.

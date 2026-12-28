@@ -264,7 +264,7 @@ class _HowToCard extends StatelessWidget {
             children: [
               Icon(Icons.lightbulb_outline_rounded, color: AppColors.primary, size: 20),
               const SizedBox(width: 8),
-              Text(tr('How to create an event'), style: AppText.labelLg.copyWith(fontSize: 15)),
+              Expanded(child: Text(tr('How to create an event'), style: AppText.labelLg.copyWith(fontSize: 15))),
             ],
           ),
           const SizedBox(height: 12),

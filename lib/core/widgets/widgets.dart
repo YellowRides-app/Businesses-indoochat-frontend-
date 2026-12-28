@@ -352,9 +352,13 @@ class LabelChip extends StatelessWidget {
               ),
               const SizedBox(width: 6),
             ],
-            Text(
-              tr(text),
-              style: AppText.labelMd.copyWith(color: fg, fontSize: dot ? 13 : 12, fontWeight: FontWeight.w600),
+            Flexible(
+              child: Text(
+                tr(text),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.labelMd.copyWith(color: fg, fontSize: dot ? 13 : 12, fontWeight: FontWeight.w600),
+              ),
             ),
           ],
         ),
@@ -393,11 +397,15 @@ class FilterPill extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
               ],
-              Text(
-                tr(label),
-                style: AppText.labelMd.copyWith(
-                  color: selected ? AccentScope.of(context).deep : AppColors.ink2,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+              Flexible(
+                child: Text(
+                  tr(label),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.labelMd.copyWith(
+                    color: selected ? AccentScope.of(context).deep : AppColors.ink2,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                  ),
                 ),
               ),
             ],

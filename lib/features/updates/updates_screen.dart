@@ -191,10 +191,19 @@ class UpdatesScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                        FilledButton(
-                          style: FilledButton.styleFrom(backgroundColor: AppColors.primary, padding: const EdgeInsets.symmetric(horizontal: 14)),
-                          onPressed: () => push(const BroadcastScreen()),
-                          child: Text(tr('Post Update'), style: AppText.labelMd.copyWith(color: Colors.white)),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 140),
+                          child: FilledButton(
+                            style: FilledButton.styleFrom(backgroundColor: AppColors.primary, padding: const EdgeInsets.symmetric(horizontal: 14)),
+                            onPressed: () => push(const BroadcastScreen()),
+                            child: Text(
+                              tr('Post Update'),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: AppText.labelMd.copyWith(color: Colors.white),
+                            ),
+                          ),
                         ),
                       ],
                     ),

@@ -145,7 +145,7 @@ class _HowLabelsWork extends StatelessWidget {
             children: [
               Icon(Icons.lightbulb_outline_rounded, color: AppColors.primary, size: 20),
               const SizedBox(width: 8),
-              Text(tr('How labels work'), style: AppText.labelLg.copyWith(fontSize: 15)),
+              Expanded(child: Text(tr('How labels work'), style: AppText.labelLg.copyWith(fontSize: 15))),
             ],
           ),
           const SizedBox(height: 12),
@@ -391,7 +391,9 @@ Future<void> showLabelEditor(BuildContext context, {ChatLabel? existing}) async 
               Row(
                 children: [
                   Text(tr('Preview  '), style: AppText.sub),
-                  LabelChip(text: name.text.trim().isEmpty ? 'Label name' : name.text.trim(), fg: color, bg: color.withValues(alpha: 0.12), dot: true),
+                  Flexible(
+                    child: LabelChip(text: name.text.trim().isEmpty ? 'Label name' : name.text.trim(), fg: color, bg: color.withValues(alpha: 0.12), dot: true),
+                  ),
                 ],
               ),
               const SizedBox(height: 18),

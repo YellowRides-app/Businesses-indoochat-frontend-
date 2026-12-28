@@ -128,9 +128,10 @@ void main() {
     ),
   );
 
-  /// Runs [check] at every size (or only on the devices named in [only]) and reports all problems at once.
-  Future<void> everywhere(WidgetTester tester, Future<void> Function() check, {Set<String>? only}) async {
-    final problems = <String>{};
+  /// Runs [check] at every size (or only on the devices named in [only]) and reports all problems at once,
+  /// or adds them to [collect].
+  Future<void> everywhere(WidgetTester tester, Future<void> Function() check, {Set<String>? only, Set<String>? collect}) async {
+    final problems = collect ?? <String>{};
     final old = FlutterError.onError;
     await tester.runAsync(() async {
       state = newState();
@@ -155,7 +156,7 @@ void main() {
     }
     FlutterError.onError = old;
     tester.view.reset();
-    expect(problems, isEmpty, reason: problems.join('\n'));
+    if (collect == null) expect(problems, isEmpty, reason: problems.join('\n'));
   }
 
   Future<void> settle(WidgetTester tester) async {
@@ -221,37 +222,6 @@ void main() {
     testWidgets('page: ${p.key}', (tester) => everywhere(tester, () => look(tester, p.value())));
   }
 
-  // Hindi has nearly every text; the others are long, or run right to left.
-  for (final code in ['hi', 'ur', 'de', 'ta', 'ru', 'hu']) {
-    testWidgets('all pages in: $code', (tester) async {
-      await tester.runAsync(() => AppLocale.instance.choose(appLanguages.firstWhere((l) => l.code == code)));
-      final words = (jsonDecode(File('assets/l10n/$code.json').readAsStringSync()) as Map).cast<String, String>();
-      final forgotten = <String>{}; // shown in English although there is a translation
-      try {
-        for (final p in pages.entries) {
-          await everywhere(
-            tester,
-            () => look(
-              tester,
-              p.value(),
-              each: () {
-                if (p.key.contains('language')) return; // lists of languages show each English name
-                for (final t in tester.widgetList<RichText>(find.byType(RichText))) {
-                  final text = t.text.toPlainText();
-                  if ((words[text] ?? text) != text) forgotten.add('${p.key}: $text');
-                }
-              },
-            ),
-            only: {'small phone', 'iPhone Duo closed'},
-          );
-        }
-        expect(forgotten, isEmpty, reason: forgotten.join('\n'));
-      } finally {
-        await tester.runAsync(() => AppLocale.instance.choose(appLanguages.firstWhere((l) => l.code == 'en')));
-      }
-    }, tags: 'languages');
-  }
-
   for (final incoming in [true, false]) {
     testWidgets('page: ${incoming ? 'incoming' : 'active'} call', (tester) async {
       await everywhere(tester, () async {
@@ -280,26 +250,65 @@ void main() {
     'translation mode': showTranslationModeSheet,
     'toast': (c) => showToast(c, 'A longer message that has to wrap on small phones without being cut off'),
   };
-  for (final s in sheets.entries) {
-    testWidgets('sheet: ${s.key}', (tester) async {
-      await everywhere(tester, () async {
-        late BuildContext ctx;
-        await tester.pumpWidget(
-          app(
-            Scaffold(
-              body: Builder(
-                builder: (c) {
-                  ctx = c;
-                  return const SizedBox.expand();
-                },
-              ),
-            ),
+  Future<void> openSheet(WidgetTester tester, void Function(BuildContext) open) async {
+    late BuildContext ctx;
+    await tester.pumpWidget(
+      app(
+        Scaffold(
+          body: Builder(
+            builder: (c) {
+              ctx = c;
+              return const SizedBox.expand();
+            },
           ),
-        );
-        s.value(ctx);
-        await settle(tester);
-      });
-    });
+        ),
+      ),
+    );
+    open(ctx);
+    await settle(tester);
+  }
+
+  for (final s in sheets.entries) {
+    testWidgets('sheet: ${s.key}', (tester) => everywhere(tester, () => openSheet(tester, s.value)));
+  }
+
+  // Six languages with long words, wide letters or right-to-left text. Others: --dart-define=LANGS=fr,ja
+  const codes = String.fromEnvironment('LANGS', defaultValue: 'hi,ur,de,ta,ru,hu');
+  for (final code in codes.split(',')) {
+    testWidgets('all pages in: $code', (tester) async {
+      final language = appLanguages.firstWhere((l) => l.code == code);
+      await tester.runAsync(() => AppLocale.instance.choose(language));
+      final words = (jsonDecode(File('assets/l10n/${language.file ?? code}.json').readAsStringSync()) as Map).cast<String, String>();
+      final tooLong = <String>{};
+      final forgotten = <String>{}; // shown in English although there is a translation
+      try {
+        for (final p in pages.entries) {
+          await everywhere(
+            tester,
+            () => look(
+              tester,
+              p.value(),
+              each: () {
+                if (p.key.contains('language')) return; // lists of languages show each English name
+                for (final t in tester.widgetList<RichText>(find.byType(RichText))) {
+                  final text = t.text.toPlainText();
+                  if ((words[text] ?? text) != text) forgotten.add('${p.key}: $text');
+                }
+              },
+            ),
+            only: {'small phone', 'iPhone Duo closed'},
+            collect: tooLong,
+          );
+        }
+        for (final s in sheets.values) {
+          await everywhere(tester, () => openSheet(tester, s), only: {'small phone', 'iPhone Duo closed'}, collect: tooLong);
+        }
+        expect(tooLong, isEmpty, reason: tooLong.join('\n'));
+        expect(forgotten, isEmpty, reason: forgotten.join('\n'));
+      } finally {
+        await tester.runAsync(() => AppLocale.instance.choose(appLanguages.firstWhere((l) => l.code == 'en')));
+      }
+    }, tags: 'languages');
   }
 
   testWidgets('sheets: chat menu, attach, message menu', (tester) async {

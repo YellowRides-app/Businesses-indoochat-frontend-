@@ -49,12 +49,11 @@ class _InsightsScreenState extends State<InsightsScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Row(
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: [
-                for (final d in [7, 30]) ...[
-                  FilterPill(label: tr('Last {0} days', [d]), selected: _days == d, onTap: () => setState(() => _days = d)),
-                  const SizedBox(width: 8),
-                ],
+                for (final d in [7, 30]) FilterPill(label: tr('Last {0} days', [d]), selected: _days == d, onTap: () => setState(() => _days = d)),
               ],
             ),
             const SizedBox(height: 14),
@@ -209,9 +208,12 @@ class _Tile extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                value,
-                style: AppText.titleLg.copyWith(fontWeight: FontWeight.w800, color: color),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  value,
+                  style: AppText.titleLg.copyWith(fontWeight: FontWeight.w800, color: color),
+                ),
               ),
               Text(tr(label), maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.labelXs.copyWith(fontSize: 11.5)),
             ],

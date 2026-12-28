@@ -130,12 +130,15 @@ own menus have their own list (App Language, below). Once the backend is connect
 languages as IndooChat. The first start uses the phone's language when the app has it, otherwise English.
 The choice is saved on the phone. Only the words change: icons, logo and buttons stay in the same place, in Urdu, Arabic and Hebrew too.
 
-- The words are in `assets/l10n/<code>.json`: English text → translation. Hindi covers nearly the whole app;
-  the other languages cover the texts seen most (tabs, headings, settings, main buttons, the plan page).
-  Text that is not in the file stays in English. Ask someone who speaks the language to read a file before release.
+- The words are in `assets/l10n/<code>.json`: English text → translation. Every language covers the whole
+  app, about 990 texts each (pt-BR and pt-PT share one file). Backend Trace, a page for developers, stays in English.
+  A new text stays in English until it is added to the files. The translations were written by AI: ask someone who
+  speaks the language to read a file before release.
 - In code, write `tr('Order {0}', [id])`. The shared widgets (`TopBar`, `NavRow`, `PrimaryButton`, `showToast`…)
   translate their own labels. Texts sent to customers go through `forCustomer(() => …)` and stay in English.
 - `test/app_language_test.dart` fails when a file has a text the app no longer uses or a wrong `{0}`.
+- `flutter test --tags languages` opens every page and window in six languages and fails when a text does not fit.
+  Other languages: `flutter test --tags languages --dart-define=LANGS=fr,ja`.
 
 ## Translation plan
 

@@ -515,8 +515,10 @@ class _ScheduleCallScreenState extends State<ScheduleCallScreen> {
         children: [
           Icon(icon, color: AppColors.primary, size: 21),
           const SizedBox(width: 12),
-          Text(tr(label), style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
-          const Spacer(),
+          Expanded(
+            child: Text(tr(label), style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
+          ),
+          const SizedBox(width: 8),
           Text(
             tr(value),
             style: AppText.labelMd.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
