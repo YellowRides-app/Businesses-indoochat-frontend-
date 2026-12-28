@@ -11,7 +11,45 @@ import '../../core/widgets/widgets.dart';
 import '../../data/models/models.dart';
 import '../../state/app_state.dart';
 
-/// Tools → Manage your account → Instagram / Facebook. Only the public username is asked for, never a password.
+/// Settings → Facebook and Instagram: both pages of the business.
+class SocialAccountsScreen extends StatelessWidget {
+  const SocialAccountsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final social = context.watch<AppState>().profile?.social ?? const <SocialNetwork, String>{};
+    return Scaffold(
+      appBar: const TopBar(title: 'Facebook and Instagram'),
+      body: PageWidth(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            SectionCard(
+              child: Column(
+                children: [
+                  for (final n in SocialNetwork.values.reversed)
+                    NavRow(
+                      icon: n.icon,
+                      iconBg: n.color.withValues(alpha: 0.12),
+                      iconColor: n.color,
+                      title: n.title,
+                      subtitle: social[n] == null ? tr('Add your {0} account', [n.title]) : '@${social[n]}',
+                      showDivider: n != SocialNetwork.values.first,
+                      onTap: () => openPage(context, SocialAccountScreen(network: n)),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(tr('Customers see it on your business profile and can open it.'), textAlign: TextAlign.center, style: AppText.labelXs),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Tools or Settings → Instagram / Facebook. Only the public username is asked for, never a password.
 class SocialAccountScreen extends StatefulWidget {
   const SocialAccountScreen({super.key, required this.network});
   final SocialNetwork network;

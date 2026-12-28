@@ -28,7 +28,7 @@ Login before the backend is connected: enter any phone number, then any 4-digit 
 2. Swap them in for `MockBackend` in `lib/app.dart` (one place).
 3. No screen code changes.
 
-**Settings → Backend Trace (Dev)** lists every call the app makes and the store
+**Settings → Help and feedback → Backend Trace (Dev)** lists every call the app makes and the store
 (PostgreSQL / ScyllaDB / Redis) it maps to.
 
 Numbers that need server-side analytics (catalog views, daily message history,
@@ -74,7 +74,7 @@ rotation and split screen (`lib/core/layout/adaptive.dart`):
 
 ## Theme and chat look
 
-**Settings → Conversation Experience** sets the look for the whole app:
+**Settings → Appearance** (theme, collections) and **Settings → Chats** (wallpaper, bubbles) set the look for the whole app:
 
 - **Visual theme:** Follow system, Vibrant light, Onyx dark, or Smart schedule (dark from 8 PM to 7 AM)
 - **Theme collections (13):** IndooChat Teal (the brand, default), Emerald, Violet, Rose, Signature Blue and more. Each sets the app's
@@ -142,8 +142,18 @@ The choice is saved on the phone. Only the words change: icons, logo and buttons
 
 ## Translation plan
 
-**Settings → Translation plan** shows the price, characters left, days left and what is included, from
+**Settings → Language Intelligence → Translation plan** shows the price, characters left, days left and what is included, from
 `GET /subscription`. Payment is not part of the app: without a running plan the button only says so.
+
+## Settings
+
+Settings is not in the bottom bar. It opens from the "+" menu of Chats and Updates:
+
+- On top: business photo, QR code, "+" (accounts on this phone, "Add another account") and "Reserve username"
+- **Reserve username:** a new name, or the one from the Instagram or Facebook page. It becomes the chat link `indoo.biz/@name`
+- **More accounts:** `lib/state/accounts.dart` keeps one `AppState` per account; switching starts the app with that account's data
+- Then: linked devices, account, privacy, lists, chats, appearance, events, notifications, storage and data,
+  Facebook and Instagram, app language, language intelligence, help and feedback, invite a contact
 
 ## Structure
 
@@ -160,11 +170,12 @@ lib/
   data/mock/                     empty in-memory store used until the backend exists
   data/backend_trace.dart        logs which store each call would hit
   state/app_state.dart           app state (ChangeNotifier + provider)
+  state/accounts.dart            the accounts on this phone, one AppState each
   state/appearance.dart          theme, collections, wallpapers, bubble style, per-chat looks (saved on the phone)
   features/
     splash/                      logo + name while the app opens
     onboarding/                  phone login, OTP, language, profile setup
-    home/                        5-tab shell
+    home/                        4-tab shell
     chats/                       inbox, chat, labels, translation sheets, starred
     updates/                     status (add, privacy, archive) and channels, all from the Updates tab
     calls/ camera/
@@ -175,6 +186,7 @@ lib/
 test/responsive_test.dart        every screen at every device size
 test/translation_test.dart       what each translation mode may do
 test/updates_test.dart           status, archive, privacy, channels and the "+" menu of Updates
+test/settings_test.dart         rows of Settings, search, username, more than one account
 test/tools_test.dart             order and pages of Tools, services, Instagram / Facebook links
 test/smooth_test.dart            chat list, message cache, hidden tabs, language list
 tool/make_icons.swift            redraws the app icons

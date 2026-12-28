@@ -6,11 +6,15 @@ import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
+import '../../state/accounts.dart';
 import '../../state/app_state.dart';
 import 'otp_screen.dart';
 
 class PhoneLoginScreen extends StatefulWidget {
-  const PhoneLoginScreen({super.key});
+  const PhoneLoginScreen({super.key, this.onCancel});
+
+  /// Set when one more account is added: goes back to the account that was open.
+  final VoidCallback? onCancel;
 
   @override
   State<PhoneLoginScreen> createState() => _PhoneLoginScreenState();
@@ -41,8 +45,12 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
   bool get _valid => _phone.text.replaceAll(' ', '').length >= 9;
 
   Future<void> _next() async {
-    setState(() => _loading = true);
     final full = '$_code ${_phone.text.trim()}';
+    if (widget.onCancel != null && context.read<Accounts>().hasNumber(full)) {
+      showToast(context, 'This number is already on this phone', icon: Icons.error_outline_rounded);
+      return;
+    }
+    setState(() => _loading = true);
     await context.read<AppState>().sendOtp(full);
     if (!mounted) return;
     setState(() => _loading = false);
@@ -79,8 +87,14 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
   @override
   Widget build(BuildContext context) {
     final focused = _focus.hasFocus;
-    return Scaffold(
-      appBar: const TopBar(title: 'IndooChat Business', center: true, showBack: false),
+    final cancel = widget.onCancel;
+    final page = Scaffold(
+      appBar: cancel == null
+          ? const TopBar(title: 'IndooChat Business', center: true, showBack: false)
+          : TopBar(
+              title: 'Add another account',
+              leading: CircleIconBtn(icon: Icons.arrow_back_rounded, tooltip: 'Back', onTap: cancel),
+            ),
       body: PageWidth(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 28, 16, 16),
@@ -150,6 +164,14 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
       bottomNavigationBar: BottomCta(
         child: PrimaryButton(label: 'Next', loading: _loading, onPressed: _valid ? _next : null),
       ),
+    );
+    if (cancel == null) return page;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) cancel();
+      },
+      child: page,
     );
   }
 }

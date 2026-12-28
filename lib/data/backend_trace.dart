@@ -21,7 +21,7 @@ class TraceEntry {
 
 /// Records every mock backend call so the app can show which store
 /// (PostgreSQL / ScyllaDB / Redis) each action will use in production.
-/// Open it from Settings → Backend Trace.
+/// Open it from Settings → Help and feedback → Backend Trace.
 class BackendTrace extends ChangeNotifier {
   BackendTrace._();
   static final BackendTrace instance = BackendTrace._();

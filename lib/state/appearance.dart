@@ -87,7 +87,7 @@ class ChatLook {
   }
 }
 
-/// Settings → Conversation Experience: theme mode, theme collection, wallpaper, dimming and bubble style,
+/// Settings → Appearance and Chats: theme mode, theme collection, wallpaper, dimming and bubble style,
 /// for the whole app and (wallpaper, dimming, bubble) per chat.
 ///
 /// These are device settings: saved in appearance.json in the app's documents folder,

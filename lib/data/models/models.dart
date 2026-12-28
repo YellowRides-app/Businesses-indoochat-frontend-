@@ -29,6 +29,7 @@ class BusinessProfile {
     this.openNow = true,
     this.translationLanguage = 'English',
     this.logoPath,
+    this.username,
     Map<SocialNetwork, String>? social,
   }) : social = social ?? {};
 
@@ -47,6 +48,19 @@ class BusinessProfile {
   /// Local file until the media pipeline uploads it (R2 → `logo_url`).
   String? logoPath;
 
+  /// Reserved in Settings; null until then.
+  String? username;
+
+  static const usernameRules = '3 to 30 characters: small letters a–z, numbers, dot and underscore.';
+
+  /// [typed] as a username ("@My.Shop" → "my.shop"); null when it breaks [usernameRules].
+  static String? usernameFrom(String typed) {
+    final name = typed.trim().replaceFirst('@', '').toLowerCase();
+    return RegExp(r'^(?=.*[a-z])(?!.*\.\.)[a-z0-9_][a-z0-9._]{1,28}[a-z0-9_]$').hasMatch(name) ? name : null;
+  }
+
+  static String handleFor(String username) => 'indoo.biz/@$username';
+
   /// Usernames of the business's own pages.
   final Map<SocialNetwork, String> social;
 
@@ -60,6 +74,7 @@ class BusinessProfile {
     'address': address,
     'phone': phone,
     'handle': handle,
+    'username': username,
     'verified': verified,
     'open_now': openNow,
     'translation_language': translationLanguage,

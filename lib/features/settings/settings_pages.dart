@@ -8,7 +8,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
 import '../../data/backend_trace.dart';
 import '../../state/app_state.dart';
-import '../onboarding/phone_login_screen.dart';
+import 'accounts_sheet.dart';
+import 'backend_trace_screen.dart';
 
 // ───────────────────────────── shared pieces ─────────────────────────────
 
@@ -145,7 +146,7 @@ void _saved(BuildContext context, String what) {
   showToast(context, tr('{0} updated', [what]));
 }
 
-// ───────────────────────────── Account & 2-Step PIN ─────────────────────────────
+// ───────────────────────────── Account ─────────────────────────────
 
 class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key});
@@ -200,7 +201,6 @@ class AccountScreen extends StatelessWidget {
   }
 
   Future<void> _deleteAccount(BuildContext context) async {
-    final s = context.read<AppState>();
     final c = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
@@ -234,8 +234,7 @@ class AccountScreen extends StatelessWidget {
     );
     if (ok != true || !context.mounted) return;
     BackendTrace.instance.log('DELETE /business/account', BackendStore.postgres, 'Schedule account deletion');
-    s.logout();
-    Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const PhoneLoginScreen()), (_) => false);
+    logOut(context);
   }
 
   @override
@@ -243,7 +242,7 @@ class AccountScreen extends StatelessWidget {
     final s = context.watch<AppState>();
     final pinOn = s.twoStepPin != null;
     return Scaffold(
-      appBar: const TopBar(title: 'Account & 2-Step PIN'),
+      appBar: const TopBar(title: 'Account'),
       body: PageWidth(
         child: ListView(
           padding: const EdgeInsets.only(bottom: 24),
@@ -443,7 +442,7 @@ class PrivacyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
     return Scaffold(
-      appBar: const TopBar(title: 'Privacy & E2EE'),
+      appBar: const TopBar(title: 'Privacy'),
       body: PageWidth(
         child: ListView(
           padding: const EdgeInsets.only(bottom: 24),
@@ -685,7 +684,7 @@ class _StorageScreenState extends State<StorageScreen> {
       ..sort((a, b) => (s.chatStorageMb[b.id] ?? 0).compareTo(s.chatStorageMb[a.id] ?? 0));
 
     return Scaffold(
-      appBar: const TopBar(title: 'Storage & Cloud Backup'),
+      appBar: const TopBar(title: 'Storage and data'),
       body: PageWidth(
         child: ListView(
           padding: const EdgeInsets.only(bottom: 24),
@@ -782,7 +781,7 @@ class _StorageScreenState extends State<StorageScreen> {
   }
 }
 
-// ───────────────────────────── Help & Support ─────────────────────────────
+// ───────────────────────────── Help and feedback ─────────────────────────────
 
 class HelpScreen extends StatelessWidget {
   const HelpScreen({super.key});
@@ -802,7 +801,8 @@ class HelpScreen extends StatelessWidget {
     ('How do I create an event?', 'In Chats tap +, then Events → Create Event. Pick the date, time and place, then tick the customers to invite.'),
   ];
 
-  Future<void> _contact(BuildContext context) async {
+  /// Writes to support: a problem, or with [idea] what they like or miss.
+  Future<void> _contact(BuildContext context, {bool idea = false}) async {
     final c = TextEditingController();
     final sent = await showAppSheet<bool>(
       context: context,
@@ -814,9 +814,12 @@ class HelpScreen extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(tr('Contact support'), style: AppText.titleLg),
+                Text(tr(idea ? 'Send feedback' : 'Contact support'), style: AppText.titleLg),
                 const SizedBox(height: 4),
-                Text(tr('Describe the problem. We reply in this app within 24 hours.'), style: AppText.sub),
+                Text(
+                  tr(idea ? 'Tell us what you like and what is missing.' : 'Describe the problem. We reply in this app within 24 hours.'),
+                  style: AppText.sub,
+                ),
                 const SizedBox(height: 12),
                 ScrollSafeField(
                   child: TextField(
@@ -825,11 +828,11 @@ class HelpScreen extends StatelessWidget {
                     minLines: 4,
                     maxLines: 6,
                     onChanged: (_) => set(() {}),
-                    decoration: InputDecoration(hintText: tr('What went wrong?')),
+                    decoration: InputDecoration(hintText: tr(idea ? 'Your idea' : 'What went wrong?')),
                   ),
                 ),
                 const SizedBox(height: 14),
-                PrimaryButton(label: 'Send to support', onPressed: c.text.trim().length < 5 ? null : () => Navigator.pop(ctx, true)),
+                PrimaryButton(label: idea ? 'Send feedback' : 'Send to support', onPressed: c.text.trim().length < 5 ? null : () => Navigator.pop(ctx, true)),
               ],
             ),
           ),
@@ -837,6 +840,11 @@ class HelpScreen extends StatelessWidget {
       ),
     );
     if (sent != true || !context.mounted) return;
+    if (idea) {
+      BackendTrace.instance.log('POST /support/feedback', BackendStore.postgres, 'INSERT app_feedback');
+      showToast(context, 'Thank you! Your feedback was sent', icon: Icons.favorite_rounded);
+      return;
+    }
     final ticket = 'IC-${DateTime.now().millisecondsSinceEpoch % 100000}';
     BackendTrace.instance.log('POST /support/tickets', BackendStore.postgres, 'INSERT support_tickets $ticket');
     showToast(context, tr('Ticket {0} sent · we will reply within 24 h', [ticket]), icon: Icons.support_agent_rounded);
@@ -844,7 +852,7 @@ class HelpScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: const TopBar(title: 'Help center'),
+    appBar: const TopBar(title: 'Help and feedback'),
     body: PageWidth(
       child: ListView(
         padding: const EdgeInsets.only(bottom: 24),
@@ -853,7 +861,20 @@ class HelpScreen extends StatelessWidget {
             title: 'Get help',
             children: [
               _Row(icon: Icons.support_agent_rounded, title: 'Contact support', subtitle: 'Replies within 24 hours', onTap: () => _contact(context)),
-              _Row(icon: Icons.article_outlined, title: 'Terms & Privacy Policy', last: true, onTap: () => openPage(context, const _TermsScreen())),
+              _Row(
+                icon: Icons.lightbulb_outline_rounded,
+                title: 'Send feedback',
+                subtitle: 'Tell us what you like and what is missing.',
+                onTap: () => _contact(context, idea: true),
+              ),
+              _Row(icon: Icons.article_outlined, title: 'Terms & Privacy Policy', onTap: () => openPage(context, const _TermsScreen())),
+              _Row(
+                icon: Icons.storage_rounded,
+                title: 'Backend Trace (Dev)',
+                subtitle: 'See PostgreSQL / ScyllaDB / Redis calls',
+                last: true,
+                onTap: () => openPage(context, const BackendTraceScreen()),
+              ),
             ],
           ),
           Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 8), child: SmallCaps('Frequently asked questions')),

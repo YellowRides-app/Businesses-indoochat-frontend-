@@ -10,6 +10,7 @@ import '../../core/widgets/widgets.dart';
 import '../../data/models/languages.dart';
 import '../../state/app_state.dart';
 import 'translation_languages_screen.dart';
+import 'translation_plan_screen.dart';
 
 /// Settings → Language Intelligence: how customer messages are translated, and to which language.
 class LanguageIntelligenceScreen extends StatelessWidget {
@@ -71,6 +72,13 @@ class LanguageIntelligenceScreen extends StatelessWidget {
                     title: 'Translation languages',
                     value: 'On this phone',
                     onTap: () => openPage(context, const TranslationLanguagesScreen()),
+                  ),
+                  Divider(indent: 54, height: 1, color: AppColors.border),
+                  _LanguageRow(
+                    icon: Icons.workspace_premium_outlined,
+                    title: 'Translation plan',
+                    value: '45,000 characters / month',
+                    onTap: () => openPage(context, const TranslationPlanScreen()),
                   ),
                 ],
               ),

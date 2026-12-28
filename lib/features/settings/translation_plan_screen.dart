@@ -27,7 +27,7 @@ class _Shades {
       : const _Shades._(Color(0xFFF6F5F2), Colors.white, _ink, Color(0xFF716F6A), Color(0xFFE8E6E1));
 }
 
-/// Settings → Translation plan: price, characters left and what is included.
+/// Settings → Language Intelligence → Translation plan: price, characters left and what is included.
 class TranslationPlanScreen extends StatefulWidget {
   const TranslationPlanScreen({super.key});
 

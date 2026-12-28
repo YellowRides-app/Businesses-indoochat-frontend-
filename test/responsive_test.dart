@@ -52,6 +52,9 @@ import 'package:indoochat_business/features/tools/new_group_screen.dart';
 import 'package:indoochat_business/features/tools/quick_replies_screen.dart';
 import 'package:indoochat_business/features/updates/channel_screens.dart';
 import 'package:indoochat_business/features/updates/status_screens.dart';
+import 'package:indoochat_business/features/settings/accounts_sheet.dart';
+import 'package:indoochat_business/features/settings/username_screen.dart';
+import 'package:indoochat_business/state/accounts.dart';
 import 'package:indoochat_business/state/app_state.dart';
 import 'package:indoochat_business/state/appearance.dart';
 import 'package:material_ui/material_ui.dart';
@@ -117,6 +120,9 @@ void main() {
 
   Widget app(Widget home) => MultiProvider(
     providers: [
+      ChangeNotifierProvider(
+        create: (_) => Accounts(first: state, create: newState),
+      ),
       ChangeNotifierProvider.value(value: state),
       ChangeNotifierProvider.value(value: Appearance.instance),
     ],
@@ -174,14 +180,18 @@ void main() {
     'otp': () => const OtpScreen(),
     'language': () => const LanguageSelectScreen(),
     'profile setup': () => const ProfileSetupScreen(),
-    for (var i = 0; i < 5; i++) 'tab $i': () => HomeShell(initialTab: i),
+    for (var i = 0; i < 4; i++) 'tab $i': () => HomeShell(initialTab: i),
     'chat': () => ChatScreen(conversationId: state.conversations.firstOrNull?.id ?? '-'),
     'labels': () => const LabelsScreen(),
     'starred': () => const StarredScreen(),
     'schedule call': () => const ScheduleCallScreen(),
     'camera': () => const CameraScreen(),
     'linked devices': () => const LinkedDevicesScreen(),
-    'theme': () => const ChatsSettingsScreen(),
+    'appearance': () => const AppearanceScreen(),
+    'chats settings': () => const ChatsSettingsScreen(),
+    'username': () => const UsernameScreen(),
+    'facebook and instagram': () => const SocialAccountsScreen(),
+    'add account': () => PhoneLoginScreen(onCancel: () {}),
     'chat theme': () => const ChatsSettingsScreen(conversationId: 'x', chatName: 'A customer with a long name'),
     'backend trace': () => const BackendTraceScreen(),
     'account': () => const AccountScreen(),
@@ -189,7 +199,7 @@ void main() {
     'notifications': () => const NotificationsScreen(),
     'storage': () => const StorageScreen(),
     'help': () => const HelpScreen(),
-    'settings': () => const SettingsScreen(standalone: true),
+    'settings': () => const SettingsScreen(),
     'settings search': () => const SettingsSearchScreen(),
     'profile': () => const BusinessProfileHubScreen(),
     'translation languages': () => const TranslationLanguagesScreen(),
@@ -252,6 +262,7 @@ void main() {
   Message customerSays(String text) => Message(id: 'x', conversationId: '-', fromMe: false, time: '9:41 AM', text: text);
   final sheets = <String, void Function(BuildContext)>{
     'business QR': showBusinessQr,
+    'accounts': showAccounts,
     'call plan': showCallPlan,
     'new label': showLabelEditor,
     'add status': showAddStatus,

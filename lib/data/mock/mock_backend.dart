@@ -112,6 +112,15 @@ class MockBackend
     return _profile;
   }
 
+  static const _takenUsernames = {'indoochat', 'indoo', 'admin', 'support', 'help'};
+
+  @override
+  Future<bool> usernameAvailable(String name) async {
+    _trace.log('GET /business/username/$name', BackendStore.postgres, 'SELECT 1 FROM business_profiles WHERE username = …');
+    await _latency();
+    return !_takenUsernames.contains(name);
+  }
+
   // ─────────────────────── Catalog (PostgreSQL) ───────────────────────
 
   @override

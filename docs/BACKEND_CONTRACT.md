@@ -35,6 +35,10 @@ In the running app, **Settings → Backend Trace (Dev)** lists every call and th
 |---|---|---|
 | GET | `/business/profile` | cache `biz:profile:{id}` |
 | PUT | `/business/profile` | upsert `business_profiles`, `business_hours`; DEL cache. `instagram` and `facebook` are public usernames (or empty); no password or token is ever sent |
+| GET | `/business/username/{name}` | is the name free? 3–30 of a–z, 0–9, `.`, `_`; unique in `business_profiles.username` |
+
+The reserved name is saved with `PUT /business/profile` (`username`, and `handle` = `indoo.biz/@name`). The server must check again
+that it is free. Each account on the phone has its own login: its own JWT and refresh token, and its own WebSocket.
 
 ### Catalog — PostgreSQL (+ Redis cache)
 | GET | `/business/catalog` | cache `biz:catalog:{bizId}` |
@@ -102,6 +106,7 @@ Inbox filters: All, Unread, Favourites, Groups (`conversations.is_group`), and "
 | POST | `/business/backup` | Encrypted backup → R2 |
 | POST | `/business/account/report`, `DELETE /business/account` | PostgreSQL jobs |
 | POST | `/support/tickets` | PostgreSQL `support_tickets` |
+| POST | `/support/feedback` | PostgreSQL `app_feedback` |
 | POST | `/business/devices/link` `{session_id}` or `{code}` | Redis pending web session (from IndooWeb QR `indoo-web://link?d=…&s=…` or 8-char code) → PostgreSQL `linked_devices`, E2EE key exchange, max 4 |
 | DELETE | `/business/devices/{id}` | PostgreSQL `linked_devices` + revoke Redis session |
 | WS | `message.react` `{message_id, emoji\|null}` (same emoji again = remove) | ScyllaDB `message_reactions` (one per sender per message) |

@@ -159,6 +159,18 @@ class AppState extends ChangeNotifier {
     await saveProfile(p);
   }
 
+  Future<bool> usernameAvailable(String name) => business.usernameAvailable(name);
+
+  /// Gives the business the username [name]; its chat link and QR code use it from then on.
+  Future<void> reserveUsername(String name) async {
+    final p = profile;
+    if (p == null) return;
+    p
+      ..username = name
+      ..handle = BusinessProfile.handleFor(name);
+    await saveProfile(p);
+  }
+
   void setBusinessLanguage(String lang) {
     profile?.translationLanguage = lang;
     notifyListeners();
@@ -1062,10 +1074,15 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  @override
-  void dispose() {
+  /// Ends the call reminders and new messages of an account that left this phone.
+  void stop() {
     _reminderTimer?.cancel();
     _incomingSub?.cancel();
+  }
+
+  @override
+  void dispose() {
+    stop();
     super.dispose();
   }
 }

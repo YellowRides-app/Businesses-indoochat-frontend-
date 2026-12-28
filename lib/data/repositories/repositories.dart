@@ -28,6 +28,9 @@ abstract class BusinessRepository {
 
   /// POST/PUT /business/profile → PostgreSQL business_profiles + DEL cache
   Future<BusinessProfile> saveProfile(BusinessProfile profile);
+
+  /// GET /business/username/{name} → PostgreSQL; false when another account has it
+  Future<bool> usernameAvailable(String name);
 }
 
 abstract class CatalogRepository {

@@ -199,13 +199,11 @@ void main() {
     expect(find.text(tr('No language matches "{0}"', ['zzz'])), findsOneWidget);
   });
 
-  testWidgets('Settings shows both rows, in the chosen language', (tester) async {
-    await show(tester, const SettingsScreen(standalone: true));
+  testWidgets('Settings is in the chosen language', (tester) async {
+    await show(tester, const SettingsScreen());
     expect(find.text('App Language'), findsOneWidget);
-    expect(find.text('Translation plan'), findsOneWidget);
     await choose(tester, 'hi');
     expect(find.text('ऐप की भाषा'), findsOneWidget);
-    expect(find.text('अनुवाद प्लान'), findsOneWidget);
     expect(find.text('Notifications'), findsNothing);
   });
 

@@ -4,202 +4,171 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
+import '../../core/media/media.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
+import '../../data/models/models.dart';
 import '../../state/app_state.dart';
-import '../../core/media/media.dart';
-import '../home/home_shell.dart';
-import '../onboarding/phone_login_screen.dart';
+import '../chats/labels_screen.dart';
+import '../tools/events_screen.dart';
+import '../tools/social_account_screen.dart';
+import 'accounts_sheet.dart';
 import 'app_language_screen.dart';
 import 'backend_trace_screen.dart';
 import 'business_profile_hub_screen.dart';
 import 'chats_settings_screen.dart';
-import 'linked_devices_screen.dart';
 import 'language_intelligence_screen.dart';
+import 'linked_devices_screen.dart';
 import 'settings_pages.dart';
 import 'translation_languages_screen.dart';
 import 'translation_plan_screen.dart';
+import 'username_screen.dart';
 
-/// Tab 5 — Settings. `standalone` = pushed from the "+" menu (shows back).
+/// Settings, opened from the "+" menu of Chats and Updates.
+///
+/// On top the business photo, its QR code, "+" for another account and the username; then one row per page.
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key, this.standalone = false});
-  final bool standalone;
+  const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
-    final p = s.profile;
-    void push(Widget w) => openPage(context, w);
+    void push(Widget page) => openPage(context, page);
+    final social = s.profile?.social.values.map((name) => '@$name').join(' · ') ?? '';
 
-    final body = ListView(
-      padding: const EdgeInsets.only(bottom: 24),
+    final rows = <(IconData, String, String, VoidCallback)>[
+      (Icons.devices_outlined, 'Linked Devices', tr('IndooWeb Desktop ({0} active)', [s.linkedDevices.length]), () => push(const LinkedDevicesScreen())),
+      (Icons.key_outlined, 'Account', 'Security, Verification, Delete Account', () => push(const AccountScreen())),
+      (Icons.lock_outline_rounded, 'Privacy', 'Blocked Contacts, App Lock (Face ID)', () => push(const PrivacyScreen())),
+      (Icons.label_outline_rounded, 'Lists', 'Sort your chats with labels', () => push(const LabelsScreen())),
+      (Icons.chat_outlined, 'Chats', 'Wallpaper and bubble style', () => push(const ChatsSettingsScreen())),
+      (Icons.palette_outlined, 'Appearance', 'Light, dark and colours', () => push(const AppearanceScreen())),
+      (Icons.event_outlined, 'Events', 'Create events and invite customers', () => push(const EventsScreen())),
+      (Icons.notifications_none_rounded, 'Notifications', 'Customer alerts & custom ringtones', () => push(const NotificationsScreen())),
+      (Icons.cloud_done_outlined, 'Storage and data', 'Media, downloads and backup', () => push(const StorageScreen())),
+      (Icons.facebook_rounded, 'Facebook and Instagram', social.isEmpty ? 'Show your pages to customers' : social, () => push(const SocialAccountsScreen())),
+      (Icons.public_rounded, 'App Language', 'Change the language of the application', () => push(const AppLanguageScreen())),
+      (Icons.language_rounded, 'Language Intelligence', 'Universal translation engine and voice layers', () => push(const LanguageIntelligenceScreen())),
+      (Icons.help_outline_rounded, 'Help and feedback', 'Questions, support and your ideas', () => push(const HelpScreen())),
+      (Icons.person_add_alt_outlined, 'Invite a contact', 'Send your chat link', () => _invite(context, s.profile)),
+    ];
+
+    return Scaffold(
+      appBar: TopBar(
+        title: 'Settings',
+        actions: [CircleIconBtn(icon: Icons.search_rounded, tooltip: 'Search settings', onTap: () => push(const SettingsSearchScreen()))],
+      ),
+      body: PageWidth(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          children: [
+            const _ProfileHeader(),
+            const SizedBox(height: 18),
+            SectionCard(
+              child: Column(
+                children: [
+                  for (final (icon, title, subtitle, open) in rows)
+                    NavRow(icon: icon, title: title, subtitle: subtitle, showDivider: title != rows.last.$2, onTap: open),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            SectionCard(
+              child: NavRow(
+                icon: Icons.logout_rounded,
+                iconBg: AppColors.oosBg,
+                iconColor: AppColors.destructive,
+                title: 'Log out',
+                showDivider: false,
+                trailing: const SizedBox.shrink(),
+                onTap: () => logOut(context),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Center(child: Text(tr('IndooChat Business · v0.1.0'), style: AppText.labelXs)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Photo on the left, QR code and "+" on the right, and "@ Reserve username" centred below.
+class _ProfileHeader extends StatelessWidget {
+  const _ProfileHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.watch<AppState>().profile;
+    final username = p?.username;
+    return Column(
       children: [
-        if (!standalone)
-          TabHeader(
-            title: 'Settings',
-            actions: [CircleIconBtn(icon: Icons.search_rounded, tooltip: 'Search settings', onTap: () => push(const SettingsSearchScreen()))],
-          ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: SectionCard(
-            child: InkWell(
-              onTap: () => push(const BusinessProfileHubScreen()),
-              child: Padding(
-                padding: const EdgeInsets.all(14),
+        Row(
+          children: [
+            Expanded(
+              child: InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: () => openPage(context, const BusinessProfileHubScreen()),
                 child: Row(
                   children: [
-                    BusinessLogo(path: p?.logoPath, size: 60),
-                    const SizedBox(width: 14),
+                    BusinessLogo(path: p?.logoPath, size: 84),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Text(p?.name ?? '', style: AppText.labelLg.copyWith(fontSize: 16.5), overflow: TextOverflow.ellipsis),
-                              ),
-                              if (p?.verified ?? false) ...[const SizedBox(width: 4), Icon(Icons.verified_rounded, color: AppColors.primary, size: 18)],
-                            ],
-                          ),
+                          Text(p?.name ?? '', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.labelLg.copyWith(fontSize: 16)),
                           const SizedBox(height: 2),
-                          Text(tr('{0} · Open Now', [p?.phone ?? s.phone]), style: AppText.sub),
+                          Text(p?.phone ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.sub),
                         ],
                       ),
                     ),
-                    CircleIconBtn(icon: Icons.qr_code_2_rounded, fg: AppColors.primary, tooltip: 'Business QR code', onTap: () => showBusinessQr(context)),
                   ],
                 ),
               ),
             ),
-          ),
+            const SizedBox(width: 8),
+            CircleIconBtn(icon: Icons.qr_code_2_rounded, fg: AppColors.primary, tooltip: 'Business QR code', onTap: () => showBusinessQr(context)),
+            const SizedBox(width: 8),
+            CircleIconBtn(icon: Icons.add_rounded, fg: AppColors.primary, tooltip: 'Add another account', onTap: () => showAccounts(context)),
+          ],
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-          child: SectionCard(
-            child: Column(
-              children: [
-                NavRow(
-                  icon: Icons.business_center_outlined,
-                  iconBg: AppColors.primaryTint,
-                  iconColor: AppColors.primary,
-                  title: 'Business Tools',
-                  subtitle: 'Catalog, Greeting/Away, Quick Replies',
-                  onTap: () {
-                    if (standalone) Navigator.pop(context);
-                    HomeShell.switchTab(context, 3);
-                  },
-                ),
-                NavRow(
-                  icon: Icons.key_outlined,
-                  title: 'Account & 2-Step PIN',
-                  subtitle: 'Security, Verification, Delete Account',
-                  onTap: () => push(const AccountScreen()),
-                ),
-                NavRow(
-                  icon: Icons.lock_outline_rounded,
-                  title: 'Privacy & E2EE',
-                  subtitle: 'Blocked Contacts, App Lock (Face ID)',
-                  onTap: () => push(const PrivacyScreen()),
-                ),
-                NavRow(
-                  icon: Icons.chat_outlined,
-                  title: 'Conversation Experience',
-                  subtitle: 'Theme, wallpaper, bubble style',
-                  onTap: () => push(const ChatsSettingsScreen()),
-                ),
-                NavRow(
-                  icon: Icons.language_rounded,
-                  iconBg: AppColors.translationBg,
-                  iconColor: AppColors.translationText,
-                  title: 'Language Intelligence',
-                  subtitle: 'Universal translation engine and voice layers',
-                  onTap: () => push(const LanguageIntelligenceScreen()),
-                ),
-                NavRow(
-                  icon: Icons.workspace_premium_outlined,
-                  title: 'Translation plan',
-                  subtitle: '45,000 characters / month',
-                  onTap: () => push(const TranslationPlanScreen()),
-                ),
-                NavRow(
-                  icon: Icons.public_rounded,
-                  title: 'App Language',
-                  subtitle: 'Change the language of the application',
-                  onTap: () => push(const AppLanguageScreen()),
-                ),
-                NavRow(
-                  icon: Icons.devices_outlined,
-                  title: 'Linked Devices & Lists',
-                  subtitle: tr('IndooWeb Desktop ({0} active)', [s.linkedDevices.length]),
-                  onTap: () => push(const LinkedDevicesScreen()),
-                ),
-                NavRow(
-                  icon: Icons.notifications_none_rounded,
-                  title: 'Notifications',
-                  subtitle: 'Customer alerts & custom ringtones',
-                  onTap: () => push(const NotificationsScreen()),
-                ),
-                NavRow(
-                  icon: Icons.cloud_done_outlined,
-                  title: 'Storage & Cloud Backup',
-                  subtitle: 'R2 Media & Encrypted Backup',
-                  onTap: () => push(const StorageScreen()),
-                ),
-                NavRow(
-                  icon: Icons.help_outline_rounded,
-                  title: 'Help center',
-                  subtitle: 'Business Verification FAQ',
-                  showDivider: false,
-                  onTap: () => push(const HelpScreen()),
-                ),
-              ],
+        const SizedBox(height: 14),
+        Material(
+          color: AppColors.primaryTint,
+          shape: const StadiumBorder(),
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: () => openPage(context, const UsernameScreen()),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.alternate_email_rounded, size: 18, color: AppColors.primaryDeep),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      username ?? tr('Reserve username'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.labelMd.copyWith(color: AppColors.primaryDeep, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-          child: SectionCard(
-            child: Column(
-              children: [
-                NavRow(
-                  icon: Icons.storage_rounded,
-                  iconBg: AppColors.soft(const Color(0xFFFFF3E0)),
-                  iconColor: AppColors.pending,
-                  title: 'Backend Trace (Dev)',
-                  subtitle: 'See PostgreSQL / ScyllaDB / Redis calls',
-                  onTap: () => push(const BackendTraceScreen()),
-                ),
-                NavRow(
-                  icon: Icons.logout_rounded,
-                  iconBg: AppColors.oosBg,
-                  iconColor: AppColors.destructive,
-                  title: 'Log out',
-                  showDivider: false,
-                  trailing: const SizedBox.shrink(),
-                  onTap: () {
-                    s.logout();
-                    Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const PhoneLoginScreen()), (_) => false);
-                  },
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        Center(child: Text(tr('IndooChat Business · v0.1.0'), style: AppText.labelXs)),
       ],
     );
-
-    if (standalone) {
-      return Scaffold(
-        appBar: const TopBar(title: 'Settings'),
-        body: PageWidth(child: body),
-      );
-    }
-    return SafeArea(bottom: false, child: body);
   }
+}
+
+void _invite(BuildContext context, BusinessProfile? p) {
+  final handle = p?.handle ?? '';
+  shareLink(context, 'Chat with ${p?.name ?? 'us'} on IndooChat: https://${handle.isEmpty ? 'indoo.biz' : handle}', subject: 'IndooChat');
 }
 
 /// QR code sheet for sharing the business chat link.
@@ -265,20 +234,15 @@ class _SettingsSearchScreenState extends State<SettingsSearchScreen> {
   String _q = '';
 
   static final _entries = <(IconData, String, String, Widget Function())>[
+    (Icons.alternate_email_rounded, 'Username', 'reserve username name link instagram facebook', () => const UsernameScreen()),
     (Icons.storefront_rounded, 'Business profile', 'logo name address hours about category', () => const BusinessProfileHubScreen()),
-    (Icons.key_outlined, 'Account & 2-Step PIN', 'security pin number email verification delete account report', () => const AccountScreen()),
-    (
-      Icons.lock_outline_rounded,
-      'Privacy & E2EE',
-      'last seen online read receipts blocked block app lock face id timer encryption',
-      () => const PrivacyScreen(),
-    ),
-    (
-      Icons.chat_outlined,
-      'Conversation Experience',
-      'chats theme dark mode light night schedule collection accent colour color wallpaper background dimming bubble style',
-      () => const ChatsSettingsScreen(),
-    ),
+    (Icons.key_outlined, 'Account', '2-step security pin number email verification delete account report', () => const AccountScreen()),
+    (Icons.lock_outline_rounded, 'Privacy', 'last seen online read receipts blocked block app lock face id timer encryption', () => const PrivacyScreen()),
+    (Icons.chat_outlined, 'Chats', 'conversation experience wallpaper background dimming bubble style colour color', () => const ChatsSettingsScreen()),
+    (Icons.palette_outlined, 'Appearance', 'theme dark mode light night schedule collection accent colour color', () => const AppearanceScreen()),
+    (Icons.label_outline_rounded, 'Lists', 'labels filters sort chats', () => const LabelsScreen()),
+    (Icons.event_outlined, 'Events', 'create event invite calendar', () => const EventsScreen()),
+    (Icons.facebook_rounded, 'Facebook and Instagram', 'insta social page link', () => const SocialAccountsScreen()),
     (
       Icons.language_rounded,
       'Language Intelligence',
@@ -288,10 +252,10 @@ class _SettingsSearchScreenState extends State<SettingsSearchScreen> {
     (Icons.download_for_offline_outlined, 'Translation languages', 'download translate offline language packs', () => const TranslationLanguagesScreen()),
     (Icons.workspace_premium_outlined, 'Translation plan', 'premium characters price subscription translate', () => const TranslationPlanScreen()),
     (Icons.public_rounded, 'App Language', 'menus language hindi urdu english change', () => const AppLanguageScreen()),
-    (Icons.devices_outlined, 'Linked Devices', 'desktop web indooweb devices lists', () => const LinkedDevicesScreen()),
+    (Icons.devices_outlined, 'Linked Devices', 'desktop web indooweb devices', () => const LinkedDevicesScreen()),
     (Icons.notifications_none_rounded, 'Notifications', 'tone ringtone sound vibrate preview alerts orders', () => const NotificationsScreen()),
-    (Icons.cloud_done_outlined, 'Storage & Cloud Backup', 'media storage backup download clear data', () => const StorageScreen()),
-    (Icons.help_outline_rounded, 'Help center', 'faq contact support terms privacy policy', () => const HelpScreen()),
+    (Icons.cloud_done_outlined, 'Storage and data', 'media storage backup download clear data', () => const StorageScreen()),
+    (Icons.help_outline_rounded, 'Help and feedback', 'help center faq idea contact support terms privacy policy', () => const HelpScreen()),
     (Icons.storage_rounded, 'Backend Trace (Dev)', 'postgres scylla redis logs', () => const BackendTraceScreen()),
   ];
 

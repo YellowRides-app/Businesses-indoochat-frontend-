@@ -6,7 +6,7 @@ import '../theme/app_theme.dart';
 import '../widgets/brand_logo.dart';
 
 /// The app's own navigator: full-screen pages, toasts and the call reminder use it.
-final appNavigatorKey = GlobalKey<NavigatorState>();
+var appNavigatorKey = GlobalKey<NavigatorState>();
 
 /// Layout is chosen from the *window* size, never from the device model or its
 /// orientation, so it also follows folding, rotation, split screen and Stage Manager.

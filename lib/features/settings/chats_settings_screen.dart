@@ -14,10 +14,106 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
 import '../../state/appearance.dart';
 
-/// Settings → Conversation Experience (whole app) or ⋯ → Chat theme inside a chat ([conversationId] set).
-///
-/// Whole app: visual theme, theme collection, wallpaper, dimming, bubble style.
-/// One chat: its own wallpaper, dimming and bubble style, or back to the app default.
+/// Settings → Appearance: light or dark, and the colours of the whole app.
+class AppearanceScreen extends StatelessWidget {
+  const AppearanceScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final a = context.watch<Appearance>();
+    return Scaffold(
+      appBar: const TopBar(title: 'Appearance'),
+      body: PageWidth(
+        child: ListView(
+          padding: const EdgeInsets.only(top: 12, bottom: 40),
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: ChatPreview(look: a.lookFor(null)),
+            ),
+            const _LookHeader('Visual theme'),
+            const _ThemeModes(),
+            _LookHeader(tr('Theme collections · {0}', [Appearance.collections.length])),
+            _ThemeCollections(selected: a.collection, onPick: a.setCollection),
+            const SizedBox(height: 26),
+            Text(tr('Saved on this phone only.'), textAlign: TextAlign.center, style: AppText.labelXs),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LookHeader extends StatelessWidget {
+  const _LookHeader(this.text, {this.wholeApp = false});
+  final String text;
+  final bool wholeApp;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.fromSTEB(20, 26, 16, 10),
+    child: Row(
+      children: [
+        Expanded(child: SmallCaps(text)),
+        if (wholeApp) Text(tr('Whole app'), style: AppText.labelXs.copyWith(color: AppColors.ink3)),
+      ],
+    ),
+  );
+}
+
+/// Light, dark, like the phone, or by the clock.
+class _ThemeModes extends StatelessWidget {
+  const _ThemeModes();
+
+  @override
+  Widget build(BuildContext context) {
+    final a = context.watch<Appearance>();
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: SectionCard(
+        child: Column(
+          children: [
+            for (final t in Appearance.themes)
+              _RadioRow(
+                title: Appearance.themeLabels[t]!,
+                subtitle: Appearance.themeHints[t]!,
+                icon: switch (t) {
+                  'light' => Icons.light_mode_outlined,
+                  'dark' => Icons.dark_mode_outlined,
+                  'schedule' => Icons.schedule_rounded,
+                  _ => Icons.brightness_auto_outlined,
+                },
+                selected: a.theme == t,
+                last: t == Appearance.themes.last,
+                onTap: () => a.setTheme(t),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ThemeCollections extends StatelessWidget {
+  const _ThemeCollections({required this.selected, required this.onPick});
+  final int selected;
+  final ValueChanged<int> onPick;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 150,
+    child: ListView.separated(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      itemCount: Appearance.collections.length,
+      separatorBuilder: (_, _) => const SizedBox(width: 12),
+      itemBuilder: (_, i) => _CollectionCard(collection: Appearance.collections[i], selected: selected == i, onTap: () => onPick(i)),
+    ),
+  );
+}
+
+/// Settings → Chats: wallpaper, dimming and bubble style of all chats;
+/// or ⋯ → Chat theme inside a chat ([conversationId] set): the look of that chat, or back to the app default.
 class ChatsSettingsScreen extends StatefulWidget {
   const ChatsSettingsScreen({super.key, this.conversationId, this.chatName});
   final String? conversationId;
@@ -51,16 +147,6 @@ class _ChatsSettingsScreenState extends State<ChatsSettingsScreen> {
     final look = a.lookFor(_id);
     final shown = _dimDraft == null ? look : look.copyWith(dim: _dimDraft);
     const side = EdgeInsets.symmetric(horizontal: 16);
-    Widget header(String t, {bool wholeApp = false}) => Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(20, 26, 16, 10),
-      child: Row(
-        children: [
-          Expanded(child: SmallCaps(t)),
-          if (wholeApp && _id != null) Text(tr('Whole app'), style: AppText.labelXs.copyWith(color: AppColors.ink3)),
-        ],
-      ),
-    );
-    final selectedCollection = _id == null ? a.collection : (look.collection ?? a.collection);
 
     return Scaffold(
       appBar: TopBar(title: _id == null ? 'Conversation Experience' : 'Chat theme', subtitle: _id == null ? null : widget.chatName),
@@ -83,54 +169,20 @@ class _ChatsSettingsScreenState extends State<ChatsSettingsScreen> {
                 ),
               ),
 
-            // ── Visual theme ──
-            ...[
-              header('Visual theme', wholeApp: true),
-              Padding(
-                padding: side,
-                child: SectionCard(
-                  child: Column(
-                    children: [
-                      for (final t in Appearance.themes)
-                        _RadioRow(
-                          title: Appearance.themeLabels[t]!,
-                          subtitle: Appearance.themeHints[t]!,
-                          icon: switch (t) {
-                            'light' => Icons.light_mode_outlined,
-                            'dark' => Icons.dark_mode_outlined,
-                            'schedule' => Icons.schedule_rounded,
-                            _ => Icons.brightness_auto_outlined,
-                          },
-                          selected: a.theme == t,
-                          last: t == Appearance.themes.last,
-                          onTap: () => a.setTheme(t),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-
-              // ── Theme collections ──
-              header(tr('Theme collections · {0}', [Appearance.collections.length])),
-              SizedBox(
-                height: 150,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: side,
-                  itemCount: Appearance.collections.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 12),
-                  itemBuilder: (_, i) => _CollectionCard(
-                    collection: Appearance.collections[i],
-                    selected: selectedCollection == i,
-                    onTap: () => _id == null ? a.setCollection(i) : a.setLook(_id, look.copyWith(collection: i)),
-                  ),
-                ),
+            // The whole app has these on its own page: Settings → Appearance.
+            if (_id != null) ...[
+              const _LookHeader('Visual theme', wholeApp: true),
+              const _ThemeModes(),
+              _LookHeader(tr('Theme collections · {0}', [Appearance.collections.length])),
+              _ThemeCollections(
+                selected: look.collection ?? a.collection,
+                onPick: (i) => a.setLook(_id, look.copyWith(collection: i)),
               ),
             ],
 
             // ── Wallpaper dimming ──
             if (look.wallpaper != 'none') ...[
-              header('Wallpaper dimming'),
+              const _LookHeader('Wallpaper dimming'),
               Padding(
                 padding: side,
                 child: SectionCard(
@@ -159,7 +211,7 @@ class _ChatsSettingsScreenState extends State<ChatsSettingsScreen> {
             ],
 
             // ── Chat wallpaper ──
-            header(tr('Chat wallpaper · {0}', [Appearance.wallpapers.length])),
+            _LookHeader(tr('Chat wallpaper · {0}', [Appearance.wallpapers.length])),
             Padding(
               padding: side,
               child: GridView(
@@ -195,7 +247,7 @@ class _ChatsSettingsScreenState extends State<ChatsSettingsScreen> {
             ),
 
             // ── Bubble style ──
-            header('Bubble style'),
+            const _LookHeader('Bubble style'),
             SizedBox(
               height: 82,
               child: ListView(
@@ -678,7 +730,11 @@ class _BubbleTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(tr(label), style: AppText.labelXs.copyWith(fontSize: 11, color: selected ? AppColors.ink : AppColors.ink3)),
+              // One line in every language: a long colour name gets smaller, it never breaks in the middle.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(tr(label), maxLines: 1, style: AppText.labelXs.copyWith(fontSize: 11, color: selected ? AppColors.ink : AppColors.ink3)),
+              ),
             ],
           ),
         ),

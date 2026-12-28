@@ -70,7 +70,7 @@ class _InboxScreenState extends State<InboxScreen> {
               (Icons.devices_outlined, 'Linked Lists & Devices', () => const LinkedDevicesScreen()),
               (Icons.star_outline_rounded, 'Starred Messages', () => const StarredScreen()),
               (Icons.event_outlined, 'Events', () => const EventsScreen()),
-              (Icons.settings_outlined, 'Settings', () => const SettingsScreen(standalone: true)),
+              (Icons.settings_outlined, 'Settings', () => const SettingsScreen()),
             ],
           ),
         ],

@@ -10,7 +10,10 @@ import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'data/mock/mock_backend.dart';
 import 'features/calls/call_plan.dart';
+import 'features/home/home_shell.dart';
+import 'features/onboarding/phone_login_screen.dart';
 import 'features/splash/splash_screen.dart';
+import 'state/accounts.dart';
 import 'state/app_state.dart';
 import 'state/appearance.dart';
 
@@ -26,21 +29,28 @@ class _IndooChatBusinessAppState extends State<IndooChatBusinessApp> with Widget
   // Today: one in-memory MockBackend implements every repository.
   // Later: replace each argument with the real Api*Repository
   // (PostgreSQL / ScyllaDB / Redis behind the IndooChat Business API).
-  static final _backend = MockBackend();
-  final _state = AppState(
-    auth: _backend,
-    business: _backend,
-    catalog: _backend,
-    labelsRepo: _backend,
-    quickRepliesRepo: _backend,
-    automation: _backend,
-    messagesRepo: _backend,
-    translator: _backend,
-    callsRepo: _backend,
-    eventsRepo: _backend,
-    broadcasts: _backend,
-    updatesRepo: _backend,
-  );
+  static AppState _newState(MockBackend backend) => AppState(
+    auth: backend,
+    business: backend,
+    catalog: backend,
+    labelsRepo: backend,
+    quickRepliesRepo: backend,
+    automation: backend,
+    messagesRepo: backend,
+    translator: backend,
+    callsRepo: backend,
+    eventsRepo: backend,
+    broadcasts: backend,
+    updatesRepo: backend,
+  )..loadTranslationSettings();
+
+  /// One more account on this phone (Settings → "+").
+  static AppState _emptyState() => _newState(MockBackend());
+
+  final _accounts = Accounts(first: _newState(MockBackend()), create: _emptyState);
+
+  /// The first page: the splash, and after a change of account its login or its chats.
+  Widget _home = const SplashScreen();
 
   final _appearance = Appearance.instance;
 
@@ -48,14 +58,21 @@ class _IndooChatBusinessAppState extends State<IndooChatBusinessApp> with Widget
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _state.loadTranslationSettings();
+    _accounts.addListener(_onAccount);
     _appearance.addListener(_onAppearance);
     AppLocale.instance.addListener(_rebuildAll);
     applySystemBars();
   }
 
+  /// Another account: everything on screen starts again with that account's data.
+  void _onAccount() => setState(() {
+    appNavigatorKey = GlobalKey<NavigatorState>();
+    _home = _accounts.current.loggedIn ? const HomeShell() : PhoneLoginScreen(onCancel: _accounts.cancelAdding);
+  });
+
   @override
   void dispose() {
+    _accounts.removeListener(_onAccount);
     _appearance.removeListener(_onAppearance);
     AppLocale.instance.removeListener(_rebuildAll);
     WidgetsBinding.instance.removeObserver(this);
@@ -95,10 +112,12 @@ class _IndooChatBusinessAppState extends State<IndooChatBusinessApp> with Widget
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider.value(value: _state),
+        ChangeNotifierProvider.value(value: _accounts),
+        ChangeNotifierProvider.value(value: _accounts.current),
         ChangeNotifierProvider.value(value: _appearance),
       ],
       child: MaterialApp(
+        key: ObjectKey(_accounts.current),
         title: 'IndooChat Business',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.current(),
@@ -114,7 +133,7 @@ class _IndooChatBusinessAppState extends State<IndooChatBusinessApp> with Widget
             child: CallReminderHost(navigatorKey: appNavigatorKey, child: sameLayout(context, child)),
           ),
         ),
-        home: const SplashScreen(),
+        home: _home,
       ),
     );
   }

@@ -10,11 +10,10 @@ import '../../core/widgets/widgets.dart';
 import '../../state/app_state.dart';
 import '../calls/calls_screen.dart';
 import '../chats/inbox_screen.dart';
-import '../settings/settings_screen.dart';
 import '../tools/tools_hub_screen.dart';
 import '../updates/updates_screen.dart';
 
-/// 5 core tabs: Chats · Updates · Calls · Tools · Settings.
+/// 4 tabs: Chats · Updates · Calls · Tools. Settings opens from the "+" menu of Chats and Updates.
 /// Bottom bar on phones, rail on the left from [Breakpoints.rail]; list and page side by side from [Breakpoints.twoPane].
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, this.showWelcome = false, this.initialTab = 0});
@@ -38,7 +37,6 @@ class _HomeShellState extends State<HomeShell> {
     (Icons.view_carousel_rounded, Icons.view_carousel_outlined, 'Updates', UpdatesScreen(), 'Status and channels open here'),
     (Icons.call_rounded, Icons.call_outlined, 'Calls', CallsScreen(), 'Plan a call with a customer'),
     (Icons.business_center_rounded, Icons.business_center_outlined, 'Tools', ToolsHubScreen(), 'Pick a business tool to open it here'),
-    (Icons.settings_rounded, Icons.settings_outlined, 'Settings', SettingsScreen(), 'Pick a setting to change it here'),
   ];
   final _panes = [for (final _ in _tabs) GlobalKey<TabPanesState>()];
   final _bodyKey = GlobalKey();
@@ -163,7 +161,7 @@ class _QuietWhileHiddenState extends State<_QuietWhileHidden> {
   );
 }
 
-/// Floating pill with the 5 tabs, on phones.
+/// Floating pill with the tabs, on phones.
 class _BottomBar extends StatelessWidget {
   const _BottomBar({required this.items});
   final List<Widget> items;
@@ -189,7 +187,7 @@ class _BottomBar extends StatelessWidget {
   );
 }
 
-/// The same 5 tabs down the left side, on tablets, unfolded phones and in landscape.
+/// The same tabs down the left side, on tablets, unfolded phones and in landscape.
 class _Rail extends StatelessWidget {
   const _Rail({required this.items});
   final List<Widget> items;

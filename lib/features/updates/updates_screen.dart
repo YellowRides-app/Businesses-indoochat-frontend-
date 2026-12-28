@@ -40,7 +40,7 @@ class UpdatesScreen extends StatelessWidget {
                   (Icons.star_outline_rounded, 'Starred', () => const StarredScreen()),
                   (Icons.archive_outlined, 'Status archive settings', () => const StatusArchiveScreen()),
                   (Icons.event_outlined, 'Events', () => const EventsScreen()),
-                  (Icons.settings_outlined, 'Settings', () => const SettingsScreen(standalone: true)),
+                  (Icons.settings_outlined, 'Settings', () => const SettingsScreen()),
                 ],
               ),
             ],
