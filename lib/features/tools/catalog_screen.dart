@@ -32,6 +32,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     final collections = s.collections;
     var list = all.where((p) {
       if (_filter == 'Out of Stock' && p.inStock) return false;
+      if (_filter == 'Services') return p.isService && '${p.name} ${p.sku}'.toLowerCase().contains(_q.toLowerCase());
       if (_filter != 'All' && _filter != 'Out of Stock' && p.collection != _filter) return false;
       if (_q.isNotEmpty) return '${p.name} ${p.sku}'.toLowerCase().contains(_q.toLowerCase());
       return true;
@@ -48,7 +49,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
             tooltip: 'Share storefront',
             onTap: () => shareLink(context, 'Browse our catalog: https://${s.profile?.handle}/catalog', subject: s.profile?.name),
           ),
-          CircleIconBtn(icon: Icons.add_rounded, bg: AppColors.primary, fg: Colors.white, tooltip: 'Add product', onTap: edit),
+          CircleIconBtn(icon: Icons.add_rounded, bg: AppColors.primary, fg: Colors.white, tooltip: 'Add to catalog', onTap: edit),
         ],
       ),
       body: PageWidth(
@@ -64,10 +65,11 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
                 children: [
-                  for (final f in ['All', ...collections, 'Out of Stock']) ...[
+                  for (final f in ['All', ...collections, if (all.any((p) => p.isService)) 'Services', 'Out of Stock']) ...[
                     FilterPill(
                       label: switch (f) {
                         'All' => tr('All ({0})', [all.length]),
+                        'Services' => tr('Services ({0})', [all.where((p) => p.isService).length]),
                         'Out of Stock' => tr('Out of Stock ({0})', [all.where((p) => !p.inStock).length]),
                         _ => '${tr(f)} (${all.where((p) => p.collection == f).length})',
                       },
@@ -142,7 +144,7 @@ class _ProductRow extends StatelessWidget {
                     children: [
                       Text(p.name, style: AppText.labelLg.copyWith(fontSize: 15), maxLines: 1, overflow: TextOverflow.ellipsis),
                       const SizedBox(height: 2),
-                      Text('${formatInr(p.price)} · ${p.sku}', style: AppText.sub),
+                      Text(p.isService ? formatInr(p.price) : '${formatInr(p.price)} · ${p.sku}', style: AppText.sub),
                       const SizedBox(height: 8),
                       SizedBox(
                         width: double.infinity,
@@ -156,9 +158,11 @@ class _ProductRow extends StatelessWidget {
                               spacing: 6,
                               runSpacing: 6,
                               children: [
-                                p.inStock
-                                    ? LabelChip(text: tr('In Stock ({0})', [p.stock]), fg: AppColors.paid, bg: AppColors.paidBg)
-                                    : LabelChip(text: 'Out of Stock', fg: AppColors.oos, bg: AppColors.oosBg),
+                                LabelChip(
+                                  text: p.availability,
+                                  fg: p.inStock ? AppColors.paid : AppColors.oos,
+                                  bg: p.inStock ? AppColors.paidBg : AppColors.oosBg,
+                                ),
                                 if (!p.visible) LabelChip(text: 'Hidden', fg: AppColors.ink2, bg: AppColors.input),
                               ],
                             ),

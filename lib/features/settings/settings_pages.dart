@@ -799,7 +799,7 @@ class HelpScreen extends StatelessWidget {
     ('Can customers see my personal IndooChat?', 'No. IndooChat Business is a separate account with its own number, chats and profile.'),
     ('How do I share my catalog?', 'Open Tools → Catalog and tap the link icon, or tap the shop icon in any chat to send a product card.'),
     ('How do labels work?', 'In the Inbox tap + next to the filters, then Labels. Create a label and add the chats you want in it.'),
-    ('How do I create an event?', 'Open Tools → Events → Create Event. Pick the date, time and place, then tick the customers to invite.'),
+    ('How do I create an event?', 'In Chats tap +, then Events → Create Event. Pick the date, time and place, then tick the customers to invite.'),
   ];
 
   Future<void> _contact(BuildContext context) async {
@@ -844,7 +844,7 @@ class HelpScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: const TopBar(title: 'Help & Support'),
+    appBar: const TopBar(title: 'Help center'),
     body: PageWidth(
       child: ListView(
         padding: const EdgeInsets.only(bottom: 24),

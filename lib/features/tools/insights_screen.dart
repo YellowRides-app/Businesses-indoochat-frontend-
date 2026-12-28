@@ -147,7 +147,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                     ListTile(
                       leading: PhotoOrIcon(path: top[i].imagePath, icon: top[i].icon, bg: top[i].tint, size: 42, radius: 10),
                       title: Text(top[i].name, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
-                      subtitle: Text(tr('{0} · {1} in stock', [formatInr(top[i].price), top[i].stock]), style: AppText.labelXs),
+                      subtitle: Text('${formatInr(top[i].price)} · ${top[i].availability}', style: AppText.labelXs),
                       trailing: Text(tr('{0} shared', [shared[top[i].id] ?? 0]), style: AppText.labelMd.copyWith(color: AppColors.primary)),
                     ),
                 ],

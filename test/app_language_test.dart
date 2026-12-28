@@ -157,7 +157,7 @@ void main() {
     await locale.choose(language('es'));
     expect(tr('Settings'), 'Ajustes');
     expect(tr('No such text {0}', ['x']), 'No such text x');
-    expect(tr('{0} items · {1} in stock', ['{1}', 5]), '{1} artículos · 5 en stock');
+    expect(tr('{0} · {1} views', ['{1}', 5]), '{1} · 5 vistas');
     expect(forCustomer(() => tr('Settings')), 'Settings');
     expect(tr('Settings'), 'Ajustes');
   });

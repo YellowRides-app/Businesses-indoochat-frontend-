@@ -583,6 +583,18 @@ class FieldLabel extends StatelessWidget {
   );
 }
 
+/// Heading above a card on a tab ("Status", "Grow your business").
+class SectionHeading extends StatelessWidget {
+  const SectionHeading(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 18, 16, 10),
+    child: Text(tr(text), style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700)),
+  );
+}
+
 class SmallCaps extends StatelessWidget {
   const SmallCaps(this.text, {super.key, this.color});
   final String text;

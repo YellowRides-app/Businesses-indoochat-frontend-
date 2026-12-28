@@ -29,7 +29,8 @@ class BusinessProfile {
     this.openNow = true,
     this.translationLanguage = 'English',
     this.logoPath,
-  });
+    Map<SocialNetwork, String>? social,
+  }) : social = social ?? {};
 
   final String id;
   String name;
@@ -46,6 +47,9 @@ class BusinessProfile {
   /// Local file until the media pipeline uploads it (R2 → `logo_url`).
   String? logoPath;
 
+  /// Usernames of the business's own pages.
+  final Map<SocialNetwork, String> social;
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
@@ -59,7 +63,35 @@ class BusinessProfile {
     'verified': verified,
     'open_now': openNow,
     'translation_language': translationLanguage,
+    for (final n in SocialNetwork.values) n.name: social[n],
   };
+}
+
+/// Pages a business can show on its profile.
+enum SocialNetwork {
+  instagram('Instagram', Icons.photo_camera_outlined, Color(0xFFC13584), r'^[A-Za-z0-9._]{1,30}$'),
+  facebook('Facebook', Icons.facebook_rounded, Color(0xFF1877F2), r'^[A-Za-z0-9.\-]{2,75}$');
+
+  const SocialNetwork(this.title, this.icon, this.color, this._pattern);
+  final String title;
+  final IconData icon;
+  final Color color;
+  final String _pattern;
+
+  Uri link(String username) => Uri.https('www.$name.com', '/$username');
+
+  /// The username in "name", "@name" or a link to the page; null when there is none.
+  String? usernameFrom(String input) {
+    var text = input.trim();
+    if (text.contains('/')) {
+      final uri = Uri.tryParse(text.contains('://') ? text : 'https://$text');
+      if (uri == null || !RegExp('(^|\\.)$name\\.com\$').hasMatch(uri.host)) return null;
+      final parts = uri.pathSegments.where((p) => p.isNotEmpty).toList();
+      text = uri.queryParameters['id'] ?? (parts.isEmpty ? '' : parts.last);
+    }
+    if (text.startsWith('@')) text = text.substring(1);
+    return RegExp(_pattern).hasMatch(text) ? text : null;
+  }
 }
 
 class Product {
@@ -72,6 +104,7 @@ class Product {
     this.mrp,
     this.description = '',
     this.stock = 0,
+    this.isService = false,
     this.visible = true,
     this.sizes = const [],
     this.icon = Icons.checkroom_rounded,
@@ -87,6 +120,9 @@ class Product {
   String collection;
   String description;
   int stock;
+
+  /// Something the business does (stitching, repair); it has no stock.
+  bool isService;
   bool visible;
   List<String> sizes;
   IconData icon;
@@ -96,7 +132,12 @@ class Product {
   List<String> photos;
   String? get imagePath => photos.isEmpty ? null : photos.first;
 
-  bool get inStock => stock > 0;
+  bool get inStock => isService || stock > 0;
+  String get availability => isService
+      ? tr('Service')
+      : inStock
+      ? tr('In Stock ({0})', [stock])
+      : tr('Out of Stock');
 
   Product copy() => Product(
     id: id,
@@ -107,6 +148,7 @@ class Product {
     collection: collection,
     description: description,
     stock: stock,
+    isService: isService,
     visible: visible,
     sizes: List.of(sizes),
     icon: icon,
@@ -122,6 +164,7 @@ class Product {
     'sku': sku,
     'collection': collection,
     'description': description,
+    'type': isService ? 'service' : 'product',
     'stock': stock,
     'visible': visible,
     'sizes': sizes,

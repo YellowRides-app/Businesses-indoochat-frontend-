@@ -205,7 +205,7 @@ class _ChatViewState extends State<_ChatView> {
                     ListTile(
                       leading: PhotoOrIcon(path: p.imagePath, icon: p.icon, bg: p.tint, size: 46, radius: 12),
                       title: Text(p.name, style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
-                      subtitle: Text('${formatInr(p.price)} · ${p.inStock ? tr('In Stock ({0})', [p.stock]) : tr('Out of Stock')}', style: AppText.labelXs),
+                      subtitle: Text('${formatInr(p.price)} · ${p.availability}', style: AppText.labelXs),
                       trailing: Icon(Icons.send_rounded, color: AccentScope.of(ctx).primary),
                       onTap: () {
                         Navigator.pop(ctx);
@@ -890,7 +890,7 @@ class _ProductBubble extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(color: const Color(0xD90E161A), borderRadius: BorderRadius.circular(8)),
                           child: Text(
-                            p.inStock ? tr('In Stock · {0} left', [p.stock]) : tr('Out of Stock'),
+                            p.inStock && !p.isService ? tr('In Stock · {0} left', [p.stock]) : p.availability,
                             style: AppText.labelSm.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
                           ),
                         ),
@@ -921,7 +921,8 @@ class _ProductBubble extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 2),
-                      Text(tr('SKU: {0}{1}', [p.sku, p.sizes.isNotEmpty ? ' · ${p.sizes.join(', ')}' : '']), style: AppText.labelXs.copyWith(fontSize: 12)),
+                      if (!p.isService)
+                        Text(tr('SKU: {0}{1}', [p.sku, p.sizes.isNotEmpty ? ' · ${p.sizes.join(', ')}' : '']), style: AppText.labelXs.copyWith(fontSize: 12)),
                     ],
                   ),
                 ),

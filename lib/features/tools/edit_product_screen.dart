@@ -117,14 +117,14 @@ class _EditProductScreenState extends State<EditProductScreen> {
     await context.read<AppState>().saveProduct(_p);
     if (!mounted) return;
     Navigator.pop(context);
-    showToast(context, 'Product saved to Catalog');
+    showToast(context, _p.isService ? 'Service saved to Catalog' : 'Product saved to Catalog');
   }
 
   Future<void> _delete() async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(tr('Delete product?')),
+        title: Text(tr('Delete "{0}"?', [_p.name])),
         content: Text(tr('"{0}" will be removed from your catalog.', [_p.name])),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
@@ -139,7 +139,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
     await context.read<AppState>().deleteProduct(_p.id);
     if (!mounted) return;
     Navigator.pop(context);
-    showToast(context, 'Product deleted', icon: Icons.delete_outline_rounded);
+    showToast(context, _p.isService ? 'Service deleted' : 'Product deleted', icon: Icons.delete_outline_rounded);
   }
 
   @override
@@ -147,9 +147,14 @@ class _EditProductScreenState extends State<EditProductScreen> {
     final s = context.read<AppState>();
     return Scaffold(
       appBar: TopBar(
-        title: _isNew ? 'Add Product' : 'Edit Product',
+        title: switch ((_isNew, _p.isService)) {
+          (true, false) => 'Add Product',
+          (true, true) => 'Add Service',
+          (false, false) => 'Edit Product',
+          (false, true) => 'Edit Service',
+        },
         leading: const BackBtn(icon: Icons.close_rounded),
-        actions: [if (!_isNew) CircleIconBtn(icon: Icons.delete_outline_rounded, fg: AppColors.destructive, onTap: _delete, tooltip: 'Delete product')],
+        actions: [if (!_isNew) CircleIconBtn(icon: Icons.delete_outline_rounded, fg: AppColors.destructive, onTap: _delete, tooltip: 'Delete')],
       ),
       body: PageWidth(
         child: ListView(
@@ -223,7 +228,16 @@ class _EditProductScreenState extends State<EditProductScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            const FieldLabel('Product Name *'),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final service in [false, true])
+                  FilterPill(label: service ? 'Service' : 'Product', selected: _p.isService == service, onTap: () => setState(() => _p.isService = service)),
+              ],
+            ),
+            const SizedBox(height: 14),
+            FieldLabel(_p.isService ? 'Service Name *' : 'Product Name *'),
             ScrollSafeField(
               child: TextField(controller: _name, style: AppText.bodyLg.copyWith(fontSize: 15)),
             ),
@@ -245,18 +259,20 @@ class _EditProductScreenState extends State<EditProductScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const FieldLabel('SKU / Code'),
-                      ScrollSafeField(
-                        child: TextField(controller: _sku, style: AppText.bodyLg.copyWith(fontSize: 15)),
-                      ),
-                    ],
+                if (!_p.isService) ...[
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const FieldLabel('SKU / Code'),
+                        ScrollSafeField(
+                          child: TextField(controller: _sku, style: AppText.bodyLg.copyWith(fontSize: 15)),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
             const SizedBox(height: 10),
@@ -301,22 +317,26 @@ class _EditProductScreenState extends State<EditProductScreen> {
             ScrollSafeField(
               child: TextField(controller: _desc, maxLines: 4, minLines: 3, style: AppText.bodyMd.copyWith(fontSize: 15)),
             ),
-            const SizedBox(height: 10),
-            const FieldLabel('Stock Quantity'),
-            ScrollSafeField(
-              child: TextField(controller: _stock, keyboardType: TextInputType.number, style: AppText.bodyLg.copyWith(fontSize: 15)),
-            ),
+            if (!_p.isService) ...[
+              const SizedBox(height: 10),
+              const FieldLabel('Stock Quantity'),
+              ScrollSafeField(
+                child: TextField(controller: _stock, keyboardType: TextInputType.number, style: AppText.bodyLg.copyWith(fontSize: 15)),
+              ),
+            ],
             const SizedBox(height: 14),
             SectionCard(
               child: Column(
                 children: [
-                  _SwitchRow(
-                    title: 'In Stock',
-                    sub: "Show 'Create Order' CTA in chats",
-                    value: (int.tryParse(_stock.text) ?? 0) > 0,
-                    onChanged: (v) => setState(() => _stock.text = v ? (_p.stock > 0 ? '${_p.stock}' : '10') : '0'),
-                  ),
-                  const Divider(),
+                  if (!_p.isService) ...[
+                    _SwitchRow(
+                      title: 'In Stock',
+                      sub: "Show 'Create Order' CTA in chats",
+                      value: (int.tryParse(_stock.text) ?? 0) > 0,
+                      onChanged: (v) => setState(() => _stock.text = v ? (_p.stock > 0 ? '${_p.stock}' : '10') : '0'),
+                    ),
+                    const Divider(),
+                  ],
                   _SwitchRow(
                     title: 'Visible in Storefront',
                     sub: 'Customers can browse via store link',
@@ -330,7 +350,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
         ),
       ),
       bottomNavigationBar: BottomCta(
-        child: PrimaryButton(label: 'Save Product', loading: _saving, onPressed: _save),
+        child: PrimaryButton(label: _p.isService ? 'Save Service' : 'Save Product', loading: _saving, onPressed: _save),
       ),
     );
   }

@@ -34,13 +34,20 @@ In the running app, **Settings → Backend Trace (Dev)** lists every call and th
 | Method | Path | Notes |
 |---|---|---|
 | GET | `/business/profile` | cache `biz:profile:{id}` |
-| PUT | `/business/profile` | upsert `business_profiles`, `business_hours`; DEL cache |
+| PUT | `/business/profile` | upsert `business_profiles`, `business_hours`; DEL cache. `instagram` and `facebook` are public usernames (or empty); no password or token is ever sent |
 
 ### Catalog — PostgreSQL (+ Redis cache)
 | GET | `/business/catalog` | cache `biz:catalog:{bizId}` |
 |---|---|---|
-| PUT | `/business/catalog/{id}` | upsert; DEL cache |
+| PUT | `/business/catalog/{id}` | upsert; DEL cache. `type` is `product` or `service`; a service has no stock and is always available |
 | DELETE | `/business/catalog/{id}` | soft delete |
+
+### Insights — PostgreSQL + ScyllaDB (cached in Redis)
+| GET | `/business/insights?days=7` | `conversations`, `catalog_views`, `orders_created` for the card on top of Tools |
+|---|---|---|
+
+Reading Instagram or Facebook messages or insights inside the app is not part of this: it needs Meta's own
+API and the owner's sign-in there.
 
 ### Quick replies & automation — PostgreSQL (+ Redis)
 | GET/PUT/DELETE | `/business/quick-replies[/{id}]` | cache `biz:quick_replies:{id}` |

@@ -6,10 +6,12 @@ import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
+import '../../data/models/models.dart';
 import '../../state/app_state.dart';
 import '../../core/media/media.dart';
 import 'settings_pages.dart';
 import '../onboarding/profile_setup_screen.dart';
+import '../tools/social_account_screen.dart';
 import 'linked_devices_screen.dart';
 import 'settings_screen.dart';
 import 'language_intelligence_screen.dart';
@@ -112,6 +114,8 @@ class BusinessProfileHubScreen extends StatelessWidget {
                     subtitle: (p?.address ?? '').isEmpty ? 'Not added yet' : p!.address,
                     onTap: () => push(const ProfileSetupScreen(editMode: true)),
                   ),
+                  for (final MapEntry(key: network, value: username) in (p?.social ?? const <SocialNetwork, String>{}).entries)
+                    NavRow(icon: network.icon, title: network.title, subtitle: '@$username', onTap: () => openSocial(context, network, username)),
                   NavRow(
                     icon: Icons.devices_outlined,
                     title: 'Linked Devices (IndooWeb)',

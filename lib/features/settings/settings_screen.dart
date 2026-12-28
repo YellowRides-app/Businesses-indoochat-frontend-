@@ -149,7 +149,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 NavRow(
                   icon: Icons.help_outline_rounded,
-                  title: 'Help & Support',
+                  title: 'Help center',
                   subtitle: 'Business Verification FAQ',
                   showDivider: false,
                   onTap: () => push(const HelpScreen()),
@@ -291,7 +291,7 @@ class _SettingsSearchScreenState extends State<SettingsSearchScreen> {
     (Icons.devices_outlined, 'Linked Devices', 'desktop web indooweb devices lists', () => const LinkedDevicesScreen()),
     (Icons.notifications_none_rounded, 'Notifications', 'tone ringtone sound vibrate preview alerts orders', () => const NotificationsScreen()),
     (Icons.cloud_done_outlined, 'Storage & Cloud Backup', 'media storage backup download clear data', () => const StorageScreen()),
-    (Icons.help_outline_rounded, 'Help & Support', 'faq contact support terms privacy policy', () => const HelpScreen()),
+    (Icons.help_outline_rounded, 'Help center', 'faq contact support terms privacy policy', () => const HelpScreen()),
     (Icons.storage_rounded, 'Backend Trace (Dev)', 'postgres scylla redis logs', () => const BackendTraceScreen()),
   ];
 

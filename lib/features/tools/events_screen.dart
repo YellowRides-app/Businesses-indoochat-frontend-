@@ -10,7 +10,7 @@ import '../../data/models/models.dart';
 import '../../state/app_state.dart';
 import 'create_event_screen.dart';
 
-/// Tools → Events: a two-week schedule strip, the upcoming events grouped by
+/// "+" menu → Events: a two-week schedule strip, the upcoming events grouped by
 /// day, and a short "how to create" guide. Appointments are not part of this app.
 class EventsScreen extends StatefulWidget {
   const EventsScreen({super.key});

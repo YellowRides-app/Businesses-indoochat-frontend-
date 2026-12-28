@@ -45,14 +45,14 @@ class UpdatesScreen extends StatelessWidget {
               ),
             ],
           ),
-          const _Heading('Status'),
+          const SectionHeading('Status'),
           _Card(
             children: [
               _AddStatusRow(logo: s.profile?.logoPath),
               if (s.myStatuses.isNotEmpty) ...[const Divider(), _MyStatusRow(statuses: s.myStatuses)],
             ],
           ),
-          const _Heading('Channels'),
+          const SectionHeading('Channels'),
           _Card(
             children: [
               for (final c in s.channels) ...[_ChannelRow(channel: c), const Divider()],
@@ -68,17 +68,6 @@ class UpdatesScreen extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Heading extends StatelessWidget {
-  const _Heading(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
-    child: Text(tr(text), style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700)),
-  );
 }
 
 class _Card extends StatelessWidget {

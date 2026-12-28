@@ -151,6 +151,14 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Adds, changes or (null) removes the business's page on [network].
+  Future<void> setSocial(SocialNetwork network, String? username) async {
+    final p = profile;
+    if (p == null) return;
+    username == null ? p.social.remove(network) : p.social[network] = username;
+    await saveProfile(p);
+  }
+
   void setBusinessLanguage(String lang) {
     profile?.translationLanguage = lang;
     notifyListeners();

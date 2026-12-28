@@ -6,15 +6,19 @@ import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
+import '../../data/models/models.dart';
 import '../../state/app_state.dart';
+import '../chats/labels_screen.dart';
+import '../onboarding/profile_setup_screen.dart';
 import '../settings/business_profile_hub_screen.dart';
+import '../settings/settings_pages.dart';
 import '../settings/settings_screen.dart';
 import 'broadcast_screen.dart';
 import 'catalog_screen.dart';
 import 'insights_screen.dart';
-import 'events_screen.dart';
 import 'greeting_away_screen.dart';
 import 'quick_replies_screen.dart';
+import 'social_account_screen.dart';
 
 /// Tab 4 — Business Tools Hub.
 class ToolsHubScreen extends StatelessWidget {
@@ -61,7 +65,7 @@ class ToolsHubScreen extends StatelessWidget {
                   IntrinsicHeight(
                     child: Row(
                       children: [
-                        _Kpi(value: '${s.messagesSentCount}', label: 'Messages Sent', color: AppColors.primary),
+                        _Kpi(value: '${s.conversations.length}', label: 'Conversations', color: AppColors.primary),
                         VerticalDivider(color: AppColors.border),
                         // Catalog views need the backend's analytics; 0 until it is connected.
                         _Kpi(value: '0', label: 'Catalog Views', color: AppColors.ink),
@@ -74,85 +78,90 @@ class ToolsHubScreen extends StatelessWidget {
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: _FeatureCard(
-                      icon: Icons.storefront_outlined,
-                      title: 'Catalog',
-                      sub: 'Share products',
-                      highlight: true,
-                      onTap: () => push(const CatalogScreen()),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _FeatureCard(icon: Icons.campaign_outlined, title: 'Broadcast', sub: 'Send offers', onTap: () => push(const BroadcastScreen())),
-                  ),
-                ],
-              ),
+          const SectionHeading('Grow your business'),
+          _Options([
+            NavRow(
+              icon: Icons.storefront_outlined,
+              title: 'Business Profile',
+              subtitle: tr('{0} · Open Now', [s.profile?.name ?? '']),
+              onTap: () => push(const BusinessProfileHubScreen()),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: SectionCard(
-              child: Column(
-                children: [
-                  NavRow(
-                    icon: Icons.storefront_outlined,
-                    title: 'Business Profile',
-                    subtitle: tr('{0} · Open Now', [s.profile?.name ?? '']),
-                    onTap: () => push(const BusinessProfileHubScreen()),
-                  ),
-                  NavRow(
-                    icon: Icons.shopping_bag_outlined,
-                    title: 'Product Catalog',
-                    subtitle: tr('{0} items · {1} in stock', [s.products.length, s.inStockCount]),
-                    onTap: () => push(const CatalogScreen()),
-                  ),
-                  NavRow(
-                    icon: Icons.campaign_outlined,
-                    title: 'Business Broadcast',
-                    subtitle: 'Send offers to selected customers',
-                    onTap: () => push(const BroadcastScreen()),
-                  ),
-                  NavRow(
-                    icon: Icons.waving_hand_outlined,
-                    title: 'Greeting Message',
-                    subtitle: tr('{0} · New customers', [rules?.greetingEnabled ?? false ? tr('Active') : tr('Off')]),
-                    onTap: () => push(const GreetingAwayScreen()),
-                  ),
-                  NavRow(
-                    icon: Icons.bedtime_outlined,
-                    title: 'Away Message',
-                    subtitle: tr('{0} · Outside hours', [rules?.awayEnabled ?? false ? tr('Active') : tr('Off')]),
-                    onTap: () => push(const GreetingAwayScreen()),
-                  ),
-                  NavRow(
-                    icon: Icons.bolt_outlined,
-                    title: 'Quick Replies (/shortcuts)',
-                    subtitle: tr('{0} saved templates', [s.quickReplies.length]),
-                    onTap: () => push(const QuickRepliesScreen()),
-                  ),
-                  NavRow(
-                    icon: Icons.event_outlined,
-                    title: 'Events',
-                    subtitle: tr('{0} upcoming events', [s.upcomingEvents.length]),
-                    showDivider: false,
-                    onTap: () => push(const EventsScreen()),
-                  ),
-                ],
-              ),
+            NavRow(icon: Icons.shopping_bag_outlined, title: 'Catalog', subtitle: 'Show your products and services', onTap: () => push(const CatalogScreen())),
+            NavRow(
+              icon: Icons.campaign_outlined,
+              title: 'Business Broadcast',
+              subtitle: 'Send offers to selected customers',
+              showDivider: false,
+              onTap: () => push(const BroadcastScreen()),
             ),
-          ),
+          ]),
+          const SectionHeading('Organise your chats'),
+          _Options([
+            NavRow(icon: Icons.label_outline_rounded, title: 'Lists', subtitle: 'Sort your chats with labels', onTap: () => push(const LabelsScreen())),
+            NavRow(
+              icon: Icons.waving_hand_outlined,
+              title: 'Greeting Message',
+              subtitle: tr('{0} · New customers', [rules?.greetingEnabled ?? false ? tr('Active') : tr('Off')]),
+              onTap: () => push(const GreetingAwayScreen(away: false)),
+            ),
+            NavRow(
+              icon: Icons.bedtime_outlined,
+              title: 'Away Message',
+              subtitle: tr('{0} · Outside hours', [rules?.awayEnabled ?? false ? tr('Active') : tr('Off')]),
+              onTap: () => push(const GreetingAwayScreen(away: true)),
+            ),
+            NavRow(
+              icon: Icons.bolt_outlined,
+              title: 'Quick Replies',
+              subtitle: tr('{0} saved templates', [s.quickReplies.length]),
+              showDivider: false,
+              onTap: () => push(const QuickRepliesScreen()),
+            ),
+          ]),
+          const SectionHeading('Manage your account'),
+          _Options([
+            NavRow(
+              icon: Icons.account_circle_outlined,
+              title: 'Profile',
+              subtitle: 'Name, logo, hours and address',
+              onTap: () => push(const ProfileSetupScreen(editMode: true)),
+            ),
+            for (final n in SocialNetwork.values)
+              NavRow(
+                icon: n.icon,
+                iconBg: n.color.withValues(alpha: 0.12),
+                iconColor: n.color,
+                title: n.title,
+                subtitle: s.profile?.social[n] == null ? tr('Add your {0} account', [n.title]) : '@${s.profile!.social[n]}',
+                showDivider: n != SocialNetwork.values.last,
+                onTap: () => push(SocialAccountScreen(network: n)),
+              ),
+          ]),
+          const SectionHeading('Help center'),
+          _Options([
+            NavRow(
+              icon: Icons.help_outline_rounded,
+              title: 'Help center',
+              subtitle: 'Frequently asked questions',
+              showDivider: false,
+              onTap: () => push(const HelpScreen()),
+            ),
+          ]),
         ],
       ),
     );
   }
+}
+
+class _Options extends StatelessWidget {
+  const _Options(this.rows);
+  final List<Widget> rows;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    child: SectionCard(child: Column(children: rows)),
+  );
 }
 
 class _Kpi extends StatelessWidget {
@@ -174,43 +183,4 @@ class _Kpi extends StatelessWidget {
       ],
     ),
   );
-}
-
-class _FeatureCard extends StatelessWidget {
-  const _FeatureCard({required this.icon, required this.title, required this.sub, required this.onTap, this.highlight = false});
-  final IconData icon;
-  final String title;
-  final String sub;
-  final bool highlight;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return SectionCard(
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(color: highlight ? AppColors.primaryTint : AppColors.input, shape: BoxShape.circle),
-                    child: Icon(icon, color: highlight ? AppColors.primary : AppColors.ink2, size: 20),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(tr(title), style: AppText.labelLg.copyWith(fontSize: 16)),
-              Text(tr(sub), style: AppText.labelXs.copyWith(fontSize: 12, color: AppColors.ink2)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

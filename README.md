@@ -168,12 +168,14 @@ lib/
     chats/                       inbox, chat, labels, translation sheets, starred
     updates/                     status (add, privacy, archive) and channels, all from the Updates tab
     calls/ camera/
-    tools/                       catalog, quick replies, greeting/away,
-                                 broadcast, events, groups, insights
+    tools/                       the Tools tab (last 7 days, grow, organise, manage, help): catalog of products
+                                 and services, quick replies, greeting, away, broadcast, events, groups,
+                                 insights, Instagram / Facebook links
     settings/                    settings, chats (theme), profile hub, language intelligence, devices, trace
 test/responsive_test.dart        every screen at every device size
 test/translation_test.dart       what each translation mode may do
 test/updates_test.dart           status, archive, privacy, channels and the "+" menu of Updates
+test/tools_test.dart             order and pages of Tools, services, Instagram / Facebook links
 test/smooth_test.dart            chat list, message cache, hidden tabs, language list
 tool/make_icons.swift            redraws the app icons
 docs/BACKEND_CONTRACT.md         endpoints, stores and JSON the UI expects

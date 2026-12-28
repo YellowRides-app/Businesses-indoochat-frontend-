@@ -47,6 +47,7 @@ import 'package:indoochat_business/features/tools/edit_product_screen.dart';
 import 'package:indoochat_business/features/tools/events_screen.dart';
 import 'package:indoochat_business/features/tools/greeting_away_screen.dart';
 import 'package:indoochat_business/features/tools/insights_screen.dart';
+import 'package:indoochat_business/features/tools/social_account_screen.dart';
 import 'package:indoochat_business/features/tools/new_group_screen.dart';
 import 'package:indoochat_business/features/tools/quick_replies_screen.dart';
 import 'package:indoochat_business/features/updates/channel_screens.dart';
@@ -197,7 +198,12 @@ void main() {
     'translation plan': () => const TranslationPlanScreen(),
     'events': () => const EventsScreen(),
     'new event': () => const CreateEventScreen(),
-    'greeting': () => const GreetingAwayScreen(),
+    'greeting': () => const GreetingAwayScreen(away: false),
+    'away': () => const GreetingAwayScreen(away: true),
+    'instagram': () => const SocialAccountScreen(network: SocialNetwork.instagram),
+    'new service': () => EditProductScreen(
+      product: Product(id: 'sv', name: '', price: 0, sku: '', collection: '', isService: true),
+    ),
     'broadcast': () => const BroadcastScreen(),
     'catalog': () => const CatalogScreen(),
     'new product': () => const EditProductScreen(),
