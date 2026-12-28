@@ -35,7 +35,7 @@ class _HomeShellState extends State<HomeShell> {
 
   static const _tabs = <(IconData, IconData, String, Widget, String)>[
     (Icons.chat_bubble_rounded, Icons.chat_bubble_outline_rounded, 'Chats', InboxScreen(), 'Pick a chat to read and reply'),
-    (Icons.view_carousel_rounded, Icons.view_carousel_outlined, 'Updates', UpdatesScreen(), 'Status, catalog highlights and channels open here'),
+    (Icons.view_carousel_rounded, Icons.view_carousel_outlined, 'Updates', UpdatesScreen(), 'Status and channels open here'),
     (Icons.call_rounded, Icons.call_outlined, 'Calls', CallsScreen(), 'Plan a call with a customer'),
     (Icons.business_center_rounded, Icons.business_center_outlined, 'Tools', ToolsHubScreen(), 'Pick a business tool to open it here'),
     (Icons.settings_rounded, Icons.settings_outlined, 'Settings', SettingsScreen(), 'Pick a setting to change it here'),

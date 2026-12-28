@@ -63,6 +63,7 @@ void main() {
       callsRepo: b,
       eventsRepo: b,
       broadcasts: b,
+      updatesRepo: b,
     );
     addTearDown(state.dispose);
     tester.view.devicePixelRatio = 1;

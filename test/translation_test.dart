@@ -75,6 +75,7 @@ void main() {
         callsRepo: b,
         eventsRepo: b,
         broadcasts: b,
+        updatesRepo: b,
       );
       await state.loadAll();
       state.conversations

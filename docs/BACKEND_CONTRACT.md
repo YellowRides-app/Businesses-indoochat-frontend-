@@ -84,7 +84,11 @@ Inbox filters: All, Unread, Favourites, Groups (`conversations.is_group`), and "
 | POST | `/media/upload` (presigned) | R2 object → returns `media_url` for logo, product photos, group photo, chat media |
 | WS | `message.send` with `kind` = image / video / voice / document + `media_url`, `duration_sec` | ScyllaDB |
 | POST | `/business/groups` | PostgreSQL `groups`, `group_members` (photo_url, announce_only) |
-| POST/DELETE | `/business/status[/{id}]` | PostgreSQL `status_posts` + R2 media (24 h expiry) |
+| GET/POST/DELETE | `/business/status[/{id}]` | PostgreSQL `status_posts` + R2 media (`caption`, `posted_at`, `background` for text statuses, `privacy` + viewer ids). Customers see it for 24 h; after that GET still returns it to the business when the archive is on |
+| GET/PUT | `/business/status/settings` | PostgreSQL `business_settings`: `privacy` CONTACTS / EXCEPT / SELECTED, `except_viewer_ids` or `selected_viewer_ids`, `archive` (true/false). A change only applies to new statuses |
+| GET | `/users/me/channels` | PostgreSQL `channels` (name, description, photo_url, followers) with their latest `channel_updates` |
+| POST, PUT/DELETE | `/channels`, `/channels/{id}` | PostgreSQL `channels` |
+| POST/DELETE | `/channels/{id}/updates[/{update_id}]` | PostgreSQL `channel_updates` (text, media_url, posted_at) + fan-out to followers |
 | PUT | `/business/settings` | PostgreSQL `business_settings` (privacy, notifications, auto-download, backup) |
 | PUT | `/business/account/pin` | PostgreSQL (hashed 2-step PIN) |
 | POST/DELETE | `/business/blocked[/{customer_id}]` | PostgreSQL `blocked_contacts` |

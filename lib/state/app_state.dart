@@ -4,7 +4,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show IconData, Icons;
+import 'package:material_ui/material_ui.dart' show Color, IconData, Icons;
 import 'package:path_provider/path_provider.dart';
 
 import '../core/l10n/app_language.dart';
@@ -32,6 +32,7 @@ class AppState extends ChangeNotifier {
     required this.callsRepo,
     required this.eventsRepo,
     required this.broadcasts,
+    required this.updatesRepo,
   });
 
   final AuthRepository auth;
@@ -45,6 +46,7 @@ class AppState extends ChangeNotifier {
   final CallRepository callsRepo;
   final EventRepository eventsRepo;
   final BroadcastRepository broadcasts;
+  final UpdatesRepository updatesRepo;
 
   // ─── session ───
   String phone = '';
@@ -102,6 +104,7 @@ class AppState extends ChangeNotifier {
     _translationStatus.clear();
     subscription = null;
     chatTargetLanguage.clear();
+    archivedStatuses.clear();
     notifyListeners();
   }
 
@@ -116,6 +119,9 @@ class AppState extends ChangeNotifier {
       eventsRepo.listEvents(),
       labelsRepo.listLabels(),
       callsRepo.listScheduledCalls(),
+      updatesRepo.listStatuses(),
+      updatesRepo.statusSettings(),
+      updatesRepo.listChannels(),
     ]);
     profile = results[0] as BusinessProfile;
     products = results[1] as List<Product>;
@@ -126,6 +132,10 @@ class AppState extends ChangeNotifier {
     events = results[6] as List<BusinessEvent>;
     labels = results[7] as List<ChatLabel>;
     scheduledCalls = results[8] as List<ScheduledCall>;
+    myStatuses = results[9] as List<StatusPost>;
+    statusSettings = results[10] as StatusSettings;
+    channels = results[11] as List<Channel>;
+    _archiveOldStatuses(DateTime.now());
     loaded = true;
     _reminderTimer ??= Timer.periodic(const Duration(seconds: 10), (_) => _checkDueCalls());
 
@@ -270,16 +280,103 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  final List<StatusPost> myStatuses = [];
+  /// Statuses customers can see now, newest first.
+  List<StatusPost> myStatuses = [];
 
-  void postStatus({required String caption, String? imagePath, IconData? icon}) {
-    myStatuses.insert(0, StatusPost(id: newId('st'), caption: caption, time: _nowLabel(), imagePath: imagePath, icon: icon));
+  /// Statuses whose 24 hours are over; only the business sees them.
+  final List<StatusPost> archivedStatuses = [];
+  StatusSettings statusSettings = const StatusSettings();
+
+  void postStatus({required String caption, String? imagePath, String? videoPath, Color? background, IconData? icon}) {
+    final post = StatusPost(
+      id: newId('st'),
+      caption: caption,
+      postedAt: DateTime.now(),
+      imagePath: imagePath,
+      videoPath: videoPath,
+      background: background,
+      icon: icon,
+      audience: statusSettings.audience,
+    );
+    myStatuses.insert(0, post);
     notifyListeners();
+    updatesRepo.postStatus(post);
   }
 
   void deleteStatus(String id) {
     myStatuses.removeWhere((x) => x.id == id);
+    archivedStatuses.removeWhere((x) => x.id == id);
     notifyListeners();
+    updatesRepo.deleteStatus(id);
+  }
+
+  void setStatusAudience(StatusAudience audience) => _saveStatusSettings(StatusSettings(audience: audience, archive: statusSettings.archive));
+
+  void setStatusArchive(bool on) => _saveStatusSettings(StatusSettings(audience: statusSettings.audience, archive: on));
+
+  void _saveStatusSettings(StatusSettings settings) {
+    statusSettings = settings;
+    notifyListeners();
+    updatesRepo.saveStatusSettings(settings);
+  }
+
+  /// Takes statuses older than 24 hours away from customers: into the archive, or deleted when it is off.
+  bool _archiveOldStatuses(DateTime now) {
+    final old = myStatuses.where((x) => x.isOver(now)).toList();
+    if (old.isEmpty) return false;
+    myStatuses.removeWhere(old.contains);
+    if (statusSettings.archive) {
+      final known = {for (final x in archivedStatuses) x.id};
+      archivedStatuses.insertAll(0, old.where((x) => !known.contains(x.id)));
+    } else {
+      for (final x in old) {
+        updatesRepo.deleteStatus(x.id);
+      }
+    }
+    return true;
+  }
+
+  // ─────────────────────── channels ───────────────────────
+
+  List<Channel> channels = [];
+
+  Channel? channelById(String id) => channels.where((c) => c.id == id).firstOrNull;
+
+  String channelLink(Channel c) {
+    final handle = profile?.handle ?? '';
+    return 'https://${handle.isEmpty ? 'indoo.biz' : handle}/channel/${c.id}';
+  }
+
+  /// Creates a channel, or changes [existing]; returns its id.
+  Future<String> saveChannel({Channel? existing, required String name, required String description, String? photoPath}) async {
+    final c = existing ?? Channel(id: newId('ch'), name: name);
+    c
+      ..name = name
+      ..description = description
+      ..photoPath = photoPath;
+    await updatesRepo.saveChannel(c);
+    if (!channels.contains(c)) channels.insert(0, c);
+    notifyListeners();
+    return c.id;
+  }
+
+  Future<void> deleteChannel(String id) async {
+    await updatesRepo.deleteChannel(id);
+    channels.removeWhere((c) => c.id == id);
+    notifyListeners();
+  }
+
+  void postToChannel(Channel c, {required String text, String? imagePath}) {
+    final post = ChannelPost(id: newId('cp'), text: text, postedAt: DateTime.now(), imagePath: imagePath);
+    c.posts.insert(0, post);
+    notifyListeners();
+    updatesRepo.postToChannel(c.id, post);
+  }
+
+  void deleteChannelPost(Channel c, String postId) {
+    c.posts.removeWhere((p) => p.id == postId);
+    notifyListeners();
+    updatesRepo.deleteChannelPost(c.id, postId);
   }
 
   // ─────────────────────── settings (account / privacy / alerts / storage) ───────────────────────
@@ -888,7 +985,7 @@ class AppState extends ChangeNotifier {
   /// Runs every 10 s, but only rebuilds screens when something visible changes:
   /// a call becomes due, or a countdown label changes ("in 25 min" → "in 24 min").
   void _checkDueCalls() {
-    var changed = false;
+    var changed = _archiveOldStatuses(DateTime.now());
     if (dueCall == null && scheduledCalls.isNotEmpty) {
       for (final c in upcomingCalls) {
         if (c.isDue && !c.reminded) {

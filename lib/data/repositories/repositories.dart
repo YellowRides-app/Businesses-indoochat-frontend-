@@ -115,6 +115,29 @@ abstract class EventRepository {
   Future<BusinessEvent> createEvent(BusinessEvent event);
 }
 
+/// Updates tab. Statuses → PostgreSQL `status_posts` + R2 media; channels → the IndooChat channel service.
+abstract class UpdatesRepository {
+  /// GET /business/status — own statuses, the archived ones included
+  Future<List<StatusPost>> listStatuses();
+  Future<void> postStatus(StatusPost status);
+  Future<void> deleteStatus(String id);
+
+  /// GET/PUT /business/status/settings — who sees new statuses, and the archive
+  Future<StatusSettings> statusSettings();
+  Future<void> saveStatusSettings(StatusSettings settings);
+
+  /// GET /users/me/channels, with the latest updates of each
+  Future<List<Channel>> listChannels();
+
+  /// POST /channels, or PUT /channels/{id} when it exists
+  Future<Channel> saveChannel(Channel channel);
+  Future<void> deleteChannel(String id);
+
+  /// POST/DELETE /channels/{id}/updates[/{updateId}]
+  Future<void> postToChannel(String channelId, ChannelPost post);
+  Future<void> deleteChannelPost(String channelId, String postId);
+}
+
 abstract class BroadcastRepository {
   /// POST /business/broadcasts → PostgreSQL + fan-out queue
   Future<int> sendBroadcast(Broadcast broadcast);

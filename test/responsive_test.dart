@@ -49,7 +49,8 @@ import 'package:indoochat_business/features/tools/greeting_away_screen.dart';
 import 'package:indoochat_business/features/tools/insights_screen.dart';
 import 'package:indoochat_business/features/tools/new_group_screen.dart';
 import 'package:indoochat_business/features/tools/quick_replies_screen.dart';
-import 'package:indoochat_business/features/updates/updates_screen.dart';
+import 'package:indoochat_business/features/updates/channel_screens.dart';
+import 'package:indoochat_business/features/updates/status_screens.dart';
 import 'package:indoochat_business/state/app_state.dart';
 import 'package:indoochat_business/state/appearance.dart';
 import 'package:material_ui/material_ui.dart';
@@ -91,6 +92,7 @@ AppState newState() {
     callsRepo: b,
     eventsRepo: b,
     broadcasts: b,
+    updatesRepo: b,
   );
 }
 
@@ -203,7 +205,11 @@ void main() {
     'new group': () => const NewGroupScreen(),
     'quick replies': () => const QuickRepliesScreen(),
     'my status': () => const MyStatusScreen(),
-    'updates search': () => const UpdatesSearchScreen(),
+    'text status': () => const TextStatusScreen(),
+    'status privacy': () => const StatusPrivacyScreen(),
+    'status archive': () => const StatusArchiveScreen(),
+    'new channel': () => const EditChannelScreen(),
+    'channel': () => ChannelScreen(channelId: state.channels.firstOrNull?.id ?? '-'),
   };
   Future<void> look(WidgetTester tester, Widget page, {VoidCallback? each}) async {
     await tester.pumpWidget(app(page));
@@ -242,6 +248,7 @@ void main() {
     'business QR': showBusinessQr,
     'call plan': showCallPlan,
     'new label': showLabelEditor,
+    'add status': showAddStatus,
     'choose photo': (c) => choosePhoto(c, title: 'Product photo', canRemove: true),
     'pick one': (c) => pickOne(c, title: 'Pick', options: [for (var i = 0; i < 9; i++) 'Option $i'], current: 'Option 1'),
     'chat language': (c) => showTargetLanguagePicker(c, state.conversations.firstOrNull?.id ?? '-'),

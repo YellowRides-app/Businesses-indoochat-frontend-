@@ -5,6 +5,7 @@ import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/plus_menu.dart';
 import '../../core/widgets/widgets.dart';
 import '../../data/models/languages.dart';
 import '../../data/models/models.dart';
@@ -40,60 +41,6 @@ class _InboxScreenState extends State<InboxScreen> {
     super.dispose();
   }
 
-  final _menuButton = GlobalKey();
-
-  void _openMenu() {
-    final items = <(IconData, String, Widget Function())>[
-      (Icons.group_outlined, 'New Group', () => const NewGroupScreen()),
-      (Icons.campaign_outlined, 'Business Broadcast', () => const BroadcastScreen()),
-      (Icons.groups_outlined, 'Business Communities', () => const NewGroupScreen(community: true)),
-      (Icons.devices_outlined, 'Linked Lists & Devices', () => const LinkedDevicesScreen()),
-      (Icons.star_outline_rounded, 'Starred Messages', () => const StarredScreen()),
-      (Icons.event_outlined, 'Events', () => const EventsScreen()),
-      (Icons.settings_outlined, 'Settings', () => const SettingsScreen(standalone: true)),
-    ];
-    // Under the button, wherever the list pane is in the window.
-    final button = _menuButton.currentContext!.findRenderObject()! as RenderBox;
-    final overlay = Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
-    final position = RelativeRect.fromRect(
-      Rect.fromPoints(
-        button.localToGlobal(button.size.bottomLeft(const Offset(0, 6)), ancestor: overlay),
-        button.localToGlobal(button.size.bottomRight(const Offset(0, 6)), ancestor: overlay),
-      ),
-      Offset.zero & overlay.size,
-    );
-    showMenu<int>(
-      context: context,
-      position: position,
-      color: AppColors.surface,
-      surfaceTintColor: Colors.transparent,
-      elevation: 12,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: AppColors.border),
-      ),
-      items: [
-        for (var i = 0; i < items.length; i++)
-          PopupMenuItem<int>(
-            value: i,
-            height: 46,
-            child: Row(
-              children: [
-                Icon(items[i].$1, color: AppColors.primary, size: 21),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Text(tr(items[i].$2), style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
-                ),
-              ],
-            ),
-          ),
-      ],
-    ).then((i) {
-      if (i == null || !mounted) return;
-      openPage(context, items[i].$3());
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
@@ -115,13 +62,16 @@ class _InboxScreenState extends State<InboxScreen> {
         title: 'Inbox',
         actions: [
           CircleIconBtn(icon: Icons.photo_camera_outlined, tooltip: 'Open camera', onTap: () => openFullScreen(context, const CameraScreen())),
-          CircleIconBtn(
-            key: _menuButton,
-            icon: Icons.add_rounded,
-            tooltip: 'Business quick actions',
-            bg: AppColors.primary,
-            fg: Colors.white,
-            onTap: _openMenu,
+          PlusMenuButton(
+            items: [
+              (Icons.group_outlined, 'New Group', () => const NewGroupScreen()),
+              (Icons.campaign_outlined, 'Business Broadcast', () => const BroadcastScreen()),
+              (Icons.groups_outlined, 'Business Communities', () => const NewGroupScreen(community: true)),
+              (Icons.devices_outlined, 'Linked Lists & Devices', () => const LinkedDevicesScreen()),
+              (Icons.star_outline_rounded, 'Starred Messages', () => const StarredScreen()),
+              (Icons.event_outlined, 'Events', () => const EventsScreen()),
+              (Icons.settings_outlined, 'Settings', () => const SettingsScreen(standalone: true)),
+            ],
           ),
         ],
       ),

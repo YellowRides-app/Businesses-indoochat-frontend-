@@ -39,6 +39,7 @@ class _IndooChatBusinessAppState extends State<IndooChatBusinessApp> with Widget
     callsRepo: _backend,
     eventsRepo: _backend,
     broadcasts: _backend,
+    updatesRepo: _backend,
   );
 
   final _appearance = Appearance.instance;

@@ -445,13 +445,104 @@ class StarredItem {
 
 /// A business status update (Updates tab). Media goes to R2, row to PostgreSQL.
 class StatusPost {
-  StatusPost({required this.id, required this.caption, required this.time, this.imagePath, this.icon, this.views = 0});
+  StatusPost({
+    required this.id,
+    required this.caption,
+    required this.postedAt,
+    this.imagePath,
+    this.videoPath,
+    this.background,
+    this.icon,
+    this.audience = const StatusAudience(),
+    this.views = 0,
+  });
   final String id;
   final String caption;
-  final String time;
+  final DateTime postedAt;
   final String? imagePath;
+  final String? videoPath;
+
+  /// Set for a text status: the colour behind [caption].
+  final Color? background;
   final IconData? icon;
+
+  /// Who may see it, fixed when it was posted.
+  final StatusAudience audience;
   int views;
+
+  static const lifetime = Duration(hours: 24);
+
+  bool isOver(DateTime now) => !postedAt.add(lifetime).isAfter(now);
+
+  /// "Today · 4:35 PM"
+  String get time => formatPosted(postedAt);
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'caption': caption,
+    'posted_at': postedAt.toIso8601String(),
+    'background': background?.toARGB32(),
+    ...audience.toJson(),
+  };
+}
+
+/// "Today · 4:35 PM", "Yesterday · 4:35 PM" or "Sat, 20 Dec · 4:35 PM"
+String formatPosted(DateTime d) {
+  final yesterday = DateTime.now().subtract(const Duration(days: 1));
+  return '${isSameDay(d, yesterday) ? tr('Yesterday') : formatEventDay(d)} · ${formatClock(d)}';
+}
+
+/// Same three choices as the IndooChat status service.
+enum StatusPrivacy { contacts, except, selected }
+
+/// Who sees a status: every contact, everyone but [customerIds], or only [customerIds].
+class StatusAudience {
+  const StatusAudience({this.privacy = StatusPrivacy.contacts, this.customerIds = const {}});
+  final StatusPrivacy privacy;
+  final Set<String> customerIds;
+
+  Map<String, dynamic> toJson() => {
+    'privacy': privacy.name.toUpperCase(),
+    if (privacy == StatusPrivacy.except) 'except_viewer_ids': [...customerIds],
+    if (privacy == StatusPrivacy.selected) 'selected_viewer_ids': [...customerIds],
+  };
+}
+
+/// Updates → + → Status privacy and Status archive settings.
+class StatusSettings {
+  const StatusSettings({this.audience = const StatusAudience(), this.archive = true});
+  final StatusAudience audience;
+
+  /// Keep statuses in the archive when their 24 hours are over.
+  final bool archive;
+
+  Map<String, dynamic> toJson() => {...audience.toJson(), 'archive': archive};
+}
+
+/// A channel the business posts updates to; customers follow it and only read.
+class Channel {
+  Channel({required this.id, required this.name, this.description = '', this.photoPath, this.followers = 0, List<ChannelPost>? posts}) : posts = posts ?? [];
+  final String id;
+  String name;
+  String description;
+  String? photoPath;
+  int followers;
+
+  /// Newest first.
+  final List<ChannelPost> posts;
+
+  Map<String, dynamic> toJson() => {'id': id, 'name': name, 'description': description, 'followers': followers};
+}
+
+class ChannelPost {
+  ChannelPost({required this.id, required this.text, required this.postedAt, this.imagePath});
+  final String id;
+  final String text;
+  final DateTime postedAt;
+  final String? imagePath;
+  String get time => formatPosted(postedAt);
+
+  Map<String, dynamic> toJson() => {'id': id, 'text': text, 'posted_at': postedAt.toIso8601String()};
 }
 
 /// 75 → "1:15"

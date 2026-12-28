@@ -279,6 +279,7 @@ class _CapturedScreenState extends State<CapturedScreen> {
     context.read<AppState>().postStatus(
       caption: _caption.text.trim(),
       imagePath: widget.isVideo ? null : widget.path,
+      videoPath: widget.isVideo ? widget.path : null,
       icon: widget.isVideo ? Icons.videocam_rounded : null,
     );
     _done('Posted to your business status', Icons.amp_stories_rounded);

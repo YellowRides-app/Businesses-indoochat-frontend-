@@ -24,6 +24,7 @@ class MockBackend
         TranslationRepository,
         CallRepository,
         EventRepository,
+        UpdatesRepository,
         BroadcastRepository {
   MockBackend() {
     _seed();
@@ -48,6 +49,9 @@ class MockBackend
   late List<CallLog> _calls;
   late List<ScheduledCall> _scheduledCalls;
   late List<BusinessEvent> _events;
+  late List<Channel> _channels;
+  late List<StatusPost> _statuses;
+  late StatusSettings _statusSettings;
   late List<ChatLabel> _labels;
 
   /// Starts empty: no demo business, customers, chats, products or history.
@@ -70,6 +74,9 @@ class MockBackend
     _calls = [];
     _scheduledCalls = [];
     _events = [];
+    _channels = [];
+    _statuses = [];
+    _statusSettings = const StatusSettings();
   }
 
   // ─────────────────────────── Auth (Redis) ───────────────────────────
@@ -328,6 +335,63 @@ class MockBackend
     await _latency();
     _events.insert(0, event);
     return event;
+  }
+
+  @override
+  Future<List<StatusPost>> listStatuses() async {
+    _trace.log('GET /business/status', BackendStore.postgres, 'SELECT * FROM status_posts ORDER BY posted_at DESC');
+    return List.of(_statuses);
+  }
+
+  @override
+  Future<void> postStatus(StatusPost status) async {
+    _trace.log('POST /business/status', BackendStore.postgres, 'INSERT status_posts · ${status.audience.privacy.name} · visible for 24 h');
+    _statuses.insert(0, status);
+  }
+
+  @override
+  Future<void> deleteStatus(String id) async {
+    _trace.log('DELETE /business/status/$id', BackendStore.postgres, 'DELETE FROM status_posts WHERE id = $id');
+    _statuses.removeWhere((x) => x.id == id);
+  }
+
+  @override
+  Future<StatusSettings> statusSettings() async => _statusSettings;
+
+  @override
+  Future<void> saveStatusSettings(StatusSettings settings) async {
+    _trace.log('PUT /business/status/settings', BackendStore.postgres, 'UPDATE business_settings ${settings.toJson()}');
+    _statusSettings = settings;
+  }
+
+  @override
+  Future<List<Channel>> listChannels() async {
+    _trace.log('GET /users/me/channels', BackendStore.postgres, 'SELECT * FROM channels JOIN channel_updates');
+    return List.of(_channels);
+  }
+
+  @override
+  Future<Channel> saveChannel(Channel channel) async {
+    _trace.log('PUT /channels/${channel.id}', BackendStore.postgres, 'UPSERT channels "${channel.name}"');
+    await _latency();
+    if (!_channels.any((c) => c.id == channel.id)) _channels.insert(0, channel);
+    return channel;
+  }
+
+  @override
+  Future<void> deleteChannel(String id) async {
+    _trace.log('DELETE /channels/$id', BackendStore.postgres, 'DELETE FROM channels WHERE id = $id');
+    _channels.removeWhere((c) => c.id == id);
+  }
+
+  @override
+  Future<void> postToChannel(String channelId, ChannelPost post) async {
+    _trace.log('POST /channels/$channelId/updates', BackendStore.postgres, 'INSERT channel_updates → fan-out to followers');
+  }
+
+  @override
+  Future<void> deleteChannelPost(String channelId, String postId) async {
+    _trace.log('DELETE /channels/$channelId/updates/$postId', BackendStore.postgres, 'DELETE FROM channel_updates WHERE id = $postId');
   }
 
   String newEventId() => _id('ev');
