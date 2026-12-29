@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/l10n/app_language.dart';
 import '../../core/layout/adaptive.dart';
+import '../../core/media/media.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/brand_logo.dart';
@@ -10,6 +13,7 @@ import '../../core/widgets/widgets.dart';
 import '../../state/app_state.dart';
 import '../calls/calls_screen.dart';
 import '../chats/inbox_screen.dart';
+import '../settings/business_profile_hub_screen.dart';
 import '../tools/tools_hub_screen.dart';
 import '../updates/updates_screen.dart';
 
@@ -41,8 +45,18 @@ class _HomeShellState extends State<HomeShell> {
   final _panes = [for (final _ in _tabs) GlobalKey<TabPanesState>()];
   final _bodyKey = GlobalKey();
 
-  /// Tabs opened so far. The others are built when they are first tapped.
+  /// Tabs built so far. The others follow one by one while nothing else happens, so the first tap on them is instant.
   final _opened = <int>{};
+  Timer? _next;
+
+  void _buildNextTab() {
+    _next = Timer(const Duration(milliseconds: 500), () {
+      final i = [for (var i = 0; i < _tabs.length; i++) i].where((i) => !_opened.contains(i)).firstOrNull;
+      if (i == null) return;
+      setState(() => _opened.add(i));
+      _buildNextTab();
+    });
+  }
 
   void _select(int i) {
     // Tapping the open tab again goes back to its list.
@@ -54,6 +68,7 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   void dispose() {
+    _next?.cancel();
     HomeShell.tab.removeListener(_onTab);
     super.dispose();
   }
@@ -63,6 +78,7 @@ class _HomeShellState extends State<HomeShell> {
     super.initState();
     HomeShell.tab.value = widget.initialTab;
     HomeShell.tab.addListener(_onTab);
+    _buildNextTab();
     if (widget.showWelcome) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) showToast(context, 'Business Profile Created');
@@ -110,7 +126,7 @@ class _HomeShellState extends State<HomeShell> {
           : Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Rail(items: items),
+                _Rail(items: items, onProfile: () => _panes[_tab].currentState?.open(const BusinessProfileHubScreen())),
                 VerticalDivider(width: 1, color: AppColors.border),
                 Expanded(
                   child: MediaQuery.removePadding(context: context, removeLeft: true, child: body),
@@ -189,8 +205,9 @@ class _BottomBar extends StatelessWidget {
 
 /// The same tabs down the left side, on tablets, unfolded phones and in landscape.
 class _Rail extends StatelessWidget {
-  const _Rail({required this.items});
+  const _Rail({required this.items, required this.onProfile});
   final List<Widget> items;
+  final VoidCallback onProfile;
 
   @override
   Widget build(BuildContext context) {
@@ -206,16 +223,34 @@ class _Rail extends StatelessWidget {
             child: Column(
               children: [
                 if (!short) ...[const SizedBox(height: 4), const BrandLogo(size: 44), const SizedBox(height: 18)],
-                for (final i in items)
-                  Flexible(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 2),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxHeight: 60),
-                        child: SizedBox.expand(child: i),
-                      ),
+                Expanded(
+                  child: Column(
+                    children: [
+                      for (final i in items)
+                        Flexible(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 2),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxHeight: 60),
+                              child: SizedBox.expand(child: i),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: short ? 4 : 8),
+                Semantics(
+                  button: true,
+                  child: Tooltip(
+                    message: tr('Business Profile'),
+                    child: InkResponse(
+                      onTap: onProfile,
+                      radius: 30,
+                      child: BusinessLogo(path: context.select<AppState, String?>((s) => s.profile?.logoPath), size: short ? 38 : 48),
                     ),
                   ),
+                ),
               ],
             ),
           ),

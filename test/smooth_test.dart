@@ -92,6 +92,26 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
+  testWidgets('after login the newest chats open at once, and stay unread until then', (tester) async {
+    await start(tester);
+    await tester.runAsync(() async {
+      await state.sendOtp('+91 98290 12345');
+      await state.verifyOtp('1234');
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    for (final c in state.conversations.take(12)) {
+      expect(state.hasMessages(c.id), isTrue, reason: c.id);
+    }
+    final c = state.conversations.where((c) => c.unread > 0).firstOrNull;
+    if (c == null) return; // the copy without demo data
+    await tester.pumpWidget(app(ChatScreen(conversationId: c.id)));
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+    expect(c.unread, 0);
+    await tester.pumpWidget(app(const SizedBox()));
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('a short chat starts at the top, oldest first', (tester) async {
     await start(tester);
     await tester.runAsync(() => addChat('short', 2));

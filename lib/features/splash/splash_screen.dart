@@ -14,7 +14,7 @@ import '../onboarding/phone_login_screen.dart';
 /// The phone's own launch screen shows the same logo, size and background
 /// (ios LaunchScreen.storyboard, android splash_logo.xml), so the name simply appears under it.
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key, this.duration = const Duration(milliseconds: 2000)});
+  const SplashScreen({super.key, this.duration = const Duration(milliseconds: 1200)});
   final Duration duration;
 
   static const logoSize = 120.0;
@@ -24,7 +24,7 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
-  late final _intro = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
+  late final _intro = AnimationController(vsync: this, duration: const Duration(milliseconds: 500));
   late final _name = CurvedAnimation(parent: _intro, curve: Curves.easeOutCubic);
   late final Timer _next;
 
@@ -36,7 +36,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
         PageRouteBuilder<void>(
-          transitionDuration: const Duration(milliseconds: 350),
+          transitionDuration: const Duration(milliseconds: 250),
           pageBuilder: (_, _, _) => const PhoneLoginScreen(),
           transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
         ),

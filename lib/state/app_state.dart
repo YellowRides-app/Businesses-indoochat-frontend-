@@ -142,6 +142,7 @@ class AppState extends ChangeNotifier {
     _incomingSub ??= messagesRepo.incoming().listen(_onIncoming);
     notifyListeners();
     _translateAll();
+    _loadNewestChats();
   }
 
   // ─────────────────────────── profile ───────────────────────────
@@ -546,8 +547,28 @@ class AppState extends ChangeNotifier {
   final _openedChats = <String>{};
   final _hiddenMessages = <String>{}; // "Delete for me"
 
-  /// True once a chat has been opened: its messages stay in memory, so opening it again needs no wait.
+  /// True once a chat has been loaded: its messages stay in memory, so opening it again needs no wait.
   bool hasMessages(String convId) => _openedChats.contains(convId);
+
+  /// Puts the messages of the newest chats in memory, so they open without a wait.
+  Future<void> _loadNewestChats() async {
+    for (final c in conversations.take(12).toList()) {
+      if (hasMessages(c.id)) continue;
+      final List<Message> loaded;
+      try {
+        loaded = await messagesRepo.listMessages(c.id);
+      } catch (_) {
+        return; // Offline: each chat loads when it is opened.
+      }
+      // Logged out, or opened by the user in the meantime.
+      if (!loggedIn || hasMessages(c.id) || (messages[c.id]?.isNotEmpty ?? false)) continue;
+      messages[c.id] = [
+        for (final m in loaded)
+          if (!_hiddenMessages.contains(m.id)) m,
+      ];
+      _openedChats.add(c.id);
+    }
+  }
 
   /// Loads a chat's messages, or refreshes the ones already in memory.
   Future<List<Message>> openConversation(String convId) async {

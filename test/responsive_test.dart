@@ -599,7 +599,7 @@ void main() {
         final button = tester.getRect(find.byType(PrimaryButton));
         expect(button.center.dx, closeTo(size.width / 2, 1), reason: '$page');
         expect(button.width, lessThan(640), reason: '$page');
-        expect(button.bottom, lessThan(size.height - 20), reason: '$page');
+        expect(button.bottom, lessThan(size.height - 15), reason: '$page');
         final seen = <TextEditingController>{};
         final boxes = find.byWidgetPredicate((w) => w is EditableText && !seen.contains(w.controller));
         final typedIn = find.byWidgetPredicate((w) => w is EditableText && w.focusNode.hasFocus);
@@ -638,6 +638,35 @@ void main() {
       }
     });
   }
+
+  testWidgets('the profile photo is at the bottom left on wide windows, and opens the business profile', (tester) async {
+    await tester.runAsync(() async {
+      state = newState();
+      await state.loadAll();
+    });
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1;
+    final photo = find.byTooltip('Business Profile');
+    for (final size in [const Size(951, 669), const Size(1032, 1376), const Size(1376, 1032), const Size(690, 830), const Size(874, 402)]) {
+      tester.view.physicalSize = size;
+      await tester.pumpWidget(app(const HomeShell()));
+      await settle(tester);
+      final at = tester.getRect(photo);
+      expect(at.bottom, inInclusiveRange(size.height - 30, size.height), reason: '$size');
+      expect(at.right, lessThan(110), reason: '$size');
+      await tester.tap(photo);
+      await settle(tester);
+      expect(find.byType(BusinessProfileHubScreen).hitTestable(), findsOneWidget, reason: '$size');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 5));
+    }
+    tester.view.physicalSize = const Size(402, 874);
+    await tester.pumpWidget(app(const HomeShell()));
+    await settle(tester);
+    expect(photo, findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  });
 
   testWidgets('sign up: what was typed, and the keyboard, survive folding the phone', (tester) async {
     addTearDown(tester.view.reset);

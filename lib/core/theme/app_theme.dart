@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransitionsBuilder;
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -35,6 +36,9 @@ class AppTheme {
         error: AppColors.error,
       ),
       scaffoldBackgroundColor: AppColors.surface,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {TargetPlatform.android: _QuickAndroidTransition(), TargetPlatform.iOS: _QuickIosTransition(), TargetPlatform.macOS: _QuickIosTransition()},
+      ),
       splashFactory: InkSparkle.splashFactory,
     );
 
@@ -91,6 +95,21 @@ class AppTheme {
 }
 
 /// Typography shortcuts from the design system.
+/// Each phone's own page change (also the swipe back), only quicker: the standard ones take about half a second.
+const _pageChange = Duration(milliseconds: 280);
+
+class _QuickAndroidTransition extends PredictiveBackPageTransitionsBuilder {
+  const _QuickAndroidTransition();
+  @override
+  Duration get transitionDuration => _pageChange;
+}
+
+class _QuickIosTransition extends CupertinoPageTransitionsBuilder {
+  const _QuickIosTransition();
+  @override
+  Duration get transitionDuration => _pageChange;
+}
+
 class AppText {
   AppText._();
 

@@ -211,6 +211,12 @@ class TabPanesState extends State<TabPanes> {
     return result;
   }
 
+  /// Opens [page] from outside the list (the profile photo on the rail).
+  void open(Widget page) {
+    closeKeyboard();
+    _open<void>(page);
+  }
+
   /// Back to the list (tapping the tab that is already selected).
   void closePages() => _nav.currentState?.popUntil((r) => r.isFirst);
 

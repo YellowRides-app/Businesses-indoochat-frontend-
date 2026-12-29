@@ -138,7 +138,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   Widget build(BuildContext context) {
     final bar = TopBar(title: widget.editMode ? 'Edit Business Profile' : 'Business Profile Setup');
     final form = ListView(
-      shrinkWrap: !widget.editMode && SetupPage.isCard(context),
+      shrinkWrap: !widget.editMode && SetupPage.isWide(context),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: [
         if (!widget.editMode)

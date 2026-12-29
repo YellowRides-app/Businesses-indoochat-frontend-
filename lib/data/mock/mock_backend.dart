@@ -36,7 +36,8 @@ class MockBackend
 
   String _id(String prefix) => '$prefix-${_idSeq++}';
 
-  Future<void> _latency([int ms = 220]) => Future<void>.delayed(Duration(milliseconds: ms));
+  /// Answers at once: demo data must not make the app look slow.
+  Future<void> _latency() => Future<void>.delayed(Duration.zero);
 
   // ─────────────────────────── in-memory store ───────────────────────────
 
@@ -84,12 +85,12 @@ class MockBackend
   @override
   Future<void> sendOtp(String phone) async {
     _trace.log('POST /auth/send-otp', BackendStore.redis, 'SET otp:$phone EX 300');
-    await _latency(400);
+    await _latency();
   }
 
   @override
   Future<bool> verifyOtp(String phone, String code) async {
-    await _latency(400);
+    await _latency();
     final ok = code.length == 4;
     _trace.log('POST /auth/verify-otp', BackendStore.redis, ok ? 'Issued JWT + session:{refreshToken} EX 30d' : 'OTP mismatch');
     return ok;
@@ -100,7 +101,7 @@ class MockBackend
   @override
   Future<BusinessProfile> getProfile() async {
     _trace.log('GET /business/profile', BackendStore.redis, 'HIT biz:profile:${_profile.id}');
-    await _latency(120);
+    await _latency();
     return _profile;
   }
 
@@ -126,7 +127,7 @@ class MockBackend
   @override
   Future<List<Product>> listProducts() async {
     _trace.log('GET /business/catalog', BackendStore.redis, 'HIT biz:catalog:${_profile.id} (${_products.length} items)');
-    await _latency(150);
+    await _latency();
     return List.of(_products);
   }
 
@@ -168,7 +169,7 @@ class MockBackend
       BackendStore.postgres,
       '${i < 0 ? 'INSERT' : 'UPDATE'} chat_labels "${label.name}"',
     );
-    await _latency(120);
+    await _latency();
     if (i < 0) {
       _labels.add(label);
     } else {
@@ -243,21 +244,21 @@ class MockBackend
   @override
   Future<List<Conversation>> listConversations() async {
     _trace.log('GET /conversations', BackendStore.postgres, 'Loaded ${_conversations.length} threads + Redis unread:{bizId} counters');
-    await _latency(150);
+    await _latency();
     return List.of(_conversations);
   }
 
   @override
   Future<List<Message>> listMessages(String conversationId) async {
     _trace.log('GET /conversations/$conversationId/messages', BackendStore.scylla, 'SELECT * FROM messages_by_conversation WHERE conversation_id=? LIMIT 50');
-    await _latency(150);
+    await _latency();
     return List.of(_messages[conversationId] ?? const <Message>[]);
   }
 
   @override
   Future<Message> sendMessage(Message message) async {
     _trace.log('WS message.send', BackendStore.scylla, 'INSERT messages_by_conversation (${message.kind.name}) · status=sent');
-    await _latency(300);
+    await _latency();
     message.status = MessageStatus.delivered;
     (_messages[message.conversationId] ??= []).add(message);
     return message;
@@ -276,24 +277,24 @@ class MockBackend
   @override
   Future<String?> translate(String text, {String? from, required String to, required TranslatedBy by}) async {
     if (by == TranslatedBy.server) _trace.log('POST /translate', BackendStore.redis, 'GET translation:{hash}:${languageTag(to)} · one message only');
-    await _latency(600);
+    await _latency();
     return null; // no translation service yet
   }
 
   @override
-  Future<void> downloadLanguage(String code) => _latency(900);
+  Future<void> downloadLanguage(String code) => Future<void>.delayed(const Duration(milliseconds: 400));
 
   @override
   Future<TranslationSubscription> subscription() async {
     _trace.log('GET /subscription', BackendStore.postgres, 'SELECT * FROM translation_subscriptions WHERE business_id = …');
-    await _latency(150);
+    await _latency();
     return const TranslationSubscription(active: false, charLimit: 45000, price: 149); // no plan bought
   }
 
   @override
   Future<void> createGroup(Conversation group) async {
     _trace.log('POST /business/groups', BackendStore.postgres, 'INSERT groups "${group.customer.name}" + ${group.memberIds.length} group_members');
-    await _latency(200);
+    await _latency();
     _conversations.insert(0, group);
   }
 
@@ -410,7 +411,7 @@ class MockBackend
   Future<int> sendBroadcast(Broadcast broadcast) async {
     final count = broadcast.customerIds.length;
     _trace.log('POST /business/broadcasts', BackendStore.postgres, 'INSERT broadcasts → fan-out $count recipients into ScyllaDB');
-    await _latency(500);
+    await _latency();
     return count;
   }
 }

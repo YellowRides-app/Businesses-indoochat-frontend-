@@ -32,6 +32,8 @@ class _OtpScreenState extends State<OtpScreen> {
   void initState() {
     super.initState();
     _startTimer();
+    // The box to fill next is outlined while the keyboard is open.
+    _focus.addListener(() => setState(() {}));
     WidgetsBinding.instance.addPostFrameCallback((_) => _focus.requestFocus());
   }
 
@@ -80,14 +82,14 @@ class _OtpScreenState extends State<OtpScreen> {
   Widget build(BuildContext context) {
     // Flip cover screen, phone on its side: the heading moves into the bar, so the boxes stay visible.
     final short = Breakpoints.isShort(MediaQuery.sizeOf(context).height);
-    final card = SetupPage.isCard(context);
-    final align = card ? TextAlign.center : TextAlign.start;
+    final wide = SetupPage.isWide(context);
+    final align = wide ? TextAlign.center : TextAlign.start;
     final phone = context.select<AppState, String>((s) => s.phone);
     final code = _ctrl.text;
     return SetupPage(
-      bar: TopBar(title: short ? 'Verify your number' : '', showBack: true),
+      bar: TopBar(title: short ? 'Verify your number' : 'IndooChat Business', center: !short),
       body: ListView(
-        shrinkWrap: card,
+        shrinkWrap: wide,
         padding: EdgeInsets.fromLTRB(16, short ? 12 : 28, 16, 16),
         children: [
           if (!short) ...[Text(tr('Verify your number'), style: AppText.headlineLg.copyWith(fontSize: 26), textAlign: align), const SizedBox(height: 8)],
