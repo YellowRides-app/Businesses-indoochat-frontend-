@@ -381,6 +381,25 @@ void main() {
     tester.view.reset();
   });
 
+  testWidgets('code page on the Flip cover screen: boxes visible, keyboard comes back on a tap', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 330);
+    await tester.runAsync(() async => state = newState());
+    await tester.pumpWidget(app(const OtpScreen()));
+    await settle(tester);
+    final field = tester.getRect(find.byType(TextField));
+    expect(field.bottom, lessThanOrEqualTo(tester.getRect(find.byType(BottomCta)).top));
+    expect(tester.testTextInput.isVisible, isTrue);
+    tester.testTextInput.hide(); // closed with the back key, the field keeps the focus
+    expect(tester.testTextInput.isVisible, isFalse);
+    await tester.tapAt(field.center);
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+    tester.view.reset();
+  });
+
   testWidgets('open chat survives folding and unfolding', (tester) async {
     await tester.runAsync(() async {
       state = newState();

@@ -57,7 +57,7 @@ class _InboxScreenState extends State<InboxScreen> {
     list.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
 
     final short = Breakpoints.isShort(MediaQuery.sizeOf(context).height);
-    final search = SearchField(controller: _search, hint: 'Search customers, orders...', onChanged: (v) => setState(() => _query = v));
+    final search = SearchField(controller: _search, compact: short, hint: 'Search customers, orders...', onChanged: (v) => setState(() => _query = v));
     final top = <Widget>[
       TabHeader(
         title: 'Inbox',

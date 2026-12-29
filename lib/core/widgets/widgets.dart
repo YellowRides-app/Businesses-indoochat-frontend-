@@ -100,7 +100,8 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
       child: SafeArea(
         bottom: false,
         child: SizedBox(
-          height: 60,
+          // Flip cover screen, phone on its side: a lower bar leaves more room for the page.
+          height: Breakpoints.isShort(MediaQuery.sizeOf(context).height) ? 48 : 60,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
@@ -225,13 +226,15 @@ class BottomCta extends StatelessWidget {
   Widget build(BuildContext context) {
     // Stays above the keyboard, except where that would leave no room for the field being typed in.
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-    final lift = MediaQuery.sizeOf(context).height - keyboard > 380 ? keyboard : 0.0;
+    final height = MediaQuery.sizeOf(context).height;
+    final lift = height - keyboard > 380 ? keyboard : 0.0;
+    final gap = Breakpoints.isShort(height) ? 8.0 : 12.0;
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.border)),
       ),
-      padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + lift),
+      padding: EdgeInsets.fromLTRB(16, gap, 16, gap + lift),
       child: SafeArea(
         top: false,
         child: Align(
@@ -427,8 +430,11 @@ class FilterPill extends StatelessWidget {
 }
 
 class SearchField extends StatelessWidget {
-  const SearchField({super.key, required this.hint, this.onChanged, this.controller, this.autofocus = false});
+  const SearchField({super.key, required this.hint, this.onChanged, this.controller, this.autofocus = false, this.compact = false});
   final String hint;
+
+  /// Smaller icon space, for the narrow box in a title row.
+  final bool compact;
   final bool autofocus;
   final ValueChanged<String>? onChanged;
   final TextEditingController? controller;
@@ -441,7 +447,8 @@ class SearchField extends StatelessWidget {
       style: AppText.bodyMd.copyWith(fontSize: 15),
       decoration: InputDecoration(
         hintText: tr(hint),
-        prefixIcon: Icon(Icons.search_rounded, color: AppColors.ink3),
+        prefixIcon: Icon(Icons.search_rounded, color: AppColors.ink3, size: compact ? 20 : null),
+        prefixIconConstraints: compact ? const BoxConstraints(minWidth: 36, minHeight: 40) : null,
         contentPadding: const EdgeInsets.symmetric(vertical: 12),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(28),

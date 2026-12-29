@@ -69,22 +69,29 @@ class _OtpScreenState extends State<OtpScreen> {
     }
   }
 
+  /// The field can still have the focus after its keyboard was closed: then ask for the keyboard again.
+  void _type() {
+    _focus.requestFocus();
+    SystemChannels.textInput.invokeMethod<void>('TextInput.show');
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Flip cover screen, phone on its side: the heading moves into the bar, so the boxes stay visible.
+    final short = Breakpoints.isShort(MediaQuery.sizeOf(context).height);
     final phone = context.select<AppState, String>((s) => s.phone);
     final code = _ctrl.text;
     return Scaffold(
-      appBar: const TopBar(title: '', showBack: true),
+      appBar: TopBar(title: short ? 'Verify your number' : '', showBack: true),
       body: PageWidth(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 28, 16, 16),
+          padding: EdgeInsets.fromLTRB(16, short ? 12 : 28, 16, 16),
           children: [
-            Text(tr('Verify your number'), style: AppText.headlineLg.copyWith(fontSize: 26)),
-            const SizedBox(height: 8),
+            if (!short) ...[Text(tr('Verify your number'), style: AppText.headlineLg.copyWith(fontSize: 26)), const SizedBox(height: 8)],
             Text(tr('Enter the 4-digit code sent to {0}', [phone]), style: AppText.bodyMd.copyWith(color: AppColors.ink2)),
-            const SizedBox(height: 28),
+            SizedBox(height: short ? 14 : 28),
             GestureDetector(
-              onTap: () => _focus.requestFocus(),
+              onTap: _type,
               child: Stack(
                 children: [
                   // hidden input drives the boxes
@@ -139,7 +146,7 @@ class _OtpScreenState extends State<OtpScreen> {
                 child: Text(tr(_error!), style: AppText.labelMd.copyWith(color: AppColors.error)),
               ),
             ],
-            const SizedBox(height: 28),
+            SizedBox(height: short ? 8 : 28),
             Center(
               child: TextButton(
                 onPressed: _seconds == 0

@@ -25,25 +25,32 @@ class _LanguageSelectScreenState extends State<LanguageSelectScreen> {
   @override
   Widget build(BuildContext context) {
     final list = languageRows(_query);
+    // Flip cover screen, phone on its side: only the search stays above the list.
+    final short = Breakpoints.isShort(MediaQuery.sizeOf(context).height);
     return Scaffold(
       appBar: const TopBar(title: 'Select Translation Language'),
       body: PageWidth(
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              padding: EdgeInsets.fromLTRB(16, short ? 3 : 16, 16, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const _StepPill(text: 'Step 1/2'),
-                  const SizedBox(height: 12),
-                  Text(
-                    tr('Customer messages in other languages can be translated to the language you choose.'),
-                    style: AppText.bodyMd.copyWith(color: AppColors.ink2),
+                  if (!short) ...[
+                    const _StepPill(text: 'Step 1/2'),
+                    const SizedBox(height: 12),
+                    Text(
+                      tr('Customer messages in other languages can be translated to the language you choose.'),
+                      style: AppText.bodyMd.copyWith(color: AppColors.ink2),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
+                  SizedBox(
+                    height: short ? 42 : null,
+                    child: SearchField(compact: short, hint: tr('Search {0} languages...', [languages.length]), onChanged: (v) => setState(() => _query = v)),
                   ),
-                  const SizedBox(height: 14),
-                  SearchField(hint: tr('Search {0} languages...', [languages.length]), onChanged: (v) => setState(() => _query = v)),
-                  const SizedBox(height: 8),
+                  SizedBox(height: short ? 2 : 8),
                 ],
               ),
             ),
