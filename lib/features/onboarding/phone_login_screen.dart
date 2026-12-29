@@ -88,6 +88,9 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
   Widget build(BuildContext context) {
     final focused = _focus.hasFocus;
     final cancel = widget.onCancel;
+    // Flip cover screen, phone on its side: smaller top, so the number box is visible at once.
+    final short = Breakpoints.isShort(MediaQuery.sizeOf(context).height);
+    String line(String text) => short ? tr(text).replaceAll('\n', ' ') : tr(text);
     final page = Scaffold(
       appBar: cancel == null
           ? const TopBar(title: 'IndooChat Business', center: true, showBack: false)
@@ -97,12 +100,12 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
             ),
       body: PageWidth(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 28, 16, 16),
+          padding: EdgeInsets.fromLTRB(16, short ? 12 : 28, 16, 16),
           children: [
-            Text(tr('Enter your business\nphone number'), style: AppText.headlineLg.copyWith(fontSize: 26)),
-            const SizedBox(height: 8),
-            Text(tr('We will send an SMS code to verify your\nbusiness account.'), style: AppText.bodyMd.copyWith(color: AppColors.ink2)),
-            const SizedBox(height: 22),
+            Text(line('Enter your business\nphone number'), style: AppText.headlineLg.copyWith(fontSize: short ? 19 : 26)),
+            SizedBox(height: short ? 4 : 8),
+            Text(line('We will send an SMS code to verify your\nbusiness account.'), style: AppText.bodyMd.copyWith(color: AppColors.ink2)),
+            SizedBox(height: short ? 10 : 22),
             AnimatedContainer(
               duration: const Duration(milliseconds: 120),
               height: 56,

@@ -135,19 +135,29 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
 
 /// Large left-aligned title used on the 5 main tabs ("Inbox", "Tools"…).
 class TabHeader extends StatelessWidget {
-  const TabHeader({super.key, required this.title, this.actions = const []});
+  const TabHeader({super.key, required this.title, this.actions = const [], this.search});
   final String title;
+
+  /// Search box in the title row: saves a line on short windows (Flip cover screen, phone on its side).
+  final Widget? search;
   final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
+    final heading = Text(tr(title), style: AppText.titleXl.copyWith(fontSize: 26, fontWeight: FontWeight.w800));
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       child: Row(
         children: [
-          Expanded(
-            child: Text(tr(title), style: AppText.titleXl.copyWith(fontSize: 26, fontWeight: FontWeight.w800)),
-          ),
+          if (search != null) ...[
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.25),
+              child: FittedBox(fit: BoxFit.scaleDown, child: heading),
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: SizedBox(height: 40, child: search)),
+          ] else
+            Expanded(child: heading),
           ...actions.expand((a) => [const SizedBox(width: 10), a]),
         ],
       ),

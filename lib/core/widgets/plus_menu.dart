@@ -12,19 +12,25 @@ class PlusMenuButton extends StatelessWidget {
   final List<(IconData, String, Widget Function())> items;
 
   Future<void> _open(BuildContext context) async {
-    // Under the button, wherever the list pane is in the window.
-    final button = context.findRenderObject()! as RenderBox;
-    final overlay = Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
-    final position = RelativeRect.fromRect(
-      Rect.fromPoints(
-        button.localToGlobal(button.size.bottomLeft(const Offset(0, 6)), ancestor: overlay),
-        button.localToGlobal(button.size.bottomRight(const Offset(0, 6)), ancestor: overlay),
-      ),
-      Offset.zero & overlay.size,
-    );
+    // Under the button, wherever the list pane is in the window. Asked again whenever the window
+    // changes size, so an open menu stays with its "+" while the phone is folded or turned.
+    var last = RelativeRect.fill;
+    RelativeRect underButton(BuildContext _, BoxConstraints _) {
+      if (!context.mounted) return last;
+      final button = context.findRenderObject()! as RenderBox;
+      final overlay = Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
+      return last = RelativeRect.fromRect(
+        Rect.fromPoints(
+          button.localToGlobal(button.size.bottomLeft(const Offset(0, 6)), ancestor: overlay),
+          button.localToGlobal(button.size.bottomRight(const Offset(0, 6)), ancestor: overlay),
+        ),
+        Offset.zero & overlay.size,
+      );
+    }
+
     final i = await showMenu<int>(
       context: context,
-      position: position,
+      positionBuilder: underButton,
       color: AppColors.surface,
       surfaceTintColor: Colors.transparent,
       elevation: 12,

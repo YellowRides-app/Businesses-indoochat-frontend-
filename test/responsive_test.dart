@@ -4,6 +4,7 @@
 //   flutter test test/responsive_test.dart
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -347,6 +348,37 @@ void main() {
         await tester.pumpWidget(const SizedBox());
       }
     });
+  });
+
+  testWidgets('an open "+" menu stays with its button when the phone is folded or opened', (tester) async {
+    await tester.runAsync(() async {
+      state = newState();
+      await state.sendOtp('+91 9876543210');
+      await state.verifyOtp('1234');
+      await state.loadAll();
+    });
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(466, 678);
+    await tester.pumpWidget(app(const HomeShell()));
+    await settle(tester);
+    final plus = find.byTooltip('Business quick actions').first;
+    await tester.tap(plus);
+    await settle(tester);
+    for (final size in const [Size(466, 678), Size(951, 669), Size(360, 840), Size(690, 830)]) {
+      tester.view.physicalSize = size;
+      await settle(tester);
+      final menu = tester.getRect(find.ancestor(of: find.text('Linked Devices'), matching: find.byType(IntrinsicWidth)).first);
+      final button = tester.getRect(plus);
+      // It opens to the side with more room: same right edge as the button, or same left edge.
+      expect(math.min((menu.right - button.right).abs(), (menu.left - button.left).abs()), lessThan(12), reason: '$size: $menu, $button');
+      expect(menu.top, closeTo(button.bottom + 6, 12), reason: '$size: $menu, $button');
+    }
+    await tester.tap(find.text('Linked Devices'));
+    await settle(tester);
+    expect(find.byType(LinkedDevicesScreen), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+    tester.view.reset();
   });
 
   testWidgets('open chat survives folding and unfolding', (tester) async {

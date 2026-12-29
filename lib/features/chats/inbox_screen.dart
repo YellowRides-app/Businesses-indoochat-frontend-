@@ -57,9 +57,11 @@ class _InboxScreenState extends State<InboxScreen> {
     list.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
 
     final short = Breakpoints.isShort(MediaQuery.sizeOf(context).height);
+    final search = SearchField(controller: _search, hint: 'Search customers, orders...', onChanged: (v) => setState(() => _query = v));
     final top = <Widget>[
       TabHeader(
         title: 'Inbox',
+        search: short ? search : null,
         actions: [
           CircleIconBtn(icon: Icons.photo_camera_outlined, tooltip: 'Open camera', onTap: () => openFullScreen(context, const CameraScreen())),
           PlusMenuButton(
@@ -75,11 +77,7 @@ class _InboxScreenState extends State<InboxScreen> {
           ),
         ],
       ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-        child: SearchField(controller: _search, hint: 'Search customers, orders...', onChanged: (v) => setState(() => _query = v)),
-      ),
-      const Divider(),
+      if (!short) ...[Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 10), child: search), const Divider()],
       SizedBox(
         height: 54,
         child: ListView(

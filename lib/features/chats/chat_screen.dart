@@ -1217,6 +1217,7 @@ class _ComposerState extends State<_Composer> {
                   style: AppText.bodyMd.copyWith(fontSize: 15),
                   decoration: InputDecoration(
                     hintText: tr('Message or type / ...'),
+                    hintMaxLines: 1,
                     prefixIcon: controller.text.isEmpty
                         ? Padding(
                             padding: const EdgeInsetsDirectional.only(start: 14, end: 6),
