@@ -381,6 +381,49 @@ void main() {
     tester.view.reset();
   });
 
+  testWidgets('translation: the button beside Inbox and the entry in "+" open Language Intelligence, on every size', (tester) async {
+    await tester.runAsync(() async {
+      state = newState();
+      await state.loadAll();
+    });
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1;
+    final button = find.byTooltip('Language Intelligence').hitTestable();
+    final plus = find.byTooltip('Business quick actions').hitTestable();
+    for (final size in const [
+      Size(320, 568),
+      Size(402, 874),
+      Size(874, 402),
+      Size(360, 330),
+      Size(466, 678),
+      Size(951, 669),
+      Size(744, 1133),
+      Size(1376, 1032),
+    ]) {
+      for (final fromMenu in [false, true]) {
+        tester.view.physicalSize = size;
+        await tester.pumpWidget(app(const HomeShell()));
+        await settle(tester);
+        expect(button, findsOneWidget, reason: '$size');
+        expect(tester.getCenter(button).dy, closeTo(tester.getCenter(plus).dy, 1), reason: '$size');
+        expect(tester.getRect(button).right, lessThan(tester.getRect(plus).left), reason: '$size');
+        // The search box keeps room for a few words.
+        expect(tester.getSize(find.byType(SearchField).hitTestable().first).width, greaterThan(100), reason: '$size');
+        if (fromMenu) {
+          await tester.tap(plus);
+          await settle(tester);
+          await tester.tap(find.text('Language Intelligence').hitTestable());
+        } else {
+          await tester.tap(button);
+        }
+        await settle(tester);
+        expect(find.byType(LanguageIntelligenceScreen).hitTestable(), findsOneWidget, reason: '$size, menu: $fromMenu');
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 5));
+      }
+    }
+  });
+
   testWidgets('code page on the Flip cover screen: boxes visible, keyboard comes back on a tap', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(360, 330);
@@ -417,7 +460,16 @@ void main() {
     expect((compose.center.dy - tester.getCenter(find.text('All')).dy).abs(), lessThan(4));
     await tester.tap(find.byTooltip('Business quick actions').first);
     await settle(tester);
-    for (final entry in ['New Group', 'Business Broadcast', 'Business Communities', 'Linked Devices', 'Starred Messages', 'Events', 'Settings']) {
+    for (final entry in [
+      'New Group',
+      'Business Broadcast',
+      'Business Communities',
+      'Linked Devices',
+      'Starred Messages',
+      'Events',
+      'Language Intelligence',
+      'Settings',
+    ]) {
       expect(find.text(entry).hitTestable(), findsOneWidget, reason: entry);
       expect(tester.getRect(find.text(entry)).bottom, lessThan(330), reason: entry);
     }

@@ -35,12 +35,12 @@ class UpdatesScreen extends StatelessWidget {
               CircleIconBtn(icon: Icons.photo_camera_outlined, tooltip: 'Open camera', onTap: () => openFullScreen(context, const CameraScreen())),
               PlusMenuButton(
                 items: [
-                  (Icons.campaign_outlined, 'Create channel', () => const EditChannelScreen()),
-                  (Icons.lock_outline_rounded, 'Status privacy', () => const StatusPrivacyScreen()),
-                  (Icons.star_outline_rounded, 'Starred', () => const StarredScreen()),
-                  (Icons.archive_outlined, 'Status archive settings', () => const StatusArchiveScreen()),
-                  (Icons.event_outlined, 'Events', () => const EventsScreen()),
-                  (Icons.settings_outlined, 'Settings', () => const SettingsScreen()),
+                  (const Icon(Icons.campaign_outlined), 'Create channel', () => const EditChannelScreen()),
+                  (const Icon(Icons.lock_outline_rounded), 'Status privacy', () => const StatusPrivacyScreen()),
+                  (const Icon(Icons.star_outline_rounded), 'Starred', () => const StarredScreen()),
+                  (const Icon(Icons.archive_outlined), 'Status archive settings', () => const StatusArchiveScreen()),
+                  (const Icon(Icons.event_outlined), 'Events', () => const EventsScreen()),
+                  (const Icon(Icons.settings_outlined), 'Settings', () => const SettingsScreen()),
                 ],
               ),
             ],

@@ -12,9 +12,12 @@ import '../theme/app_theme.dart';
 
 /// 38px circular icon button used in app bars (back, call, more…).
 class CircleIconBtn extends StatelessWidget {
-  const CircleIconBtn({super.key, required this.icon, this.onTap, this.size = 40, this.bg, this.fg, this.tooltip, this.badge});
+  const CircleIconBtn({super.key, this.icon, this.drawing, this.onTap, this.size = 40, this.bg, this.fg, this.tooltip, this.badge});
 
-  final IconData icon;
+  final IconData? icon;
+
+  /// Instead of [icon]: a picture that takes its size and colour from the icon theme.
+  final Widget? drawing;
   final VoidCallback? onTap;
   final double size;
   final Color? bg;
@@ -35,7 +38,12 @@ class CircleIconBtn extends StatelessWidget {
         child: SizedBox(
           width: size,
           height: size,
-          child: Icon(icon, size: size * 0.52, color: fg),
+          child: drawing == null
+              ? Icon(icon, size: size * 0.52, color: fg)
+              : IconTheme(
+                  data: IconThemeData(size: size * 0.52, color: fg),
+                  child: Center(child: drawing),
+                ),
         ),
       ),
     );
@@ -153,19 +161,30 @@ class TabHeader extends StatelessWidget {
     );
     return Padding(
       padding: context.short ? const EdgeInsets.fromLTRB(16, 6, 16, 4) : const EdgeInsets.fromLTRB(16, 12, 16, 8),
-      child: Row(
-        children: [
-          if (search != null) ...[
-            ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.25),
-              child: FittedBox(fit: BoxFit.scaleDown, child: heading),
-            ),
-            const SizedBox(width: 12),
-            Expanded(child: SizedBox(height: 40, child: search)),
-          ] else
-            Expanded(child: heading),
-          ...actions.expand((a) => [const SizedBox(width: 10), a]),
-        ],
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // Too narrow for title, search and buttons in one row (list pane of a phone on its
+          // side): the search box gets the room, the rail already shows which tab this is.
+          final withTitle = search == null || box.maxWidth - actions.length * 50 >= 200;
+          return Row(
+            children: [
+              if (search != null) ...[
+                if (withTitle) ...[
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.25),
+                    child: FittedBox(fit: BoxFit.scaleDown, child: heading),
+                  ),
+                  const SizedBox(width: 12),
+                ],
+                Expanded(child: SizedBox(height: 40, child: search)),
+              ] else
+                Expanded(
+                  child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: heading),
+                ),
+              ...actions.expand((a) => [const SizedBox(width: 10), a]),
+            ],
+          );
+        },
       ),
     );
   }

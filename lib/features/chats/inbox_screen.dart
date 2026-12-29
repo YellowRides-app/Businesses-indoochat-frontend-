@@ -6,6 +6,7 @@ import '../../core/layout/adaptive.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/plus_menu.dart';
+import '../../core/widgets/translate_icon.dart';
 import '../../core/widgets/widgets.dart';
 import '../../data/models/languages.dart';
 import '../../data/models/models.dart';
@@ -14,6 +15,7 @@ import '../camera/camera_screen.dart';
 import '../tools/broadcast_screen.dart';
 import '../tools/events_screen.dart';
 import '../tools/new_group_screen.dart';
+import '../settings/language_intelligence_screen.dart';
 import '../settings/linked_devices_screen.dart';
 import '../settings/settings_screen.dart';
 import 'chat_screen.dart';
@@ -22,7 +24,7 @@ import '../../core/media/media.dart';
 import 'starred_screen.dart';
 
 /// Tab 1 — CRM inbox with All / Unread / Favourites / Groups filters, a "+"
-/// filter that opens Labels, camera and the "+" business quick-actions menu.
+/// filter that opens Labels, camera, translation and the "+" business quick-actions menu.
 class InboxScreen extends StatefulWidget {
   const InboxScreen({super.key});
 
@@ -64,15 +66,17 @@ class _InboxScreenState extends State<InboxScreen> {
         search: short ? search : null,
         actions: [
           CircleIconBtn(icon: Icons.photo_camera_outlined, tooltip: 'Open camera', onTap: () => openFullScreen(context, const CameraScreen())),
+          CircleIconBtn(drawing: const TranslateIcon(), tooltip: 'Language Intelligence', onTap: () => openPage(context, const LanguageIntelligenceScreen())),
           PlusMenuButton(
             items: [
-              (Icons.group_outlined, 'New Group', () => const NewGroupScreen()),
-              (Icons.campaign_outlined, 'Business Broadcast', () => const BroadcastScreen()),
-              (Icons.groups_outlined, 'Business Communities', () => const NewGroupScreen(community: true)),
-              (Icons.devices_outlined, 'Linked Devices', () => const LinkedDevicesScreen()),
-              (Icons.star_outline_rounded, 'Starred Messages', () => const StarredScreen()),
-              (Icons.event_outlined, 'Events', () => const EventsScreen()),
-              (Icons.settings_outlined, 'Settings', () => const SettingsScreen()),
+              (const Icon(Icons.group_outlined), 'New Group', () => const NewGroupScreen()),
+              (const Icon(Icons.campaign_outlined), 'Business Broadcast', () => const BroadcastScreen()),
+              (const Icon(Icons.groups_outlined), 'Business Communities', () => const NewGroupScreen(community: true)),
+              (const Icon(Icons.devices_outlined), 'Linked Devices', () => const LinkedDevicesScreen()),
+              (const Icon(Icons.star_outline_rounded), 'Starred Messages', () => const StarredScreen()),
+              (const Icon(Icons.event_outlined), 'Events', () => const EventsScreen()),
+              (const TranslateIcon(), 'Language Intelligence', () => const LanguageIntelligenceScreen()),
+              (const Icon(Icons.settings_outlined), 'Settings', () => const SettingsScreen()),
             ],
           ),
         ],

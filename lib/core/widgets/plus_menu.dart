@@ -9,7 +9,9 @@ import 'widgets.dart';
 /// The round "+" in a tab's header: opens a menu under itself, and the page of the chosen entry.
 class PlusMenuButton extends StatelessWidget {
   const PlusMenuButton({super.key, required this.items});
-  final List<(IconData, String, Widget Function())> items;
+
+  /// Icon, name and page. The menu gives the icon its size and colour.
+  final List<(Widget, String, Widget Function())> items;
 
   Future<void> _open(BuildContext context) async {
     // Under the button, wherever the list pane is in the window. Asked again whenever the window
@@ -53,7 +55,10 @@ class PlusMenuButton extends StatelessWidget {
                   height: 46,
                   child: Row(
                     children: [
-                      Icon(items[i].$1, color: AppColors.primary, size: 21),
+                      IconTheme(
+                        data: IconThemeData(color: AppColors.primary, size: 21),
+                        child: items[i].$1,
+                      ),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Text(tr(items[i].$2), style: AppText.bodyMd.copyWith(fontWeight: FontWeight.w600)),
@@ -75,7 +80,7 @@ class PlusMenuButton extends StatelessWidget {
 /// Two entries of the menu next to each other.
 class _MenuRow extends PopupMenuEntry<int> {
   const _MenuRow(this.entries);
-  final List<(int, IconData, String)> entries;
+  final List<(int, Widget, String)> entries;
 
   @override
   double get height => 44;
@@ -103,7 +108,10 @@ class _MenuRowState extends State<_MenuRow> {
                   padding: const EdgeInsetsDirectional.only(start: 14, end: 4),
                   child: Row(
                     children: [
-                      Icon(icon, color: AppColors.primary, size: 20),
+                      IconTheme(
+                        data: IconThemeData(color: AppColors.primary, size: 20),
+                        child: icon,
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
