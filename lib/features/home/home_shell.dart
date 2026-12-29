@@ -170,11 +170,11 @@ class _BottomBar extends StatelessWidget {
   Widget build(BuildContext context) => SafeArea(
     top: false,
     child: Padding(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+      padding: context.short ? const EdgeInsets.fromLTRB(12, 2, 12, 2) : const EdgeInsets.fromLTRB(12, 4, 12, 8),
       child: Container(
         // Lower, without the names, on a very short window such as a Flip's cover screen.
-        height: Breakpoints.isShort(MediaQuery.sizeOf(context).height) ? 48 : 66,
-        padding: EdgeInsets.all(Breakpoints.isShort(MediaQuery.sizeOf(context).height) ? 4 : 6),
+        height: context.short ? 44 : 66,
+        padding: EdgeInsets.all(context.short ? 3 : 6),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(34),

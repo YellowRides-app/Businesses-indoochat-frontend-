@@ -133,7 +133,7 @@ void main() {
       locale: AppLocale.instance.language.locale,
       supportedLocales: [for (final l in appLanguages) l.locale],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      builder: sameLayout,
+      builder: (context, child) => FitSmallScreen(child: sameLayout(context, child)),
       home: home,
     ),
   );
@@ -395,6 +395,184 @@ void main() {
     await tester.tapAt(field.center);
     await tester.pump();
     expect(tester.testTextInput.isVisible, isTrue);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+    tester.view.reset();
+  });
+
+  testWidgets('Flip cover screen: whole "+" menu visible, and the open page stays when the phone is opened', (tester) async {
+    await tester.runAsync(() async {
+      state = newState();
+      await state.sendOtp('+91 9876543210');
+      await state.verifyOtp('1234');
+      await state.loadAll();
+    });
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 330);
+    await tester.pumpWidget(app(const HomeShell()));
+    await settle(tester);
+    final compose = tester.getRect(find.byTooltip('New message'));
+    expect(find.byTooltip('New message').hitTestable(), findsOneWidget);
+    // On the filter row, so it covers no chat.
+    expect((compose.center.dy - tester.getCenter(find.text('All')).dy).abs(), lessThan(4));
+    await tester.tap(find.byTooltip('Business quick actions').first);
+    await settle(tester);
+    for (final entry in ['New Group', 'Business Broadcast', 'Business Communities', 'Linked Devices', 'Starred Messages', 'Events', 'Settings']) {
+      expect(find.text(entry).hitTestable(), findsOneWidget, reason: entry);
+      expect(tester.getRect(find.text(entry)).bottom, lessThan(330), reason: entry);
+    }
+    await tester.tap(find.text('Settings'));
+    await settle(tester);
+    final page = tester.element(find.byType(SettingsScreen));
+    for (final size in const [Size(360, 840), Size(360, 330), Size(840, 360)]) {
+      tester.view.physicalSize = size;
+      await settle(tester);
+      expect(tester.element(find.byType(SettingsScreen)), same(page), reason: '$size');
+    }
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+    tester.view.reset();
+  });
+
+  testWidgets('Flip cover screen: every box that is typed in stays visible above the keyboard', (tester) async {
+    await tester.runAsync(() async {
+      state = newState();
+      await state.sendOtp('+91 9876543210');
+      await state.verifyOtp('1234');
+      await state.loadAll();
+    });
+    const top = 24.0;
+    const keyboard = 224.0;
+    final problems = <String>{};
+    final old = FlutterError.onError;
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 330);
+    tester.view.viewPadding = const FakeViewPadding(top: top, bottom: 24);
+
+    Future<void> check(String name, Future<void> Function() open, {String? type}) async {
+      FlutterError.onError = (e) => problems.add('$name: ${e.exceptionAsString().split('\n').first}');
+      Future<void> fresh() async {
+        tester.view.padding = const FakeViewPadding(top: top, bottom: 24);
+        tester.view.viewInsets = FakeViewPadding.zero;
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 5));
+        await open();
+      }
+
+      await fresh();
+      final boxes = find.byType(EditableText).evaluate().length;
+      for (var i = 0; i < boxes; i++) {
+        if (i > 0) await fresh();
+        final box = find.byType(EditableText).at(i);
+        final field = tester.widget<EditableText>(box);
+        if (field.readOnly || !field.focusNode.canRequestFocus) continue; // folded away while its switch is off
+        await tester.ensureVisible(box);
+        await tester.showKeyboard(box);
+        tester.view.padding = const FakeViewPadding(top: top);
+        tester.view.viewInsets = const FakeViewPadding(bottom: keyboard);
+        await settle(tester);
+        if (type != null) await tester.enterText(box, type);
+        await settle(tester);
+        final now = find.byWidgetPredicate((w) => w is EditableText && w.focusNode.hasFocus);
+        if (now.evaluate().isEmpty) {
+          problems.add('$name, box $i: lost the cursor');
+          continue;
+        }
+        // The line with the cursor; a tall box may continue below it.
+        final editable = tester.state<EditableTextState>(now.first).renderEditable;
+        final caret = MatrixUtils.transformRect(
+          editable.getTransformTo(null),
+          editable.getLocalRectForCaret(editable.selection?.extent ?? const TextPosition(offset: 0)),
+        );
+        if (caret.top < top - 1 || caret.bottom > 330 - keyboard + 1) {
+          problems.add('$name, box $i: cursor at ${caret.top.round()}–${caret.bottom.round()}, free is ${top.round()}–${(330 - keyboard).round()}');
+        }
+      }
+    }
+
+    for (final p in pages.entries) {
+      await check(p.key, () async {
+        await tester.pumpWidget(app(p.value()));
+        await settle(tester);
+      });
+    }
+    for (final s in sheets.entries) {
+      await check('sheet ${s.key}', () => openSheet(tester, s.value));
+    }
+    Future<void> Function() tapping(Widget Function() page, List<Finder> taps) => () async {
+      await tester.pumpWidget(app(page()));
+      await settle(tester);
+      for (final t in taps) {
+        for (var i = 0; i < 20 && t.evaluate().isEmpty; i++) {
+          await tester.drag(find.byType(Scrollable).first, const Offset(0, -120));
+          await tester.pump();
+        }
+        if (t.evaluate().isEmpty) {
+          problems.add('nothing to tap: $t');
+          return;
+        }
+        await tester.ensureVisible(t.first);
+        await tester.pump();
+        await tester.tap(t.first);
+        await settle(tester);
+      }
+    };
+    final chatId = state.conversations.firstOrNull?.id;
+    Widget chat() => ChatScreen(key: UniqueKey(), conversationId: chatId!);
+    if (chatId != null) {
+      await check('chat, quick replies', tapping(chat, []), type: '/');
+      await check('chat, long message', tapping(chat, []), type: 'A long message. ' * 20);
+      await check('poll', tapping(chat, [find.byTooltip('Attach file'), find.text('Poll')]));
+    }
+    await check('quick reply', tapping(() => const QuickRepliesScreen(), [find.byIcon(Icons.add_rounded)]));
+    await check('photo caption', tapping(() => const CapturedScreen(path: 'none.jpg', isVideo: true), []));
+    await check('number', tapping(() => const AccountScreen(), [find.text('Business number')]));
+    await check('delete account', tapping(() => const AccountScreen(), [find.text('Delete business account')]));
+    await check('support', tapping(() => const HelpScreen(), [find.text('Contact support')]));
+    await check('email', tapping(() => const AccountScreen(), [find.text('Recovery email')]));
+    await check('PIN', tapping(() => const AccountScreen(), [find.byType(Toggle)]));
+    FlutterError.onError = old;
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+    tester.view.reset();
+    expect(problems, isEmpty, reason: problems.join('\n'));
+  });
+
+  testWidgets('Flip cover screen: search shows its result above the keyboard, and the keyboard stays closed after a sheet', (tester) async {
+    await tester.runAsync(() async {
+      state = newState();
+      await state.sendOtp('+91 9876543210');
+      await state.verifyOtp('1234');
+      await state.loadAll();
+    });
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 330);
+    tester.view.padding = const FakeViewPadding(top: 24);
+    tester.view.viewPadding = const FakeViewPadding(top: 24, bottom: 24);
+    await tester.pumpWidget(app(const HomeShell()));
+    await settle(tester);
+    final box = find.byType(EditableText).first;
+    bool typing() => tester.widget<EditableText>(box).focusNode.hasFocus;
+    await tester.showKeyboard(box);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 224);
+    await settle(tester);
+    expect(typing(), isTrue);
+    final name = state.conversations.lastOrNull?.customer.name;
+    if (name != null) {
+      await tester.enterText(box, name);
+      await settle(tester);
+      expect(typing(), isTrue);
+      expect(tester.getRect(find.text(name).last).bottom, lessThan(330 - 224 + 1));
+      await tester.enterText(box, '');
+    }
+    tester.view.viewInsets = FakeViewPadding.zero;
+    await settle(tester);
+    await tester.tap(find.byTooltip('New message'));
+    await settle(tester);
+    Navigator.of(tester.element(find.text('New Message'))).pop();
+    await settle(tester);
+    expect(find.text('New Message'), findsNothing);
+    expect(typing(), isFalse);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
     tester.view.reset();

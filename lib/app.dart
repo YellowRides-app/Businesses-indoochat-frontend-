@@ -130,7 +130,9 @@ class _IndooChatBusinessAppState extends State<IndooChatBusinessApp> with Widget
         builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
           value: systemBarStyle(),
           child: _KeyboardDismisser(
-            child: CallReminderHost(navigatorKey: appNavigatorKey, child: sameLayout(context, child)),
+            child: FitSmallScreen(
+              child: CallReminderHost(navigatorKey: appNavigatorKey, child: sameLayout(context, child)),
+            ),
           ),
         ),
         home: _home,

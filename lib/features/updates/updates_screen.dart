@@ -165,10 +165,16 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
     child: Padding(
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.symmetric(horizontal: 14, vertical: context.short ? 7 : 14),
       child: Row(
         children: [
-          SizedBox(width: 52, height: 52, child: leading),
+          SizedBox.square(
+            dimension: context.short ? 44 : 52,
+            child: FittedBox(
+              clipBehavior: Clip.none,
+              child: SizedBox.square(dimension: 52, child: leading),
+            ),
+          ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(

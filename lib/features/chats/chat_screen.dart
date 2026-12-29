@@ -510,6 +510,17 @@ class _ChatViewState extends State<_ChatView> {
     }
     final target = s.targetLanguageFor(c.id);
     final isTranslated = c.customer.language != target;
+    final tight = context.keyboardFillsWindow;
+    // Only this and the input follow the typing; the messages stay as they are.
+    final quickReplies = ValueListenableBuilder(
+      valueListenable: _input,
+      builder: (_, v, _) => v.text.startsWith('/')
+          ? _QuickReplyPanel(query: v.text, matches: s.matchingQuickReplies(v.text), onPick: _insertQuickReply, tight: tight)
+          : const SizedBox.shrink(),
+    );
+    final replyBar = _replyTo == null
+        ? null
+        : ReplyBar(name: _replyTo!.fromMe ? 'yourself' : c.customer.name, text: s.messageSummary(_replyTo!), onClose: () => setState(() => _replyTo = null));
 
     return Scaffold(
       backgroundColor: AppColors.surface,
@@ -529,51 +540,68 @@ class _ChatViewState extends State<_ChatView> {
         children: [
           const Divider(),
           Expanded(
-            child: ChatWallpaper(
-              conversationId: c.id,
-              child: _loading
-                  ? const Center(child: CircularProgressIndicator())
-                  // From the newest message up: a long chat opens at the bottom without building the rest.
-                  // shrinkWrap keeps a short chat at the top.
-                  : Align(
-                      alignment: Alignment.topCenter,
-                      child: ListView.builder(
-                        reverse: true,
-                        shrinkWrap: true,
-                        controller: _scroll,
-                        padding: EdgeInsetsDirectional.fromSTEB(12 + MediaQuery.paddingOf(context).left, 14, 12 + MediaQuery.paddingOf(context).right, 14),
-                        itemCount: msgs.length + (_typing ? 1 : 0),
-                        // A new message moves every other one down a place: keep each row with its own message.
-                        findChildIndexCallback: (key) {
-                          final at = msgs.indexWhere((m) => m.id == (key as ValueKey<String>).value);
-                          return at < 0 ? null : msgs.length - 1 - at + (_typing ? 1 : 0);
-                        },
-                        itemBuilder: (_, i) {
-                          if (_typing && i == 0) return const _TypingBubble(key: ValueKey('typing'));
-                          final m = msgs[msgs.length - 1 - i + (_typing ? 1 : 0)];
-                          final key = ValueKey(m.id);
-                          if (m.kind == MessageKind.system) return KeyedSubtree(key: key, child: _bubble(m));
-                          // text bubbles handle their own long-press (translation pill keeps its own)
-                          final bubble = m.kind == MessageKind.text ? _bubble(m) : GestureDetector(onLongPress: () => _openActions(m), child: _bubble(m));
-                          return Reactable(key: key, message: m, child: bubble);
-                        },
-                      ),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: ChatWallpaper(
+                    conversationId: c.id,
+                    child: _loading
+                        ? const Center(child: CircularProgressIndicator())
+                        // From the newest message up: a long chat opens at the bottom without building the rest.
+                        // shrinkWrap keeps a short chat at the top.
+                        : Align(
+                            alignment: Alignment.topCenter,
+                            child: ListView.builder(
+                              reverse: true,
+                              shrinkWrap: true,
+                              controller: _scroll,
+                              padding: EdgeInsetsDirectional.fromSTEB(
+                                12 + MediaQuery.paddingOf(context).left,
+                                14,
+                                12 + MediaQuery.paddingOf(context).right,
+                                14,
+                              ),
+                              itemCount: msgs.length + (_typing ? 1 : 0),
+                              // A new message moves every other one down a place: keep each row with its own message.
+                              findChildIndexCallback: (key) {
+                                final at = msgs.indexWhere((m) => m.id == (key as ValueKey<String>).value);
+                                return at < 0 ? null : msgs.length - 1 - at + (_typing ? 1 : 0);
+                              },
+                              itemBuilder: (_, i) {
+                                if (_typing && i == 0) return const _TypingBubble(key: ValueKey('typing'));
+                                final m = msgs[msgs.length - 1 - i + (_typing ? 1 : 0)];
+                                final key = ValueKey(m.id);
+                                if (m.kind == MessageKind.system) return KeyedSubtree(key: key, child: _bubble(m));
+                                // text bubbles handle their own long-press (translation pill keeps its own)
+                                final bubble = m.kind == MessageKind.text ? _bubble(m) : GestureDetector(onLongPress: () => _openActions(m), child: _bubble(m));
+                                return Reactable(key: key, message: m, child: bubble);
+                              },
+                            ),
+                          ),
+                  ),
+                ),
+                // No room above the input: these lie over the messages.
+                if (tight && replyBar != null)
+                  Positioned.fill(
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: SingleChildScrollView(child: replyBar),
                     ),
+                  ),
+                if (tight)
+                  Positioned.fill(
+                    child: Align(alignment: Alignment.bottomCenter, child: quickReplies),
+                  ),
+              ],
             ),
           ),
-          // Only these two follow the typing; the messages above stay as they are.
+          if (!tight) ...[quickReplies, ?replyBar],
           ValueListenableBuilder(
-            valueListenable: _input,
-            builder: (_, v, _) => v.text.startsWith('/')
-                ? _QuickReplyPanel(query: v.text, matches: s.matchingQuickReplies(v.text), onPick: _insertQuickReply)
-                : const SizedBox.shrink(),
-          ),
-          if (_replyTo != null)
-            ReplyBar(name: _replyTo!.fromMe ? 'yourself' : c.customer.name, text: s.messageSummary(_replyTo!), onClose: () => setState(() => _replyTo = null)),
-          ValueListenableBuilder(
+            key: const ValueKey('composer'), // keeps the cursor when the rows above it change
             valueListenable: _input,
             builder: (_, _, _) => _Composer(
               controller: _input,
+              tight: tight,
               onAttach: _attachSheet,
               onCatalog: _pickProduct,
               onSend: _send,
@@ -607,44 +635,46 @@ class _ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
       color: AppColors.surface,
       child: SafeArea(
         bottom: false,
-        child: SizedBox(
-          height: 64,
-          child: Row(
-            children: [
-              const SizedBox(width: 10),
-              const BackBtn(),
-              const SizedBox(width: 10),
-              conversation.isGroup
-                  ? PhotoOrIcon(path: conversation.photoPath, icon: Icons.groups_rounded, size: 42)
-                  : Avatar(initials: conversation.customer.initials, size: 42, online: true, highlighted: true),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+        child: context.keyboardFillsWindow
+            ? const SizedBox(width: double.infinity)
+            : SizedBox(
+                height: context.short ? 52 : 64,
+                child: Row(
                   children: [
-                    Text(
-                      conversation.customer.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700),
+                    const SizedBox(width: 10),
+                    const BackBtn(),
+                    const SizedBox(width: 10),
+                    conversation.isGroup
+                        ? PhotoOrIcon(path: conversation.photoPath, icon: Icons.groups_rounded, size: 42)
+                        : Avatar(initials: conversation.customer.initials, size: 42, online: true, highlighted: true),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            conversation.customer.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                          Text(
+                            tr(subtitle),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.labelXs.copyWith(color: AppColors.onlineText, fontSize: 12, fontWeight: FontWeight.w600),
+                          ),
+                        ],
+                      ),
                     ),
-                    Text(
-                      tr(subtitle),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.labelXs.copyWith(color: AppColors.onlineText, fontSize: 12, fontWeight: FontWeight.w600),
-                    ),
+                    CircleIconBtn(icon: Icons.call_outlined, onTap: onCall, tooltip: 'Voice call'),
+                    const SizedBox(width: 8),
+                    CircleIconBtn(icon: Icons.more_horiz_rounded, onTap: onMore, tooltip: 'More options'),
+                    const SizedBox(width: 12),
                   ],
                 ),
               ),
-              CircleIconBtn(icon: Icons.call_outlined, onTap: onCall, tooltip: 'Voice call'),
-              const SizedBox(width: 8),
-              CircleIconBtn(icon: Icons.more_horiz_rounded, onTap: onMore, tooltip: 'More options'),
-              const SizedBox(width: 12),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -1028,15 +1058,18 @@ class _TypingBubble extends StatelessWidget {
 }
 
 class _QuickReplyPanel extends StatelessWidget {
-  const _QuickReplyPanel({required this.query, required this.matches, required this.onPick});
+  const _QuickReplyPanel({required this.query, required this.matches, required this.onPick, required this.tight});
   final String query;
   final List<QuickReply> matches;
   final ValueChanged<QuickReply> onPick;
 
+  /// Hardly any room: only the replies, without the title.
+  final bool tight;
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      margin: EdgeInsets.fromLTRB(12, 0, 12, tight ? 0 : 8),
       constraints: const BoxConstraints(maxHeight: 230),
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -1047,25 +1080,27 @@ class _QuickReplyPanel extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            color: AppColors.soft(const Color(0xFFF3F6F7)),
-            padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 4, 6),
-            child: Row(
-              children: [
-                Icon(Icons.bolt_rounded, size: 17, color: AccentScope.of(context).primary),
-                const SizedBox(width: 6),
-                Expanded(child: SmallCaps(tr('Quick replies matching {0}', [query.toUpperCase()]), color: AppColors.ink2)),
-                TextButton(
-                  onPressed: () => openPage(context, const QuickRepliesScreen()),
-                  child: Text(
-                    tr('Manage'),
-                    style: AppText.labelMd.copyWith(color: AccentScope.of(context).primary, fontWeight: FontWeight.w700),
+          if (!tight) ...[
+            Container(
+              color: AppColors.soft(const Color(0xFFF3F6F7)),
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 4, 6),
+              child: Row(
+                children: [
+                  Icon(Icons.bolt_rounded, size: 17, color: AccentScope.of(context).primary),
+                  const SizedBox(width: 6),
+                  Expanded(child: SmallCaps(tr('Quick replies matching {0}', [query.toUpperCase()]), color: AppColors.ink2)),
+                  TextButton(
+                    onPressed: () => openPage(context, const QuickRepliesScreen()),
+                    child: Text(
+                      tr('Manage'),
+                      style: AppText.labelMd.copyWith(color: AccentScope.of(context).primary, fontWeight: FontWeight.w700),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const Divider(),
+            const Divider(),
+          ],
           if (matches.isEmpty)
             Padding(
               padding: const EdgeInsets.all(14),
@@ -1109,8 +1144,18 @@ class _QuickReplyPanel extends StatelessWidget {
 }
 
 class _Composer extends StatefulWidget {
-  const _Composer({required this.controller, required this.onAttach, required this.onCatalog, required this.onSend, required this.onVoice});
+  const _Composer({
+    required this.controller,
+    required this.tight,
+    required this.onAttach,
+    required this.onCatalog,
+    required this.onSend,
+    required this.onVoice,
+  });
   final TextEditingController controller;
+
+  /// Hardly any room above the keyboard: a long message scrolls inside a lower box.
+  final bool tight;
   final VoidCallback onAttach;
   final VoidCallback onCatalog;
   final VoidCallback onSend;
@@ -1178,7 +1223,7 @@ class _ComposerState extends State<_Composer> {
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.border)),
       ),
-      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+      padding: EdgeInsets.fromLTRB(10, widget.tight ? 4 : 8, 10, widget.tight ? 4 : 8),
       child: SafeArea(
         top: false,
         child: Row(
@@ -1211,7 +1256,7 @@ class _ComposerState extends State<_Composer> {
                 child: TextField(
                   controller: controller,
                   minLines: 1,
-                  maxLines: 4,
+                  maxLines: widget.tight ? 2 : 4,
                   textInputAction: TextInputAction.send,
                   onSubmitted: (_) => onSend(),
                   style: AppText.bodyMd.copyWith(fontSize: 15),

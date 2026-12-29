@@ -44,7 +44,7 @@ class CallsScreen extends StatelessWidget {
             ],
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            padding: EdgeInsets.fromLTRB(16, context.short ? 2 : 8, 16, 0),
             child: SectionCard(
               child: NavRow(
                 icon: Icons.event_rounded,
@@ -59,10 +59,13 @@ class CallsScreen extends StatelessWidget {
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 22, 16, 6),
-            child: Text(tr('Recent'), style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700)),
-          ),
+          if (context.short)
+            const SectionHeading('Recent')
+          else
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 22, 16, 6),
+              child: Text(tr('Recent'), style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700)),
+            ),
           if (s.calls.isEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
@@ -77,10 +80,10 @@ class CallsScreen extends StatelessWidget {
                 }
               },
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: context.short ? 5 : 10),
                 child: Row(
                   children: [
-                    Avatar(initials: call.customer.initials, size: 48),
+                    Avatar(initials: call.customer.initials, size: context.short ? 42 : 48),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(

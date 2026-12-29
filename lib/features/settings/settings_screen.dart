@@ -61,10 +61,10 @@ class SettingsScreen extends StatelessWidget {
       ),
       body: PageWidth(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          padding: EdgeInsets.fromLTRB(16, context.short ? 8 : 16, 16, 24),
           children: [
             const _ProfileHeader(),
-            const SizedBox(height: 18),
+            SizedBox(height: context.short ? 8 : 18),
             SectionCard(
               child: Column(
                 children: [
@@ -112,7 +112,7 @@ class _ProfileHeader extends StatelessWidget {
                 onTap: () => openPage(context, const BusinessProfileHubScreen()),
                 child: Row(
                   children: [
-                    BusinessLogo(path: p?.logoPath, size: 84),
+                    BusinessLogo(path: p?.logoPath, size: context.short ? 58 : 84),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -134,7 +134,7 @@ class _ProfileHeader extends StatelessWidget {
             CircleIconBtn(icon: Icons.add_rounded, fg: AppColors.primary, tooltip: 'Add another account', onTap: () => showAccounts(context)),
           ],
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: context.short ? 6 : 14),
         Material(
           color: AppColors.primaryTint,
           shape: const StadiumBorder(),
@@ -142,7 +142,7 @@ class _ProfileHeader extends StatelessWidget {
             customBorder: const StadiumBorder(),
             onTap: () => openPage(context, const UsernameScreen()),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+              padding: EdgeInsets.symmetric(horizontal: 18, vertical: context.short ? 7 : 11),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

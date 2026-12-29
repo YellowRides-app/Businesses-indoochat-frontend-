@@ -59,28 +59,29 @@ class _CatalogScreenState extends State<CatalogScreen> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
               child: SearchField(hint: tr('Search {0} products or SKU...', [all.length]), onChanged: (v) => setState(() => _q = v)),
             ),
-            SizedBox(
-              height: 54,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-                children: [
-                  for (final f in ['All', ...collections, if (all.any((p) => p.isService)) 'Services', 'Out of Stock']) ...[
-                    FilterPill(
-                      label: switch (f) {
-                        'All' => tr('All ({0})', [all.length]),
-                        'Services' => tr('Services ({0})', [all.where((p) => p.isService).length]),
-                        'Out of Stock' => tr('Out of Stock ({0})', [all.where((p) => !p.inStock).length]),
-                        _ => '${tr(f)} (${all.where((p) => p.collection == f).length})',
-                      },
-                      selected: _filter == f,
-                      onTap: () => setState(() => _filter = f),
-                    ),
-                    const SizedBox(width: 8),
+            if (!context.keyboardFillsWindow)
+              SizedBox(
+                height: 54,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                  children: [
+                    for (final f in ['All', ...collections, if (all.any((p) => p.isService)) 'Services', 'Out of Stock']) ...[
+                      FilterPill(
+                        label: switch (f) {
+                          'All' => tr('All ({0})', [all.length]),
+                          'Services' => tr('Services ({0})', [all.where((p) => p.isService).length]),
+                          'Out of Stock' => tr('Out of Stock ({0})', [all.where((p) => !p.inStock).length]),
+                          _ => '${tr(f)} (${all.where((p) => p.collection == f).length})',
+                        },
+                        selected: _filter == f,
+                        onTap: () => setState(() => _filter = f),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
             Expanded(
               child: list.isEmpty
                   ? Center(

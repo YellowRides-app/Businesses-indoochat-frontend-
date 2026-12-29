@@ -164,22 +164,15 @@ class AccountScreen extends StatelessWidget {
     final c = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(tr('Change business number')),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(tr('Your chats, catalog and settings move to the new number.'), style: AppText.sub),
-            const SizedBox(height: 12),
-            ScrollSafeField(
-              child: TextField(
-                controller: c,
-                keyboardType: TextInputType.phone,
-                decoration: InputDecoration(hintText: tr('+91 98xxx xxxxx')),
-              ),
-            ),
-          ],
+      builder: (ctx) => TypingDialog(
+        title: tr('Change business number'),
+        note: tr('Your chats, catalog and settings move to the new number.'),
+        content: ScrollSafeField(
+          child: TextField(
+            controller: c,
+            keyboardType: TextInputType.phone,
+            decoration: InputDecoration(hintText: tr('+91 98xxx xxxxx')),
+          ),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
@@ -205,22 +198,15 @@ class AccountScreen extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, set) => AlertDialog(
-          title: Text(tr('Delete business account?')),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(tr('This removes your business profile, catalog, quick replies and chat history. Type DELETE to confirm.'), style: AppText.sub),
-              const SizedBox(height: 12),
-              ScrollSafeField(
-                child: TextField(
-                  controller: c,
-                  onChanged: (_) => set(() {}),
-                  decoration: InputDecoration(hintText: tr('DELETE')),
-                ),
-              ),
-            ],
+        builder: (ctx, set) => TypingDialog(
+          title: tr('Delete business account?'),
+          note: tr('This removes your business profile, catalog, quick replies and chat history. Type DELETE to confirm.'),
+          content: ScrollSafeField(
+            child: TextField(
+              controller: c,
+              onChanged: (_) => set(() {}),
+              decoration: InputDecoration(hintText: tr('DELETE')),
+            ),
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
@@ -277,8 +263,8 @@ class AccountScreen extends StatelessWidget {
                     final c = TextEditingController(text: s.recoveryEmail);
                     final v = await showDialog<String>(
                       context: context,
-                      builder: (ctx) => AlertDialog(
-                        title: Text(tr('Recovery email')),
+                      builder: (ctx) => TypingDialog(
+                        title: tr('Recovery email'),
                         content: ScrollSafeField(
                           child: TextField(
                             controller: c,
@@ -377,8 +363,8 @@ class _PinDialogState extends State<_PinDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(_first == null ? tr('Create a 6-digit PIN') : tr('Confirm your PIN')),
+  Widget build(BuildContext context) => TypingDialog(
+    title: _first == null ? tr('Create a 6-digit PIN') : tr('Confirm your PIN'),
     content: ScrollSafeField(
       child: TextField(
         controller: _c,

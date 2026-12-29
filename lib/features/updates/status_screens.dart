@@ -91,28 +91,30 @@ class _TextStatusScreenState extends State<TextStatusScreen> {
   @override
   Widget build(BuildContext context) {
     final audience = context.watch<AppState>().statusSettings.audience;
+    final tight = context.keyboardFillsWindow;
     return DarkScreen(
       child: Scaffold(
         backgroundColor: _colors[_color],
         body: SafeArea(
           child: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.all(14),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    CircleIconBtn(icon: Icons.close_rounded, bg: Colors.black26, fg: Colors.white, tooltip: 'Close', onTap: () => Navigator.pop(context)),
-                    CircleIconBtn(
-                      icon: Icons.palette_outlined,
-                      bg: Colors.black26,
-                      fg: Colors.white,
-                      tooltip: 'Change colour',
-                      onTap: () => setState(() => _color = (_color + 1) % _colors.length),
-                    ),
-                  ],
+              if (!tight)
+                Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      CircleIconBtn(icon: Icons.close_rounded, bg: Colors.black26, fg: Colors.white, tooltip: 'Close', onTap: () => Navigator.pop(context)),
+                      CircleIconBtn(
+                        icon: Icons.palette_outlined,
+                        bg: Colors.black26,
+                        fg: Colors.white,
+                        tooltip: 'Change colour',
+                        onTap: () => setState(() => _color = (_color + 1) % _colors.length),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
               Expanded(
                 child: Center(
                   child: SingleChildScrollView(
@@ -139,7 +141,7 @@ class _TextStatusScreenState extends State<TextStatusScreen> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 10, 14, 14),
+                padding: tight ? const EdgeInsets.fromLTRB(20, 0, 14, 4) : const EdgeInsets.fromLTRB(20, 10, 14, 14),
                 child: Row(
                   children: [
                     const Icon(Icons.lock_outline_rounded, color: Colors.white70, size: 17),
@@ -153,7 +155,7 @@ class _TextStatusScreenState extends State<TextStatusScreen> {
                         final empty = value.text.trim().isEmpty;
                         return CircleIconBtn(
                           icon: Icons.send_rounded,
-                          size: 52,
+                          size: tight ? 40 : 52,
                           bg: empty ? Colors.black26 : Colors.white,
                           fg: empty ? Colors.white54 : _colors[_color],
                           tooltip: 'Post status',

@@ -175,6 +175,7 @@ class _ChannelScreenState extends State<ChannelScreen> {
     final s = context.watch<AppState>();
     final c = s.channelById(widget.channelId);
     if (c == null) return const Scaffold(body: SizedBox.shrink());
+    final tight = context.keyboardFillsWindow;
     return Scaffold(
       appBar: TopBar(
         title: c.name,
@@ -213,7 +214,7 @@ class _ChannelScreenState extends State<ChannelScreen> {
                       ),
               ),
               const Divider(),
-              if (_photo != null)
+              if (_photo != null && !tight)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
                   child: Align(
@@ -235,7 +236,7 @@ class _ChannelScreenState extends State<ChannelScreen> {
                       child: TextField(
                         controller: _text,
                         minLines: 1,
-                        maxLines: 5,
+                        maxLines: tight ? 2 : 5,
                         textCapitalization: TextCapitalization.sentences,
                         style: AppText.bodyMd,
                         decoration: InputDecoration(hintText: tr('Write an update…'), isDense: true),

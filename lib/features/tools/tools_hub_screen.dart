@@ -41,10 +41,10 @@ class ToolsHubScreen extends StatelessWidget {
           ),
           const Divider(),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+            padding: EdgeInsets.fromLTRB(16, context.short ? 8 : 14, 16, 0),
             child: SectionCard(
               color: AppColors.soft(const Color(0xFFF1F5F6)),
-              padding: const EdgeInsets.all(14),
+              padding: context.short ? const EdgeInsets.fromLTRB(14, 8, 14, 8) : const EdgeInsets.all(14),
               child: Column(
                 children: [
                   Row(
@@ -61,7 +61,7 @@ class ToolsHubScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: context.short ? 4 : 12),
                   IntrinsicHeight(
                     child: Row(
                       children: [

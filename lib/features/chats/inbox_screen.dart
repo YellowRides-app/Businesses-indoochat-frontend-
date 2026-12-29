@@ -79,18 +79,32 @@ class _InboxScreenState extends State<InboxScreen> {
       ),
       if (!short) ...[Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 10), child: search), const Divider()],
       SizedBox(
-        height: 54,
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        height: short ? 44 : 54,
+        child: Row(
           children: [
-            for (final f in [
-              ('all', 'All'),
-              ('unread', s.unreadThreads > 0 ? tr('Unread {0}', [s.unreadThreads]) : 'Unread'),
-              ('favourites', 'Favourites'),
-              ('groups', 'Groups'),
-            ]) ...[FilterPill(label: f.$2, compact: true, selected: _filter == f.$1, onTap: () => setState(() => _filter = f.$1)), const SizedBox(width: 6)],
-            _MoreFiltersButton(onTap: _openMoreFilters),
+            Expanded(
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: short ? 5 : 10),
+                children: [
+                  for (final f in [
+                    ('all', 'All'),
+                    ('unread', s.unreadThreads > 0 ? tr('Unread {0}', [s.unreadThreads]) : 'Unread'),
+                    ('favourites', 'Favourites'),
+                    ('groups', 'Groups'),
+                  ]) ...[
+                    FilterPill(label: f.$2, compact: true, selected: _filter == f.$1, onTap: () => setState(() => _filter = f.$1)),
+                    const SizedBox(width: 6),
+                  ],
+                  _MoreFiltersButton(onTap: _openMoreFilters),
+                ],
+              ),
+            ),
+            if (short) ...[
+              const SizedBox(width: 8),
+              CircleIconBtn(icon: Icons.edit_square, bg: AppColors.primary, fg: Colors.white, tooltip: 'New message', onTap: () => _newChatSheet(context, s)),
+              const SizedBox(width: 16),
+            ],
           ],
         ),
       ),
@@ -114,53 +128,57 @@ class _InboxScreenState extends State<InboxScreen> {
 
     return SafeArea(
       bottom: false,
-      child: Stack(
-        children: [
-          if (short)
-            // Flip cover screen, phone on its side: the top scrolls away so the chats get the room.
-            SingleChildScrollView(
-              padding: const EdgeInsets.only(bottom: 76),
-              child: Column(
+      child: LayoutBuilder(
+        builder: (context, box) => Stack(
+          children: [
+            if (short)
+              // Flip cover screen, phone on its side: the top scrolls away so the chats get the room.
+              SingleChildScrollView(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Column(
+                  children: [
+                    // While typing on a Flip's cover screen the first result shows right under the search.
+                    if (box.maxHeight < 140) top.first else ...top,
+                    if (empty != null) Padding(padding: const EdgeInsets.all(24), child: empty) else for (final c in list) _ConversationTile(c: c),
+                  ],
+                ),
+              )
+            else
+              Column(
                 children: [
                   ...top,
-                  if (empty != null) Padding(padding: const EdgeInsets.all(24), child: empty) else for (final c in list) _ConversationTile(c: c),
+                  Expanded(
+                    child:
+                        empty ??
+                        ListView.builder(
+                          padding: const EdgeInsets.only(bottom: 90),
+                          itemCount: list.length,
+                          itemBuilder: (_, i) => _ConversationTile(c: list[i]),
+                        ),
+                  ),
                 ],
               ),
-            )
-          else
-            Column(
-              children: [
-                ...top,
-                Expanded(
-                  child:
-                      empty ??
-                      ListView.builder(
-                        padding: const EdgeInsets.only(bottom: 90),
-                        itemCount: list.length,
-                        itemBuilder: (_, i) => _ConversationTile(c: list[i]),
-                      ),
+            // On a short window the button sits next to the filters, so it never covers a chat.
+            if (!short)
+              PositionedDirectional(
+                end: 16,
+                bottom: 16,
+                child: Container(
+                  decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: AppColors.ctaShadow),
+                  child: FloatingActionButton(
+                    heroTag: 'new-chat',
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    shape: const CircleBorder(),
+                    elevation: 0,
+                    tooltip: tr('New message'),
+                    onPressed: () => _newChatSheet(context, s),
+                    child: const Icon(Icons.edit_square),
+                  ),
                 ),
-              ],
-            ),
-          PositionedDirectional(
-            end: 16,
-            bottom: 16,
-            child: Container(
-              decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: AppColors.ctaShadow),
-              child: FloatingActionButton(
-                heroTag: 'new-chat',
-                mini: short,
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                shape: const CircleBorder(),
-                elevation: 0,
-                tooltip: tr('New message'),
-                onPressed: () => _newChatSheet(context, s),
-                child: const Icon(Icons.edit_square),
               ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -226,6 +244,19 @@ class _ConversationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.read<AppState>();
     final hasUnread = c.unread > 0;
+    final short = Breakpoints.isShort(MediaQuery.sizeOf(context).height);
+    // Short window, no order number: the count goes on the message's own line and saves a line.
+    final oneLine = short && c.orderRef == null;
+    final unread = !hasUnread
+        ? null
+        : Container(
+            constraints: const BoxConstraints(minWidth: 22),
+            height: 22,
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            decoration: BoxDecoration(color: AppColors.badge, borderRadius: BorderRadius.circular(11)),
+            child: Text('${c.unread}', style: AppText.labelSm.copyWith(color: AppColors.onBadge, fontSize: 11.5)),
+          );
     final translated = s.previewTranslation(c);
     final page = TabPanes.openPageOf(context);
     final open = page is ChatScreen && page.conversationId == c.id;
@@ -246,7 +277,7 @@ class _ConversationTile extends StatelessWidget {
           );
         },
         child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: short ? 9 : 14),
           decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: AppColors.border)),
           ),
@@ -291,51 +322,53 @@ class _ConversationTile extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 3),
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          if (translated != null)
-                            TextSpan(
-                              text: '[${translated.language == null ? '' : languageTag(translated.language!)}→${languageTag(s.targetLanguageFor(c.id))}] ',
-                              style: TextStyle(color: AppColors.translationText, fontWeight: FontWeight.w700),
-                            ),
-                          if (c.previewIsMine)
-                            TextSpan(
-                              text: tr('✓✓ You: '),
-                              style: TextStyle(color: AppColors.primary),
-                            ),
-                          TextSpan(text: ownDirection(translated?.text ?? c.preview)),
-                        ],
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.bodyMd.copyWith(
-                        color: hasUnread ? AppColors.ink : AppColors.ink2,
-                        fontWeight: hasUnread ? FontWeight.w600 : FontWeight.w500,
-                        fontSize: 14.5,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
                     Row(
                       children: [
                         Expanded(
-                          child: Wrap(
-                            spacing: 6,
-                            runSpacing: 4,
-                            children: [if (c.orderRef != null) LabelChip(text: c.orderRef!, fg: AppColors.primaryDeep, bg: AppColors.primaryTint)],
+                          child: Text.rich(
+                            TextSpan(
+                              children: [
+                                if (translated != null)
+                                  TextSpan(
+                                    text:
+                                        '[${translated.language == null ? '' : languageTag(translated.language!)}→${languageTag(s.targetLanguageFor(c.id))}] ',
+                                    style: TextStyle(color: AppColors.translationText, fontWeight: FontWeight.w700),
+                                  ),
+                                if (c.previewIsMine)
+                                  TextSpan(
+                                    text: tr('✓✓ You: '),
+                                    style: TextStyle(color: AppColors.primary),
+                                  ),
+                                TextSpan(text: ownDirection(translated?.text ?? c.preview)),
+                              ],
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.bodyMd.copyWith(
+                              color: hasUnread ? AppColors.ink : AppColors.ink2,
+                              fontWeight: hasUnread ? FontWeight.w600 : FontWeight.w500,
+                              fontSize: 14.5,
+                            ),
                           ),
                         ),
-                        if (hasUnread)
-                          Container(
-                            constraints: const BoxConstraints(minWidth: 22),
-                            height: 22,
-                            alignment: Alignment.center,
-                            padding: const EdgeInsets.symmetric(horizontal: 6),
-                            decoration: BoxDecoration(color: AppColors.badge, borderRadius: BorderRadius.circular(11)),
-                            child: Text('${c.unread}', style: AppText.labelSm.copyWith(color: AppColors.onBadge, fontSize: 11.5)),
-                          ),
+                        if (unread != null && oneLine) ...[const SizedBox(width: 8), unread],
                       ],
                     ),
+                    if (!oneLine) ...[
+                      SizedBox(height: short ? 3 : 6),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Wrap(
+                              spacing: 6,
+                              runSpacing: 4,
+                              children: [if (c.orderRef != null) LabelChip(text: c.orderRef!, fg: AppColors.primaryDeep, bg: AppColors.primaryTint)],
+                            ),
+                          ),
+                          ?unread,
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),

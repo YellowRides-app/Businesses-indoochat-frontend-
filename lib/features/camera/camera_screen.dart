@@ -297,15 +297,18 @@ class _CapturedScreenState extends State<CapturedScreen> {
   @override
   Widget build(BuildContext context) {
     final p = widget.product;
+    final tight = context.keyboardFillsWindow;
     return DarkScreen(
       child: Scaffold(
         backgroundColor: Colors.black,
-        appBar: AppBar(
-          backgroundColor: Colors.black,
-          foregroundColor: Colors.white,
-          titleTextStyle: AppText.titleLg.copyWith(color: Colors.white),
-          title: Text(widget.isVideo ? tr('Video') : tr('Photo')),
-        ),
+        appBar: tight
+            ? null
+            : AppBar(
+                backgroundColor: Colors.black,
+                foregroundColor: Colors.white,
+                titleTextStyle: AppText.titleLg.copyWith(color: Colors.white),
+                title: Text(widget.isVideo ? tr('Video') : tr('Photo')),
+              ),
         body: Column(
           children: [
             Expanded(
@@ -313,13 +316,16 @@ class _CapturedScreenState extends State<CapturedScreen> {
                 child: widget.isVideo
                     ? GestureDetector(
                         onTap: () => openFullScreen(context, VideoPlayerScreen(path: widget.path)),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: 84),
-                            SizedBox(height: 8),
-                            Text(tr('Tap to preview video'), style: TextStyle(color: Colors.white70)),
-                          ],
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: 84),
+                              SizedBox(height: 8),
+                              Text(tr('Tap to preview video'), style: TextStyle(color: Colors.white70)),
+                            ],
+                          ),
                         ),
                       )
                     : Image.file(File(widget.path), fit: BoxFit.contain),
@@ -327,7 +333,7 @@ class _CapturedScreenState extends State<CapturedScreen> {
             ),
             Container(
               color: const Color(0xFF0E161A),
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              padding: EdgeInsets.fromLTRB(16, tight ? 6 : 12, 16, tight ? 6 : 12),
               child: SafeArea(
                 top: false,
                 child: Align(
@@ -352,24 +358,26 @@ class _CapturedScreenState extends State<CapturedScreen> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _Action(icon: Icons.send_rounded, label: 'Send to chat', onTap: _sendToChat),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: _Action(icon: Icons.amp_stories_outlined, label: 'Post status', onTap: _postStatus),
-                            ),
-                            if (p != null && !widget.isVideo) ...[
+                        if (!tight) ...[
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _Action(icon: Icons.send_rounded, label: 'Send to chat', onTap: _sendToChat),
+                              ),
                               const SizedBox(width: 8),
                               Expanded(
-                                child: _Action(icon: Icons.add_photo_alternate_outlined, label: 'Add to product', onTap: _addToProduct),
+                                child: _Action(icon: Icons.amp_stories_outlined, label: 'Post status', onTap: _postStatus),
                               ),
+                              if (p != null && !widget.isVideo) ...[
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: _Action(icon: Icons.add_photo_alternate_outlined, label: 'Add to product', onTap: _addToProduct),
+                                ),
+                              ],
                             ],
-                          ],
-                        ),
+                          ),
+                        ],
                       ],
                     ),
                   ),

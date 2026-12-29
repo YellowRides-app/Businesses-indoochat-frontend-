@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_language.dart';
@@ -27,6 +29,57 @@ class Breakpoints {
   static bool isShort(double height) => height < 500;
 }
 
+extension ShortWindow on BuildContext {
+  /// Flip cover screen, phone on its side: pages use smaller gaps, so more fits.
+  bool get short => Breakpoints.isShort(MediaQuery.sizeOf(this).height);
+
+  /// The keyboard leaves room for little more than one line (Flip cover screen). Bars step aside
+  /// until it closes, so the box being typed in stays visible. Ask from above the page's Scaffold.
+  bool get keyboardFillsWindow {
+    final keyboard = MediaQuery.viewInsetsOf(this).bottom;
+    return keyboard > 0 && MediaQuery.sizeOf(this).height - MediaQuery.viewPaddingOf(this).top - keyboard < 140;
+  }
+}
+
+/// A folded Flip's outer screen is both narrow and short. There the whole app is drawn a little smaller
+/// (text, icons, buttons and gaps alike), so that a page shows more than one or two lines.
+/// Every other window keeps its normal size. The text size chosen in the phone's settings still counts.
+class FitSmallScreen extends StatelessWidget {
+  const FitSmallScreen({super.key, required this.child});
+  final Widget child;
+
+  static const _width = 430.0;
+
+  static double scaleFor(Size window) => window.width < _width && window.height < 440 ? math.max(0.8, window.width / _width) : 1;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final scale = scaleFor(media.size);
+    // The same widgets at every size, so nothing on screen is lost while the phone is folded or opened.
+    return FittedBox(
+      fit: BoxFit.fill,
+      alignment: Alignment.topLeft,
+      child: SizedBox.fromSize(
+        size: media.size / scale,
+        child: MediaQuery(
+          data: scale == 1
+              ? media
+              : media.copyWith(
+                  size: media.size / scale,
+                  padding: media.padding / scale,
+                  viewPadding: media.viewPadding / scale,
+                  viewInsets: media.viewInsets / scale,
+                  systemGestureInsets: media.systemGestureInsets / scale,
+                  displayFeatures: const [],
+                ),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
 /// Keeps page content readable on big screens: full width on phones, centred column on tablets.
 class PageWidth extends StatelessWidget {
   const PageWidth({super.key, required this.child, this.maxWidth = Breakpoints.maxContent});
@@ -47,28 +100,45 @@ class PageWidth extends StatelessWidget {
   );
 }
 
+/// Closes the keyboard for good. Without this it comes back by itself when a page, sheet or menu closes.
+void closeKeyboard() => FocusManager.instance.primaryFocus?.unfocus();
+
 /// Opens [page]: next to the list on wide windows, on top of it on phones.
 /// From inside an open page it simply goes one page deeper.
 Future<T?> openPage<T>(BuildContext context, Widget page) {
+  closeKeyboard();
   final scope = context.getInheritedWidgetOfExactType<_ListScope>();
   if (scope != null) return scope.panes._open<T>(page);
   return Navigator.of(context).push<T>(MaterialPageRoute<T>(builder: (_) => page));
 }
 
 /// Opens [page] over the whole window (calls, camera, photo and video viewers).
-Future<T?> openFullScreen<T>(BuildContext context, Widget page) =>
-    Navigator.of(context, rootNavigator: true).push<T>(MaterialPageRoute<T>(builder: (_) => page));
+Future<T?> openFullScreen<T>(BuildContext context, Widget page) {
+  closeKeyboard();
+  return Navigator.of(context, rootNavigator: true).push<T>(MaterialPageRoute<T>(builder: (_) => page));
+}
 
 /// Bottom sheet that never overflows: it scrolls when the window is short
 /// (landscape, folded, keyboard open). Pass [scroll] false if [builder] has its own scrolling list.
 Future<T?> showAppSheet<T>({required BuildContext context, required WidgetBuilder builder, bool scroll = true, Color? backgroundColor, ShapeBorder? shape}) {
+  closeKeyboard();
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: backgroundColor,
     shape: shape,
-    builder: (ctx) => scroll ? SingleChildScrollView(child: builder(ctx)) : builder(ctx),
+    builder: (ctx) => scroll
+        // The part that scrolls ends at the keyboard, so a focused box is never left behind it.
+        ? Padding(
+            padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
+            child: MediaQuery.removeViewInsets(
+              context: ctx,
+              removeBottom: true,
+              child: SingleChildScrollView(child: Builder(builder: builder)),
+            ),
+          )
+        : builder(ctx),
   );
 }
 

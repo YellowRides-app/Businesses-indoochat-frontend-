@@ -99,36 +99,38 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       child: SafeArea(
         bottom: false,
-        child: SizedBox(
-          // Flip cover screen, phone on its side: a lower bar leaves more room for the page.
-          height: Breakpoints.isShort(MediaQuery.sizeOf(context).height) ? 48 : 60,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: [
-                if (leading != null) leading! else if (showBack) const BackBtn(),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: center ? CrossAxisAlignment.center : CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
+        child: context.keyboardFillsWindow
+            ? const SizedBox(width: double.infinity)
+            : SizedBox(
+                // Flip cover screen, phone on its side: a lower bar leaves more room for the page.
+                height: context.short ? 48 : 60,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Row(
                     children: [
-                      Text(
-                        tr(title),
-                        style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      if (leading != null) leading! else if (showBack) const BackBtn(),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: center ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              tr(title),
+                              style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            if (subtitle != null) Text(tr(subtitle!), style: AppText.labelXs),
+                          ],
+                        ),
                       ),
-                      if (subtitle != null) Text(tr(subtitle!), style: AppText.labelXs),
+                      if (center && actions.isEmpty) SizedBox(width: showBack || leading != null ? 52 : 12),
+                      ...actions.expand((a) => [const SizedBox(width: 8), a]),
                     ],
                   ),
                 ),
-                if (center && actions.isEmpty) SizedBox(width: showBack || leading != null ? 52 : 12),
-                ...actions.expand((a) => [const SizedBox(width: 8), a]),
-              ],
-            ),
-          ),
-        ),
+              ),
       ),
     );
   }
@@ -145,9 +147,12 @@ class TabHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final heading = Text(tr(title), style: AppText.titleXl.copyWith(fontSize: 26, fontWeight: FontWeight.w800));
+    final heading = Text(
+      tr(title),
+      style: AppText.titleXl.copyWith(fontSize: context.short ? 23 : 26, fontWeight: FontWeight.w800),
+    );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      padding: context.short ? const EdgeInsets.fromLTRB(16, 6, 16, 4) : const EdgeInsets.fromLTRB(16, 12, 16, 8),
       child: Row(
         children: [
           if (search != null) ...[
@@ -556,7 +561,7 @@ class NavRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: EdgeInsets.symmetric(horizontal: 14, vertical: context.short ? 7 : 12),
         decoration: BoxDecoration(
           border: showDivider ? Border(bottom: BorderSide(color: AppColors.border)) : null,
         ),
@@ -607,8 +612,11 @@ class SectionHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 18, 16, 10),
-    child: Text(tr(text), style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700)),
+    padding: context.short ? const EdgeInsets.fromLTRB(16, 10, 16, 6) : const EdgeInsets.fromLTRB(16, 18, 16, 10),
+    child: Text(
+      tr(text),
+      style: AppText.titleLg.copyWith(fontWeight: FontWeight.w700, fontSize: context.short ? 16 : null),
+    ),
   );
 }
 
@@ -774,4 +782,42 @@ class _ScrollSafeFieldState extends State<ScrollSafeField> {
       child: IgnorePointer(ignoring: !_editing, child: widget.child),
     ),
   );
+}
+
+/// Dialog with a box to type in. Where the keyboard fills the window (Flip cover screen) only a small
+/// title and the box are shown; the buttons come back when the keyboard closes.
+class TypingDialog extends StatelessWidget {
+  const TypingDialog({super.key, required this.title, this.note, required this.content, required this.actions});
+  final String title;
+
+  /// Explanation above the box.
+  final String? note;
+  final Widget content;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final tight = context.keyboardFillsWindow;
+    return AlertDialog(
+      scrollable: true,
+      insetPadding: tight ? const EdgeInsets.symmetric(horizontal: 24, vertical: 2) : null,
+      titlePadding: tight ? const EdgeInsets.fromLTRB(16, 6, 16, 0) : null,
+      contentPadding: tight ? const EdgeInsets.fromLTRB(16, 4, 16, 6) : null,
+      title: Text(
+        title,
+        maxLines: tight ? 1 : null,
+        overflow: tight ? TextOverflow.ellipsis : null,
+        style: tight ? AppText.labelMd.copyWith(color: AppColors.ink) : null,
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (note != null && !tight) ...[Text(note!, style: AppText.sub), const SizedBox(height: 12)],
+          KeyedSubtree(key: const ValueKey('box'), child: content),
+        ],
+      ),
+      actions: tight ? null : actions,
+    );
+  }
 }
