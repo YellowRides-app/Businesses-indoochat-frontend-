@@ -41,16 +41,29 @@ extension ShortWindow on BuildContext {
   }
 }
 
-/// A folded Flip's outer screen is both narrow and short. There the whole app is drawn a little smaller
-/// (text, icons, buttons and gaps alike), so that a page shows more than one or two lines.
-/// Every other window keeps its normal size. The text size chosen in the phone's settings still counts.
-class FitSmallScreen extends StatelessWidget {
-  const FitSmallScreen({super.key, required this.child});
+/// Draws the whole app (text, icons, buttons and gaps alike) at the size that suits the window:
+/// a little smaller on a folded Flip's outer screen, which is both narrow and short, so that a page shows
+/// more than one or two lines; larger on tablets, which are held further away and have room to spare.
+/// Every phone keeps its normal size. The text size chosen in the phone's settings still counts.
+class FitWindow extends StatelessWidget {
+  const FitWindow({super.key, required this.child});
   final Widget child;
 
   static const _width = 430.0;
 
-  static double scaleFor(Size window) => window.width < _width && window.height < 440 ? math.max(0.8, window.width / _width) : 1;
+  /// The shorter side of a small tablet: larger windows are drawn larger, up to a fifth.
+  static const _tablet = 744.0;
+
+  static double scaleFor(Size window) {
+    if (window.width < _width && window.height < 440) return math.max(0.8, window.width / _width);
+    return (window.shortestSide / _tablet).clamp(1.0, 1.2);
+  }
+
+  /// How large the app is drawn in this window.
+  static double of(BuildContext context) {
+    final view = View.of(context);
+    return scaleFor(view.physicalSize / view.devicePixelRatio);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -206,7 +219,7 @@ class TabPanesState extends State<TabPanes> {
     return LayoutBuilder(
       builder: (context, box) {
         final two = widget.twoPane;
-        final listWidth = two ? (box.maxWidth * 0.38).clamp(300.0, 400.0) : box.maxWidth;
+        final listWidth = two ? (box.maxWidth * 0.44).clamp(300.0, 400.0) : box.maxWidth;
         final list = KeyedSubtree(
           key: _listKey,
           child: _ListScope(

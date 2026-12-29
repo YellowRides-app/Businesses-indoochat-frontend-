@@ -62,17 +62,16 @@ class ToolsHubScreen extends StatelessWidget {
                     ],
                   ),
                   SizedBox(height: context.short ? 4 : 12),
-                  IntrinsicHeight(
-                    child: Row(
-                      children: [
-                        _Kpi(value: '${s.conversations.length}', label: 'Conversations', color: AppColors.primary),
-                        VerticalDivider(color: AppColors.border),
-                        // Catalog views need the backend's analytics; 0 until it is connected.
-                        _Kpi(value: '0', label: 'Catalog Views', color: AppColors.ink),
-                        VerticalDivider(color: AppColors.border),
-                        _Kpi(value: '${s.ordersCreatedCount}', label: 'Orders Created', color: AppColors.paid),
-                      ],
-                    ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _Kpi(value: '${s.conversations.length}', label: 'Conversations', color: AppColors.primary),
+                      SizedBox(height: 40, child: VerticalDivider(color: AppColors.border)),
+                      // Catalog views need the backend's analytics; 0 until it is connected.
+                      _Kpi(value: '0', label: 'Catalog Views', color: AppColors.ink),
+                      SizedBox(height: 40, child: VerticalDivider(color: AppColors.border)),
+                      _Kpi(value: '${s.ordersCreatedCount}', label: 'Orders Created', color: AppColors.paid),
+                    ],
                   ),
                 ],
               ),
@@ -175,10 +174,20 @@ class _Kpi extends StatelessWidget {
       children: [
         Text(value, style: AppText.titleXl.copyWith(color: color, fontSize: 21)),
         const SizedBox(height: 2),
-        Text(
-          tr(label),
-          textAlign: TextAlign.center,
-          style: AppText.labelXs.copyWith(fontSize: 11.5, color: AppColors.ink2),
+        // A long word gets a little smaller instead of breaking in the middle.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 104),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                tr(label),
+                textAlign: TextAlign.center,
+                style: AppText.labelXs.copyWith(fontSize: 11.5, color: AppColors.ink2),
+              ),
+            ),
+          ),
         ),
       ],
     ),

@@ -11,6 +11,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
 import '../../state/app_state.dart';
 import 'language_select_screen.dart';
+import 'setup_page.dart';
 
 class OtpScreen extends StatefulWidget {
   const OtpScreen({super.key});
@@ -79,95 +80,98 @@ class _OtpScreenState extends State<OtpScreen> {
   Widget build(BuildContext context) {
     // Flip cover screen, phone on its side: the heading moves into the bar, so the boxes stay visible.
     final short = Breakpoints.isShort(MediaQuery.sizeOf(context).height);
+    final card = SetupPage.isCard(context);
+    final align = card ? TextAlign.center : TextAlign.start;
     final phone = context.select<AppState, String>((s) => s.phone);
     final code = _ctrl.text;
-    return Scaffold(
-      appBar: TopBar(title: short ? 'Verify your number' : '', showBack: true),
-      body: PageWidth(
-        child: ListView(
-          padding: EdgeInsets.fromLTRB(16, short ? 12 : 28, 16, 16),
-          children: [
-            if (!short) ...[Text(tr('Verify your number'), style: AppText.headlineLg.copyWith(fontSize: 26)), const SizedBox(height: 8)],
-            Text(tr('Enter the 4-digit code sent to {0}', [phone]), style: AppText.bodyMd.copyWith(color: AppColors.ink2)),
-            SizedBox(height: short ? 14 : 28),
-            GestureDetector(
-              onTap: _type,
-              child: Stack(
-                children: [
-                  // hidden input drives the boxes
-                  Opacity(
-                    opacity: 0,
-                    child: SizedBox(
-                      height: 64,
-                      child: TextField(
-                        controller: _ctrl,
-                        focusNode: _focus,
-                        keyboardType: TextInputType.number,
-                        maxLength: 4,
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                        onChanged: (v) {
-                          setState(() {});
-                          if (v.length == 4) _verify();
-                        },
-                      ),
+    return SetupPage(
+      bar: TopBar(title: short ? 'Verify your number' : '', showBack: true),
+      body: ListView(
+        shrinkWrap: card,
+        padding: EdgeInsets.fromLTRB(16, short ? 12 : 28, 16, 16),
+        children: [
+          if (!short) ...[Text(tr('Verify your number'), style: AppText.headlineLg.copyWith(fontSize: 26), textAlign: align), const SizedBox(height: 8)],
+          Text(
+            tr('Enter the 4-digit code sent to {0}', [phone]),
+            style: AppText.bodyMd.copyWith(color: AppColors.ink2),
+            textAlign: align,
+          ),
+          SizedBox(height: short ? 14 : 28),
+          GestureDetector(
+            onTap: _type,
+            child: Stack(
+              children: [
+                // hidden input drives the boxes
+                Opacity(
+                  opacity: 0,
+                  child: SizedBox(
+                    height: 64,
+                    child: TextField(
+                      controller: _ctrl,
+                      focusNode: _focus,
+                      keyboardType: TextInputType.number,
+                      maxLength: 4,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      onChanged: (v) {
+                        setState(() {});
+                        if (v.length == 4) _verify();
+                      },
                     ),
                   ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(4, (i) {
-                      final filled = i < code.length;
-                      final active = i == code.length && _focus.hasFocus;
-                      return Flexible(
-                        child: Container(
-                          width: 64,
-                          height: 64,
-                          margin: const EdgeInsets.symmetric(horizontal: 7),
-                          decoration: BoxDecoration(
-                            color: AppColors.input,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: active ? AppColors.primary : AppColors.border, width: active ? 1.8 : 1),
-                          ),
-                          alignment: Alignment.center,
-                          child: filled
-                              ? Text(code[i], style: AppText.headlineLg.copyWith(fontSize: 26))
-                              : active
-                              ? Container(width: 2, height: 26, color: AppColors.primary)
-                              : null,
-                        ),
-                      );
-                    }),
-                  ),
-                ],
-              ),
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 12),
-              Center(
-                child: Text(tr(_error!), style: AppText.labelMd.copyWith(color: AppColors.error)),
-              ),
-            ],
-            SizedBox(height: short ? 8 : 28),
-            Center(
-              child: TextButton(
-                onPressed: _seconds == 0
-                    ? () {
-                        context.read<AppState>().sendOtp(phone);
-                        _startTimer();
-                        showToast(context, tr('New code sent to {0}', [phone]));
-                      }
-                    : null,
-                child: Text(
-                  _seconds == 0 ? tr('Resend code') : tr('Resend code in 00:{0}', [_seconds.toString().padLeft(2, '0')]),
-                  style: AppText.labelMd.copyWith(color: _seconds == 0 ? AppColors.primary : AppColors.ink3),
                 ),
-              ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(4, (i) {
+                    final filled = i < code.length;
+                    final active = i == code.length && _focus.hasFocus;
+                    return Flexible(
+                      child: Container(
+                        width: 64,
+                        height: 64,
+                        margin: const EdgeInsets.symmetric(horizontal: 7),
+                        decoration: BoxDecoration(
+                          color: AppColors.input,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: active ? AppColors.primary : AppColors.border, width: active ? 1.8 : 1),
+                        ),
+                        alignment: Alignment.center,
+                        child: filled
+                            ? Text(code[i], style: AppText.headlineLg.copyWith(fontSize: 26))
+                            : active
+                            ? Container(width: 2, height: 26, color: AppColors.primary)
+                            : null,
+                      ),
+                    );
+                  }),
+                ),
+              ],
+            ),
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: 12),
+            Center(
+              child: Text(tr(_error!), style: AppText.labelMd.copyWith(color: AppColors.error)),
             ),
           ],
-        ),
+          SizedBox(height: short ? 8 : 28),
+          Center(
+            child: TextButton(
+              onPressed: _seconds == 0
+                  ? () {
+                      context.read<AppState>().sendOtp(phone);
+                      _startTimer();
+                      showToast(context, tr('New code sent to {0}', [phone]));
+                    }
+                  : null,
+              child: Text(
+                _seconds == 0 ? tr('Resend code') : tr('Resend code in 00:{0}', [_seconds.toString().padLeft(2, '0')]),
+                style: AppText.labelMd.copyWith(color: _seconds == 0 ? AppColors.primary : AppColors.ink3),
+              ),
+            ),
+          ),
+        ],
       ),
-      bottomNavigationBar: BottomCta(
-        child: PrimaryButton(label: 'Verify', loading: _loading, onPressed: code.length == 4 ? _verify : null),
-      ),
+      button: PrimaryButton(label: 'Verify', loading: _loading, onPressed: code.length == 4 ? _verify : null),
     );
   }
 }

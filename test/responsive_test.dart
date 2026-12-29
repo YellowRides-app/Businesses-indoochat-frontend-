@@ -133,7 +133,7 @@ void main() {
       locale: AppLocale.instance.language.locale,
       supportedLocales: [for (final l in appLanguages) l.locale],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      builder: (context, child) => FitSmallScreen(child: sameLayout(context, child)),
+      builder: (context, child) => FitWindow(child: sameLayout(context, child)),
       home: home,
     ),
   );
@@ -576,6 +576,86 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
     tester.view.reset();
+  });
+
+  for (final (name, size, keyboard) in [
+    ('iPad 13 upright', const Size(1032, 1376), 420.0),
+    ('iPad 13 on its side', const Size(1376, 1032), 500.0),
+    ('iPad mini', const Size(744, 1133), 380.0),
+    ('iPhone Duo open', const Size(951, 669), 300.0),
+  ]) {
+    testWidgets('sign up on $name: a card in the middle, and the box being typed in stays above the keyboard', (tester) async {
+      await tester.runAsync(() async {
+        state = newState();
+        await state.loadAll();
+      });
+      addTearDown(tester.view.reset);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      for (final page in [const PhoneLoginScreen(), const OtpScreen(), const LanguageSelectScreen(), const ProfileSetupScreen()]) {
+        tester.view.viewInsets = FakeViewPadding.zero;
+        await tester.pumpWidget(app(page));
+        await settle(tester);
+        final button = tester.getRect(find.byType(PrimaryButton));
+        expect(button.center.dx, closeTo(size.width / 2, 1), reason: '$page');
+        expect(button.width, lessThan(640), reason: '$page');
+        expect(button.bottom, lessThan(size.height - 20), reason: '$page');
+        final seen = <TextEditingController>{};
+        final boxes = find.byWidgetPredicate((w) => w is EditableText && !seen.contains(w.controller));
+        final typedIn = find.byWidgetPredicate((w) => w is EditableText && w.focusNode.hasFocus);
+        final count = page is ProfileSetupScreen ? 3 : 1;
+        for (var i = 0; i < count; i++) {
+          // Boxes further down a long form exist only once it is scrolled to them.
+          for (var drags = 0; boxes.evaluate().isEmpty && drags < 6; drags++) {
+            await tester.drag(find.byType(Scrollable).first, const Offset(0, -120));
+            await settle(tester);
+          }
+          final box = boxes.first;
+          final controller = tester.widget<EditableText>(box).controller;
+          await tester.ensureVisible(box);
+          await tester.showKeyboard(box);
+          seen.add(controller);
+          // The keyboard slides up, as on a real device.
+          for (var step = 1; step <= 10; step++) {
+            tester.view.viewInsets = FakeViewPadding(bottom: keyboard * step / 10);
+            await tester.pump(const Duration(milliseconds: 25));
+          }
+          await settle(tester);
+          expect(typedIn, findsOneWidget, reason: '$page box $i');
+          final at = tester.getRect(typedIn);
+          expect(at.top, greaterThanOrEqualTo(0), reason: '$page box $i');
+          expect(at.bottom, lessThanOrEqualTo(tester.getRect(find.byType(PrimaryButton)).top + 1), reason: '$page box $i is behind the button');
+          expect(tester.getRect(find.byType(PrimaryButton)).bottom, lessThanOrEqualTo(size.height - keyboard), reason: '$page button');
+          closeKeyboard();
+          tester.view.viewInsets = FakeViewPadding.zero;
+          await settle(tester);
+          await tester.drag(find.byType(Scrollable).first, const Offset(0, 900));
+          await settle(tester);
+        }
+        expect(tester.takeException(), isNull, reason: '$page');
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 5));
+      }
+    });
+  }
+
+  testWidgets('sign up: what was typed, and the keyboard, survive folding the phone', (tester) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(951, 669);
+    await tester.runAsync(() async => state = newState());
+    await tester.pumpWidget(app(const LanguageSelectScreen()));
+    await settle(tester);
+    await tester.enterText(find.byType(EditableText), 'hin');
+    for (final size in [const Size(466, 678), const Size(951, 669)]) {
+      tester.view.physicalSize = size;
+      await settle(tester);
+      final box = tester.widget<EditableText>(find.byType(EditableText));
+      expect(box.controller.text, 'hin');
+      expect(box.focusNode.hasFocus, isTrue);
+    }
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('open chat survives folding and unfolding', (tester) async {

@@ -10,6 +10,7 @@ import '../../state/app_state.dart';
 import '../../core/media/media.dart';
 import '../home/home_shell.dart';
 import 'language_select_screen.dart';
+import 'setup_page.dart';
 
 /// Step 2/2 of onboarding. Also reused as "Edit Business Profile".
 class ProfileSetupScreen extends StatefulWidget {
@@ -135,116 +136,117 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: TopBar(title: widget.editMode ? 'Edit Business Profile' : 'Business Profile Setup'),
-      body: PageWidth(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-          children: [
-            if (!widget.editMode)
-              const Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: StepPill(text: 'Step 2/2'),
-              ),
-            const SizedBox(height: 16),
-            Center(
-              child: GestureDetector(
-                onTap: () async {
-                  final c = await choosePhoto(context, title: 'Business logo', canRemove: _logo != null);
-                  if (c != null) setState(() => _logo = c.removed ? null : c.path);
-                },
-                child: Column(
+    final bar = TopBar(title: widget.editMode ? 'Edit Business Profile' : 'Business Profile Setup');
+    final form = ListView(
+      shrinkWrap: !widget.editMode && SetupPage.isCard(context),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      children: [
+        if (!widget.editMode)
+          const Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: StepPill(text: 'Step 2/2'),
+          ),
+        const SizedBox(height: 16),
+        Center(
+          child: GestureDetector(
+            onTap: () async {
+              final c = await choosePhoto(context, title: 'Business logo', canRemove: _logo != null);
+              if (c != null) setState(() => _logo = c.removed ? null : c.path);
+            },
+            child: Column(
+              children: [
+                Stack(
                   children: [
-                    Stack(
-                      children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(color: AppColors.primary.withValues(alpha: 0.35), width: 1.5),
-                          ),
-                          child: PhotoOrIcon(path: _logo, icon: Icons.storefront_rounded, size: 84, iconSize: 36),
-                        ),
-                        PositionedDirectional(
-                          end: 0,
-                          bottom: 0,
-                          child: Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              color: AppColors.primary,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: AppColors.surface, width: 2),
-                            ),
-                            child: const Icon(Icons.photo_camera_rounded, color: Colors.white, size: 14),
-                          ),
-                        ),
-                      ],
+                    Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.primary.withValues(alpha: 0.35), width: 1.5),
+                      ),
+                      child: PhotoOrIcon(path: _logo, icon: Icons.storefront_rounded, size: 84, iconSize: 36),
                     ),
-                    const SizedBox(height: 8),
-                    Text(_logo != null ? tr('Change Logo') : tr('Upload Business Logo'), style: AppText.labelMd.copyWith(color: AppColors.primary)),
+                    PositionedDirectional(
+                      end: 0,
+                      bottom: 0,
+                      child: Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: AppColors.surface, width: 2),
+                        ),
+                        child: const Icon(Icons.photo_camera_rounded, color: Colors.white, size: 14),
+                      ),
+                    ),
                   ],
                 ),
-              ),
+                const SizedBox(height: 8),
+                Text(_logo != null ? tr('Change Logo') : tr('Upload Business Logo'), style: AppText.labelMd.copyWith(color: AppColors.primary)),
+              ],
             ),
-            const SizedBox(height: 18),
-            const FieldLabel('Business Name *'),
-            ScrollSafeField(
-              child: TextField(
-                controller: _name,
-                style: AppText.bodyLg,
-                decoration: InputDecoration(hintText: tr('Your business name')),
-              ),
-            ),
-            const SizedBox(height: 10),
-            const FieldLabel('Category *'),
-            _SelectBox(text: _category, icon: Icons.expand_more_rounded, onTap: _pickCategory),
-            const SizedBox(height: 10),
-            const FieldLabel('About / Tagline'),
-            ScrollSafeField(
-              child: TextField(
-                controller: _about,
-                maxLines: 3,
-                minLines: 2,
-                style: AppText.bodyMd.copyWith(fontSize: 15),
-                decoration: InputDecoration(hintText: tr('What does your business sell?')),
-              ),
-            ),
-            const SizedBox(height: 10),
-            const FieldLabel('Business Hours'),
-            Container(
-              padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 6, 6),
-              decoration: BoxDecoration(color: AppColors.input, borderRadius: BorderRadius.circular(14)),
-              child: Row(
-                children: [
-                  Expanded(child: Text(tr(_hours), style: AppText.bodyLg.copyWith(fontSize: 15))),
-                  TextButton(
-                    onPressed: _editHours,
-                    child: Text(tr('Edit'), style: AppText.labelMd.copyWith(color: AppColors.primary)),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
-            const FieldLabel('Store Address & Map Pin'),
-            ScrollSafeField(
-              child: TextField(
-                controller: _address,
-                style: AppText.bodyLg.copyWith(fontSize: 15),
-                decoration: InputDecoration(
-                  hintText: tr('Shop address'),
-                  suffixIcon: Icon(Icons.location_on_rounded, color: AppColors.primary),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
-      ),
-      bottomNavigationBar: BottomCta(
-        child: PrimaryButton(
-          label: widget.editMode ? 'Save Changes' : 'Create Business Account',
-          loading: _saving,
-          onPressed: _name.text.trim().isEmpty ? null : _save,
+        const SizedBox(height: 18),
+        const FieldLabel('Business Name *'),
+        ScrollSafeField(
+          child: TextField(
+            controller: _name,
+            style: AppText.bodyLg,
+            decoration: InputDecoration(hintText: tr('Your business name')),
+          ),
         ),
-      ),
+        const SizedBox(height: 10),
+        const FieldLabel('Category *'),
+        _SelectBox(text: _category, icon: Icons.expand_more_rounded, onTap: _pickCategory),
+        const SizedBox(height: 10),
+        const FieldLabel('About / Tagline'),
+        ScrollSafeField(
+          child: TextField(
+            controller: _about,
+            maxLines: 3,
+            minLines: 2,
+            style: AppText.bodyMd.copyWith(fontSize: 15),
+            decoration: InputDecoration(hintText: tr('What does your business sell?')),
+          ),
+        ),
+        const SizedBox(height: 10),
+        const FieldLabel('Business Hours'),
+        Container(
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 6, 6),
+          decoration: BoxDecoration(color: AppColors.input, borderRadius: BorderRadius.circular(14)),
+          child: Row(
+            children: [
+              Expanded(child: Text(tr(_hours), style: AppText.bodyLg.copyWith(fontSize: 15))),
+              TextButton(
+                onPressed: _editHours,
+                child: Text(tr('Edit'), style: AppText.labelMd.copyWith(color: AppColors.primary)),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        const FieldLabel('Store Address & Map Pin'),
+        ScrollSafeField(
+          child: TextField(
+            controller: _address,
+            style: AppText.bodyLg.copyWith(fontSize: 15),
+            decoration: InputDecoration(
+              hintText: tr('Shop address'),
+              suffixIcon: Icon(Icons.location_on_rounded, color: AppColors.primary),
+            ),
+          ),
+        ),
+      ],
+    );
+    final button = PrimaryButton(
+      label: widget.editMode ? 'Save Changes' : 'Create Business Account',
+      loading: _saving,
+      onPressed: _name.text.trim().isEmpty ? null : _save,
+    );
+    if (!widget.editMode) return SetupPage(bar: bar, body: form, button: button);
+    return Scaffold(
+      appBar: bar,
+      body: PageWidth(child: form),
+      bottomNavigationBar: BottomCta(child: button),
     );
   }
 }

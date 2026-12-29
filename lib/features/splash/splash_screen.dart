@@ -57,6 +57,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     // The launch screen follows the phone's light/dark setting, so this one does too.
     final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
     final ink = dark ? AppColors.offWhite : AppColors.deepSlate;
+    // Same size on screen as the launch screen's logo, also where the app is drawn larger (tablets).
+    final logo = SplashScreen.logoSize / FitWindow.of(context);
     return Scaffold(
       backgroundColor: dark ? AppColors.deepSlate : AppColors.offWhite,
       body: PageWidth(
@@ -64,12 +66,12 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
           alignment: Alignment.center,
           children: [
             // Exactly centred in the window, where the launch screen drew it.
-            const Center(child: BrandLogo(size: SplashScreen.logoSize)),
+            Center(child: BrandLogo(size: logo)),
             Align(
               child: FractionalTranslation(
                 translation: const Offset(0, 0.5),
                 child: Padding(
-                  padding: const EdgeInsets.only(top: SplashScreen.logoSize / 2 + 22),
+                  padding: EdgeInsets.only(top: logo / 2 + 22),
                   child: FadeTransition(
                     opacity: _name,
                     child: SlideTransition(
