@@ -57,7 +57,11 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       appBar: TopBar(
         title: 'Settings',
-        actions: [CircleIconBtn(icon: Icons.search_rounded, tooltip: 'Search settings', onTap: () => push(const SettingsSearchScreen()))],
+        actions: [
+          CircleIconBtn(icon: Icons.search_rounded, tooltip: 'Search settings', onTap: () => push(const SettingsSearchScreen())),
+          // Also here: the row below is at the end of a long list.
+          CircleIconBtn(icon: Icons.logout_rounded, bg: AppColors.oosBg, fg: AppColors.destructive, tooltip: 'Log out', onTap: () => askLogOut(context)),
+        ],
       ),
       body: PageWidth(
         child: ListView(
@@ -82,7 +86,7 @@ class SettingsScreen extends StatelessWidget {
                 title: 'Log out',
                 showDivider: false,
                 trailing: const SizedBox.shrink(),
-                onTap: () => logOut(context),
+                onTap: () => askLogOut(context),
               ),
             ),
             const SizedBox(height: 16),
@@ -236,7 +240,7 @@ class _SettingsSearchScreenState extends State<SettingsSearchScreen> {
   static final _entries = <(IconData, String, String, Widget Function())>[
     (Icons.alternate_email_rounded, 'Username', 'reserve username name link instagram facebook', () => const UsernameScreen()),
     (Icons.storefront_rounded, 'Business profile', 'logo name address hours about category', () => const BusinessProfileHubScreen()),
-    (Icons.key_outlined, 'Account', '2-step security pin number email verification delete account report', () => const AccountScreen()),
+    (Icons.key_outlined, 'Account', '2-step security pin number email verification delete account report log out logout sign out', () => const AccountScreen()),
     (Icons.lock_outline_rounded, 'Privacy', 'last seen online read receipts blocked block app lock face id timer encryption', () => const PrivacyScreen()),
     (Icons.chat_outlined, 'Chats', 'conversation experience wallpaper background dimming bubble style colour color', () => const ChatsSettingsScreen()),
     (Icons.palette_outlined, 'Appearance', 'theme dark mode light night schedule collection accent colour color', () => const AppearanceScreen()),

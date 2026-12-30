@@ -580,6 +580,7 @@ void main() {
     await check('photo caption', tapping(() => const CapturedScreen(path: 'none.jpg', isVideo: true), []));
     await check('number', tapping(() => const AccountScreen(), [find.text('Business number')]));
     await check('delete account', tapping(() => const AccountScreen(), [find.text('Delete business account')]));
+    await check('log out', tapping(() => const SettingsScreen(), [find.byTooltip('Log out')]));
     await check('support', tapping(() => const HelpScreen(), [find.text('Contact support')]));
     await check('email', tapping(() => const AccountScreen(), [find.text('Recovery email')]));
     await check('PIN', tapping(() => const AccountScreen(), [find.byType(Toggle)]));

@@ -52,6 +52,26 @@ Future<void> showAccounts(BuildContext context) async {
   if (picked is AppState) accounts.switchTo(picked);
 }
 
+/// Asks first, then logs this account out.
+Future<void> askLogOut(BuildContext context) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      backgroundColor: AppColors.surface,
+      title: Text(tr('Log out')),
+      content: Text(tr('To come back, log in with your number and a new code.')),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text(tr('Log out'), style: TextStyle(color: AppColors.destructive)),
+        ),
+      ],
+    ),
+  );
+  if (ok == true && context.mounted) logOut(context);
+}
+
 /// Logs this account out: another account on the phone opens, or the login page when there is none.
 void logOut(BuildContext context) {
   if (context.read<Accounts>().leaveCurrent()) return;

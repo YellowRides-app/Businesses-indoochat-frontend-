@@ -210,23 +210,33 @@ void main() {
   testWidgets('Translation plan: running, used up, not bought, and no internet', (tester) async {
     final end = DateTime.now().add(const Duration(days: 27, hours: 12));
     TranslationSubscription plan({bool active = true, int used = 420}) =>
-        TranslationSubscription(active: active, charLimit: 45000, charsUsed: used, periodEnd: active ? end : null, price: 149);
+        TranslationSubscription(active: active, charLimit: 45000, charsUsed: used, periodEnd: active ? end : null, price: 99);
     FilledButton button() => tester.widget<FilledButton>(find.byType(FilledButton));
 
     await show(tester, TranslationPlanScreen(key: UniqueKey()), backend: _PlanBackend(plan()));
-    for (final text in ['PREMIUM · ACTIVE', '₹149', 'Less than ₹5.0 a day', '44,580', '/ 45,000', '27 days left', '400+ languages', 'No auto-debit']) {
+    for (final text in ['Translation Plan', 'Premium · Active', '44,580', '/ 45,000', '27 days left', '400+ Languages', 'Cancel Anytime']) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
     expect(find.textContaining('Plan active till'), findsOneWidget);
     expect(button().onPressed, isNull);
 
     await show(tester, TranslationPlanScreen(key: UniqueKey()), backend: _PlanBackend(plan(used: 45000)));
-    expect(find.text('Renew · ₹149'), findsOneWidget);
+    expect(find.text('Renew · ₹99'), findsOneWidget);
     expect(button().onPressed, isNotNull);
 
     await show(tester, TranslationPlanScreen(key: UniqueKey()), backend: _PlanBackend(plan(active: false)));
-    expect(find.text('CHARACTERS LEFT'), findsNothing);
-    await tester.tap(find.text('Continue · ₹149'));
+    expect(find.text('Characters left'), findsNothing);
+    for (final text in [
+      'IndooChat Premium',
+      'Talk to anyone, in any language.',
+      '₹99',
+      'per month',
+      'About ₹3.3 a day',
+      'Renews every month until you stop it',
+    ]) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+    await tester.tap(find.text('Subscribe · ₹99/month'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Payment is not available yet'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));

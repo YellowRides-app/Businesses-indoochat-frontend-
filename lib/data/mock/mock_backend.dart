@@ -288,7 +288,7 @@ class MockBackend
   Future<TranslationSubscription> subscription() async {
     _trace.log('GET /subscription', BackendStore.postgres, 'SELECT * FROM translation_subscriptions WHERE business_id = …');
     await _latency();
-    return const TranslationSubscription(active: false, charLimit: 45000, price: 149); // no plan bought
+    return const TranslationSubscription(active: false, charLimit: 45000, price: 99); // no plan bought
   }
 
   @override

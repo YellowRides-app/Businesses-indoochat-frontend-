@@ -275,9 +275,32 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
+      // It asks first, from each of the three places; "Cancel" changes nothing.
+      final before = accounts().current;
+      final confirm = find.widgetWithText(TextButton, 'Log out');
+      Future<void> cancel() async {
+        await tester.pumpAndSettle();
+        expect(confirm, findsOneWidget);
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        expect(accounts().current, before);
+        expect(before.loggedIn, isTrue);
+      }
+
+      await tester.tap(find.byTooltip('Log out').hitTestable());
+      await cancel();
+      await tester.tap(find.text('Account'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Log out'), 300, scrollable: find.byType(Scrollable).last);
+      await tester.tap(find.text('Log out'));
+      await cancel();
+      await tester.tap(find.byTooltip('Back').hitTestable());
+      await tester.pumpAndSettle();
       await tester.scrollUntilVisible(find.text('Log out'), 300, scrollable: find.byType(Scrollable).last);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Log out'));
+      await tester.pumpAndSettle();
+      await tester.tap(confirm);
       await tester.pumpAndSettle();
       if (left != null) expect(accounts().current, left);
     }

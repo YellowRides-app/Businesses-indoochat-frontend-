@@ -314,6 +314,7 @@ class AccountScreen extends StatelessWidget {
             _Group(
               title: 'Danger zone',
               children: [
+                _Row(icon: Icons.logout_rounded, title: 'Log out', color: AppColors.destructive, onTap: () => askLogOut(context)),
                 _Row(
                   icon: Icons.delete_forever_outlined,
                   title: 'Delete business account',
